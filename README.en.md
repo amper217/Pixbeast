@@ -227,12 +227,12 @@ Everything stays in the Pixbeast folder:
 | File | What it is |
 |---|---|
 | `mascota.txt` | The pet on screen, with the album and its set. Saved every minute |
-| `mascota.txt.bak` | A copy of the save game every 6 hours. Used automatically if `mascota.txt` gets damaged |
+| `mascota.txt.bak` and `.bak2` | Copies of the save game every 6 hours (the current one and the previous one). If `mascota.txt` is missing or damaged, the newest good copy is used; if all of them are damaged, they are set aside as `.dañado` before starting over with a new egg |
 | `reserva\` | The pets in the reserve, one file per pet. `reserva\liberadas\` keeps the released ones |
 | `ajustes.txt` | Random fights, phrases, solo races, size, transparency and the race high score |
 | `log.txt` | Startups, swaps, eggs and errors (it never goes over 64 KB) |
 
-If you delete the folder, the save game is lost. To back it up, copy those files somewhere else.
+If you delete the folder, the save game is lost. To back it up, copy those files somewhere else. If the folder can't be written to (for example, inside `Program Files`), your pet warns you with "¡No puedo guardar mi partida!" (I can't save my game!): move it to a folder of your own, such as `Documents\Pixbeast`.
 
 ### Known issues
 
@@ -261,11 +261,12 @@ The whole program is in a single file, `Mascota.cs` (C# with WPF, .NET Framework
 
 ### Headless tests
 
-Always run them in a **separate folder**: copy `Pixbeast_nueva.exe`, `sprites\` and `mascota.ico` there. That way they create their own save game and don't touch yours. They leave their results in that folder.
+Always run them in a **separate, empty folder**: copy `Pixbeast_nueva.exe`, `sprites\` and `mascota.ico` there. That way they create their own save game and don't touch yours. They leave their results in that folder, and the program exits with **code 1** if any check fails (0 if everything passed), so you can automate them. `--prueba-equipo` and `--prueba-datos` refuse to run in a folder that already has a save game.
 
 | Command | What it tests | What it leaves |
 |---|---|---|
 | `Pixbeast_nueva.exe --prueba-equipo` | Reserve, new eggs, releasing and the tray icon | `prueba_equipo.txt` |
+| `Pixbeast_nueva.exe --prueba-datos` | Damaged or incomplete save games and their backups, a swap whose save fails, closing a battle or a race halfway, resizing mid-fight and interrupting a flight | `prueba_datos.txt` |
 | `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | A full desktop fight and the tray icon | `vista_pelea.png` (snapshots of the choreography), `vista_bandeja.png`, `vista_icono_bandeja.png` and `prueba_pelea.txt` |
 | `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | The race on autopilot (and that without autopilot it crashes) | `vista_carrera.png` and `prueba_carrera.txt` |
 | `Pixbeast_nueva.exe --prueba-muelle` | The solo races of 6 species, on the ground and in the air, at Grande and Gigante with Windows scaling at 125 % | `vista_muelle.png` and `prueba_muelle.txt` (crashes must be 0) |
@@ -301,6 +302,8 @@ Want to redo a creature or add a new one? The guide [Cómo crear criaturas para 
 | `compilar.ps1` | Builds `Pixbeast_nueva.exe` without touching the one that's running |
 | `instalar_mascota.ps1` | Installs the freshly built one, adds it to Windows startup and the Start menu, and opens it |
 | `desinstalar_mascota.ps1` | Removes it from startup and the Start menu (deletes nothing else) |
+
+Both scripts close only the Pixbeast running from their own folder: first they ask it to close (so it saves the game) and only force it closed if it doesn't respond. The installer stops on any error and, if replacing the `.exe` fails, it puts the previous version back.
 | `empaquetar.ps1` | Builds the Release zip in `dist\` |
 | `preparar_arte.py` | Turns the sheets in `arte\` into `sprites\` |
 | `hacer_icono.py` | Creates `mascota.ico` from a sprite (Brasito by default) |
@@ -312,7 +315,7 @@ Want to redo a creature or add a new one? The guide [Cómo crear criaturas para 
 | `herramientas\` | Scripts to measure memory and review the fight sheets |
 | `docs\capturas\` | The images in this README |
 | `docs\LEEME_paquete.txt` | The template for the `LEEME.txt` that goes in the zip |
-| `docs\notas-version-4.11.md` | The release notes for version 4.11 |
+| `docs\notas-version-4.11.md`, `docs\notas-version-4.12.md` | The release notes for each version |
 | `LICENSE` / `LICENSE-ARTE.md` | The licenses for the code and the art |
 
 Building and playing also creates `Pixbeast_nueva.exe`, `vista\`, `dist\` and your save game files. None of them are stored in git.

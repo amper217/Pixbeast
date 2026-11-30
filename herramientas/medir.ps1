@@ -9,9 +9,14 @@ $limite = (Get-Date).AddSeconds($Segundos + 120)
 $base = Split-Path $MyInvocation.MyCommand.Path
 $src = Split-Path $base   # la carpeta de Pixbeast
 $args_ = @{ A = @(); B = @('sin-recoger'); C = @(); D = @('sin-bandeja'); E = @('tierra'); F = @('aire'); G = @('tierra', 'sin-recoger'); P = @() }
+# Solo se aceptan las variantes de la lista: el nombre arma una carpeta que luego se borra, así que nada de '..' ni rutas.
+foreach ($v in $Variantes) {
+    if (-not ($v -match '^[A-Za-z]$' -and $args_.ContainsKey($v))) { throw "Variante desconocida: '$v'. Usa una de: $(($args_.Keys | Sort-Object) -join ', ')" }
+}
 $procs = @{}
 foreach ($v in $Variantes) {
-    $d = Join-Path $base "medir_$v"
+    $d = [IO.Path]::GetFullPath((Join-Path $base "medir_$v"))
+    if ((Split-Path $d) -ne $base) { throw "Ruta inesperada: $d" }   # se borra solo una carpeta medir_X junto a este script
     if (Test-Path $d) { Remove-Item $d -Recurse -Force }
     New-Item -ItemType Directory $d | Out-Null
     Copy-Item "$src\Pixbeast_nueva.exe" $d

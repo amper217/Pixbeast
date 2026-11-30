@@ -22,8 +22,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.11.0.0")]
-[assembly: AssemblyFileVersion("4.11.0.0")]
+[assembly: AssemblyVersion("4.12.0.0")]
+[assembly: AssemblyFileVersion("4.12.0.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -350,15 +350,24 @@ class Datos
 
     public static Datos LeerArchivo(string ruta) { return Leer(ruta); }
 
-    // Si mascota.txt no existe: huevo nuevo. Si existe pero está dañado: usa el respaldo (.bak).
+    // Lee mascota.txt; si falta o está dañado, el respaldo (.bak) y luego el respaldo anterior (.bak2).
+    // Huevo nuevo solo si no hay ningún archivo. Si todos están dañados, los aparta (.dañado) antes de empezar de cero,
+    // para que el primer guardado no los pise.
     public static Datos Cargar(string ruta, out string origen)
     {
-        Datos d;
-        if (!File.Exists(ruta)) { origen = "nuevo"; return NuevoHuevo(1); }
-        d = Leer(ruta);
-        if (d != null) { origen = "principal"; return d; }
-        d = Leer(ruta + ".bak");
-        if (d != null) { origen = "respaldo"; return d; }
+        string[] rutas = { ruta, ruta + ".bak", ruta + ".bak2" };
+        string[] nombres = { "principal", "respaldo", "respaldo2" };
+        bool alguno = false;
+        for (int i = 0; i < rutas.Length; i++)
+        {
+            if (!File.Exists(rutas[i])) continue;
+            alguno = true;
+            var d = Leer(rutas[i]);
+            if (d != null) { origen = nombres[i]; return d; }
+        }
+        if (!alguno) { origen = "nuevo"; return NuevoHuevo(1); }
+        foreach (var r in rutas)
+            try { if (File.Exists(r)) File.Copy(r, r + ".dañado", true); } catch { }
         origen = "dañado"; return NuevoHuevo(1);
     }
 
@@ -404,8 +413,9 @@ class Datos
                         case "set": foreach (var p in v.Split(';')) if (p.Length > 0) d.Set.Add(p); break;
                     }
                 }
-                catch { }
+                catch { return null; }   // un dato que no se entiende = archivo dañado: mejor usar el respaldo
             }
+        if (!d.Validar()) return null;
         // Mascotas de la primera versión: todas eran de la línea Brasa.
         if (d.Id != null && !Especie.Todas.ContainsKey(d.Id))
             foreach (var e in Especie.Todas.Values)
@@ -413,8 +423,34 @@ class Datos
         if (d.Id == null || !Especie.Todas.ContainsKey(d.Id)) return null;
         d.Album.RemoveAll(a => !Especie.Todas.ContainsKey(a));
         d.Anotar(d.Id);
-        if (d.Peso > 99) d.Peso = 99;
         return d;
+    }
+
+    // Revisa lo leído: números que no son números (NaN, infinito) = dañado; lo que solo está fuera de rango se acomoda.
+    bool Validar()
+    {
+        foreach (var x in new[] { Hambre, Animo, Energia, MinEnfermo, MinCacaSucia })
+            if (double.IsNaN(x) || double.IsInfinity(x)) return false;
+        foreach (var x in Cacas)
+            if (double.IsNaN(x) || double.IsInfinity(x)) return false;
+        Hambre = Lim(Hambre); Animo = Lim(Animo); Energia = Lim(Energia);
+        MinEnfermo = Math.Max(0, Math.Min(100000, MinEnfermo)); MinCacaSucia = Math.Max(0, Math.Min(100000, MinCacaSucia));
+        Peso = Math.Max(1, Math.Min(99, Peso));
+        Nivel = Math.Max(1, Math.Min(999, Nivel));
+        Xp = Math.Max(0, Xp); Errores = Math.Max(0, Errores); Victorias = Math.Max(0, Victorias); Derrotas = Math.Max(0, Derrotas);
+        Generacion = Math.Max(1, Generacion);
+        if (Cacas.Count > 30) Cacas.RemoveRange(30, Cacas.Count - 30);
+        for (int i = 0; i < Cacas.Count; i++) Cacas[i] = Math.Max(-10000, Math.Min(100000, Cacas[i]));
+        if (Album.Count > 200) Album.RemoveRange(200, Album.Count - 200);
+        if (Set.Count > 4) Set.RemoveRange(4, Set.Count - 4);
+        // Fechas: nada antes del 2000 ni en el futuro (un reloj adelantado o un archivo editado rompían las cuentas).
+        var ahora = DateTime.Now; var min = new DateTime(2000, 1, 1);
+        Func<DateTime, DateTime> pasado = f => f < min || f > ahora.AddDays(1) ? ahora : f;
+        Func<DateTime, DateTime> hasta = f => f == DateTime.MinValue || (f >= min && f <= ahora.AddDays(2)) ? f : DateTime.MinValue;
+        Nacio = pasado(Nacio); UltimaEvo = pasado(UltimaEvo); Guardado = pasado(Guardado);
+        if (UltimaEvo < Nacio) UltimaEvo = Nacio;
+        DespiertoHasta = hasta(DespiertoHasta); OcultoHasta = hasta(OcultoHasta);
+        return true;
     }
 
     public int PesoBase { get { return 5 + Esp.Etapa * 4; } }
@@ -477,13 +513,14 @@ class Mascota : Window
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;   // sin GPU: el driver pesaría cientos de MB
         try { Arte.Dpi = Win.GetDpiForSystem() / 96.0; } catch { }
         if (args.Length > 0 && args[0] == "--vista") { Vista.Generar(); return; }
-        if (args.Length > 0 && args[0] == "--prueba") { Vista.ProbarBatalla(); return; }
-        if (args.Length > 0 && args[0] == "--prueba-equipo") { ProbarEquipo(); return; }
-        if (args.Length > 0 && args[0] == "--prueba-reposo") { Arte.Dpi = 1; ProbarReposo(); return; }
-        if (args.Length > 0 && args[0] == "--prueba-pelea") { Arte.Dpi = 1; ProbarPelea(args.Length > 1 ? args[1] : null); return; }
+        if (args.Length > 0 && args[0] == "--prueba") { Vista.ProbarBatalla(); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
+        if (args.Length > 0 && args[0] == "--prueba-datos") { ProbarDatos(); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
+        if (args.Length > 0 && args[0] == "--prueba-equipo") { ProbarEquipo(); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
+        if (args.Length > 0 && args[0] == "--prueba-reposo") { Arte.Dpi = 1; ProbarReposo(); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
+        if (args.Length > 0 && args[0] == "--prueba-pelea") { Arte.Dpi = 1; ProbarPelea(args.Length > 1 ? args[1] : null); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
         if (args.Length > 0 && args[0] == "--pelea-sola") { PeleaSola(args); return; }
-        if (args.Length > 0 && args[0] == "--prueba-muelle") { Arte.Dpi = 1; ProbarMuelle(args.Length > 1 ? args[1] : null); return; }
-        if (args.Length > 0 && args[0] == "--prueba-carrera") { Arte.Dpi = 1; ProbarCarrera(args.Length > 1 ? args[1] : null); return; }
+        if (args.Length > 0 && args[0] == "--prueba-muelle") { Arte.Dpi = 1; ProbarMuelle(args.Length > 1 ? args[1] : null); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
+        if (args.Length > 0 && args[0] == "--prueba-carrera") { Arte.Dpi = 1; ProbarCarrera(args.Length > 1 ? args[1] : null); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
         // --medir <segundos> [sin-recoger] [sin-bandeja]: corre una copia casi invisible (en otra carpeta, con su propia
         // partida) para medir la memoria, y se cierra sola. No choca con la Pixbeast que tengas abierta.
         Mutex unico = null;
@@ -505,6 +542,8 @@ class Mascota : Window
             unico = new Mutex(true, "Local\\MascotaPixel", out nuevo);
             // Abrirla otra vez mientras ya corre = "¡aparece!" (sirve si estaba oculta).
             Senal = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\MascotaPixelMostrar");
+            // El instalador pide cerrarla con esta señal: se cierra normal y guarda la partida.
+            SenalCerrar = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\MascotaPixelCerrar");
             if (!nuevo) { Senal.Set(); return; }
         }
         var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
@@ -517,8 +556,10 @@ class Mascota : Window
         GC.KeepAlive(unico);
     }
 
-    public static EventWaitHandle Senal;
-    static int errores;
+    public static EventWaitHandle Senal, SenalCerrar;
+    public static int Fallas;                // pruebas: cuántas comprobaciones fallaron (el exe sale con código 1)
+    static int errores, repetidos;
+    static string ultimoError;
     IntPtr hwnd;                             // para moverla en un solo paso (Win.Mover)
     static int MedirSegundos;                // > 0: modo --medir
     static bool MedirSinBandeja;
@@ -530,7 +571,12 @@ class Mascota : Window
     {
         try
         {
-            if (texto.StartsWith("error") && ++errores > 30) return;
+            if (texto.StartsWith("error"))
+            {
+                // El mismo error seguido se anota 3 veces; errores distintos sí se anotan (hasta 500 por sesión).
+                if (texto == ultimoError) { if (++repetidos > 3) return; } else { ultimoError = texto; repetidos = 0; }
+                if (++errores > 500) return;
+            }
             var ruta = Path.Combine(Dir, "log.txt");
             var fi = new FileInfo(ruta);
             if (fi.Exists && fi.Length > 64 * 1024)
@@ -731,15 +777,31 @@ class Mascota : Window
         tm.Start();
     }
 
-    // Guarda cada minuto; cada 6 h deja una copia (.bak) por si el archivo se daña en un apagón.
-    public void Guardar()
+    // Guarda cada minuto; cada 6 h deja una copia (.bak) por si el archivo se daña en un apagón,
+    // y antes pasa la copia anterior a .bak2 (así un error nunca se lleva los dos respaldos de un golpe).
+    // Devuelve false si no pudo; la primera vez lo avisa en pantalla (por ejemplo, si la carpeta no deja escribir).
+    bool avisoSinGuardar;
+    public bool Guardar()
     {
         try
         {
             D.Guardar(RutaDatos);
-            if ((DateTime.Now - ultimoRespaldo).TotalHours >= 6) { File.Copy(RutaDatos, RutaDatos + ".bak", true); ultimoRespaldo = DateTime.Now; }
+            if ((DateTime.Now - ultimoRespaldo).TotalHours >= 6)
+            {
+                string bak = RutaDatos + ".bak";
+                if (File.Exists(bak)) File.Copy(bak, RutaDatos + ".bak2", true);
+                File.Copy(RutaDatos, bak, true);
+                ultimoRespaldo = DateTime.Now;
+            }
+            avisoSinGuardar = false;
+            return true;
         }
-        catch (Exception ex) { Log("error: no pude guardar: " + ex.Message); }
+        catch (Exception ex)
+        {
+            Log("error: no pude guardar: " + ex.Message);
+            if (!avisoSinGuardar && !sinVentanas) { avisoSinGuardar = true; Decir("¡No puedo guardar mi partida!", 120); }
+            return false;
+        }
     }
 
     // Con la PC apagada el tiempo pasa más lento y no la lastima: nunca baja de 15.
@@ -1056,7 +1118,7 @@ class Mascota : Window
         }
         if (estado != Estado.Saltando) salto = 0;
         // Si algo la sacó de la carrera (la cargaste, abriste su menú...), se van los obstáculos.
-        if (estado != Estado.Corriendo && obsMuelle.Count > 0) TerminarMuelle(false);
+        if (estado != Estado.Corriendo && (obsMuelle.Count > 0 || nubesMuelle.Count > 0)) TerminarMuelle(false);
         if (estado == Estado.Eclosion || estado == Estado.Evolucionando) { e = (estado == Estado.Evolucionando && tEstado > 40 && variante != 3) ? evoDestino : e; hoja = null; }
 
         var bmp = Arte.Recorte(hoja ?? e.Id, cuadro * 32, 0, 32, 32, variante);
@@ -1295,11 +1357,20 @@ class Mascota : Window
     }
 
     // A la reserva va limpia y despierta; ahí no le da hambre ni envejece.
-    void GuardarEnReserva(Datos d)
+    // Guarda una mascota en la reserva (sin cacas, despierta) y devuelve el archivo. Si no puede, lanza la excepción
+    // sin cambiar nada de la mascota en memoria.
+    string GuardarEnReserva(Datos d)
     {
         Directory.CreateDirectory(DirReserva);
+        var cacas = new List<double>(d.Cacas); double sucia = d.MinCacaSucia; bool dormia = d.Durmiendo; var oculto = d.OcultoHasta;
         d.Cacas.Clear(); d.MinCacaSucia = 0; d.Durmiendo = false; d.OcultoHasta = DateTime.MinValue;
-        d.Guardar(Path.Combine(DirReserva, DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + "_" + d.Id + ".txt"));
+        try
+        {
+            string r = Path.Combine(DirReserva, DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + "_" + d.Id + ".txt");
+            d.Guardar(r);
+            return r;
+        }
+        finally { d.Cacas.Clear(); d.Cacas.AddRange(cacas); d.MinCacaSucia = sucia; d.Durmiendo = dormia; d.OcultoHasta = oculto; }
     }
 
     // Lo que estuvo guardada no cuenta: sus relojes de edad y evolución se corren ese tiempo.
@@ -1330,7 +1401,18 @@ class Mascota : Window
         if (entra == null) return "No pude leer esa mascota.";
         Descongelar(entra);
         Log(string.Format("intercambio: guarda {0} nivel {1}, saca {2} nivel {3}", D.Id, D.Nivel, entra.Id, entra.Nivel));
-        GuardarEnReserva(D);
+        // Todo queda en disco antes de borrar algo: si falla un paso, se deshace y no se pierde ninguna mascota.
+        string sale;
+        try { sale = GuardarEnReserva(D); }
+        catch (Exception ex) { Log("error: intercambio, no pude guardar la que sale: " + ex.Message); return "No pude guardar a tu mascota en la reserva. No cambié nada."; }
+        foreach (var a in D.Album) entra.Anotar(a);
+        try { entra.Guardar(RutaDatos); }
+        catch (Exception ex)
+        {
+            Log("error: intercambio, no pude guardar la que entra: " + ex.Message);
+            try { File.Delete(sale); } catch { }
+            return "No pude guardar el cambio. No cambié nada.";
+        }
         Poner(entra, "¡Hola de nuevo!");
         try { File.Delete(ruta); } catch (Exception ex) { Log("error: no pude quitar de la reserva: " + ex.Message); }
         return null;
@@ -1375,7 +1457,9 @@ class Mascota : Window
     public void HuevoElegido(string linea, bool guardarActual)
     {
         int gen = guardarActual ? D.Generacion + 1 : 1;
-        if (guardarActual) GuardarEnReserva(D);
+        if (guardarActual)
+            try { GuardarEnReserva(D); }
+            catch (Exception ex) { Log("error: huevo nuevo, no pude guardar la actual: " + ex.Message); Decir("No pude guardarla en la reserva", 80); return; }
         Poner(Datos.NuevoHuevo(gen, linea), "¡Un huevo!");
     }
 
@@ -1445,10 +1529,112 @@ class Mascota : Window
         File.WriteAllText(Path.Combine(Dir, "prueba_reposo.txt"), "RAM " + (System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576) + " MB, partículas " + m.particulas.Count);
     }
 
+    // Las pruebas que crean partidas necesitan una carpeta vacía (solo el exe, sprites\ y mascota.ico).
+    static bool CarpetaLimpia(string salida)
+    {
+        if (!File.Exists(RutaDatos) && !Directory.Exists(DirReserva)) return true;
+        Fallas++;
+        File.WriteAllText(Path.Combine(Dir, salida), "FALLA esta carpeta ya tiene partida (mascota.txt o reserva\\): corre la prueba en una carpeta vacía con solo el exe, sprites\\ y mascota.ico.\r\n");
+        return false;
+    }
+
+    static void Bombear(int ms)
+    {
+        var f = new DispatcherFrame();
+        var tm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+        tm.Tick += (s, e) => { tm.Stop(); f.Continue = false; };
+        tm.Start(); Dispatcher.PushFrame(f);
+    }
+
+    // Partidas, respaldos, intercambio y cierres a medias (correr en una carpeta vacía: Pixbeast.exe --prueba-datos).
+    // Deja prueba_datos.txt; el exe sale con código 1 si algo falla.
+    public static void ProbarDatos()
+    {
+        var r = new List<string>();
+        Action<bool, string> ok = (cond, que) => { if (!cond) Fallas++; r.Add((cond ? "OK    " : "FALLA ") + que); };
+        if (!CarpetaLimpia("prueba_datos.txt")) return;
+        var bf = BindingFlags.NonPublic | BindingFlags.Instance;
+        try
+        {
+            string dir = Path.Combine(Dir, "prueba_datos"); Directory.CreateDirectory(dir);
+            string o, p; Datos d;
+            var buena = new Datos { Id = "marea_3_coralix", Nivel = 42 }; buena.Anotar(buena.Id);
+
+            p = Path.Combine(dir, "falta.txt"); buena.Guardar(p + ".bak");
+            d = Datos.Cargar(p, out o); ok(o == "respaldo" && d.Nivel == 42, "sin mascota.txt usa el respaldo (.bak)");
+            p = Path.Combine(dir, "parcial.txt"); buena.Guardar(p + ".bak"); File.WriteAllText(p, "especie=marea_3_coralix\nnivel=roto\n");
+            d = Datos.Cargar(p, out o); ok(o == "respaldo" && d.Nivel == 42, "un dato roto = usa el respaldo, no una partida a medias");
+            p = Path.Combine(dir, "nan.txt"); buena.Guardar(p + ".bak"); File.WriteAllText(p, "especie=marea_3_coralix\nanimo=NaN\nenergia=Infinity\ncacas=NaN\n");
+            d = Datos.Cargar(p, out o); ok(o == "respaldo", "NaN o infinito = usa el respaldo");
+            p = Path.Combine(dir, "rangos.txt"); File.WriteAllText(p, "especie=marea_3_coralix\nnivel=-100\npeso=-10\nhambre=500\nxp=-5\nultimaEvo=9999-12-31T23:59:59\ncacas=5;6\n");
+            d = Datos.Cargar(p, out o);
+            bool sinError = true; try { d.Falta(); } catch { sinError = false; }
+            ok(o == "principal" && d.Nivel == 1 && d.Peso >= 1 && d.Hambre == 100 && d.Xp == 0 && d.UltimaEvo <= DateTime.Now.AddDays(1) && sinError,
+                "valores fuera de rango se acomodan y una fecha extrema no truena");
+            p = Path.Combine(dir, "bak2.txt"); buena.Guardar(p + ".bak2"); File.WriteAllText(p, "basura"); File.WriteAllText(p + ".bak", "especie=no_existe\n");
+            d = Datos.Cargar(p, out o); ok(o == "respaldo2" && d.Nivel == 42, "si el .bak también está dañado usa el .bak2");
+            p = Path.Combine(dir, "todo_mal.txt"); File.WriteAllText(p, "basura");
+            d = Datos.Cargar(p, out o); ok(o == "dañado" && File.Exists(p + ".dañado"), "todo dañado: lo aparta (.dañado) antes de empezar de cero");
+            p = Path.Combine(dir, "ida_vuelta.txt"); buena.Guardar(p);
+            d = Datos.Cargar(p, out o); ok(o == "principal" && d.Id == buena.Id && d.Nivel == 42, "guardar y volver a leer da lo mismo");
+
+            var m = new Mascota { sinVentanas = true };
+            m.anim.Stop(); m.vida.Stop(); m.vigia.Stop();
+            m.D = new Datos { Id = "brasa_3_dracoryx", Nivel = 7 }; m.D.Anotar(m.D.Id); m.Guardar();
+            Directory.CreateDirectory(DirReserva);
+            string entra = Path.Combine(DirReserva, "entra.txt");
+            new Datos { Id = "marea_3_coralix", Nivel = 42 }.Guardar(entra);
+            int enReserva = Directory.GetFiles(DirReserva, "*.txt").Length;
+            Directory.CreateDirectory(RutaDatos + ".tmp");   // así falla el guardado de mascota.txt
+            string res = m.Intercambiar(entra);
+            Directory.Delete(RutaDatos + ".tmp");
+            var disco = Datos.LeerArchivo(RutaDatos);
+            ok(res != null && File.Exists(entra) && m.D.Id == "brasa_3_dracoryx" && disco != null && disco.Id == "brasa_3_dracoryx" && Directory.GetFiles(DirReserva, "*.txt").Length == enReserva,
+                "si falla el guardado, el intercambio avisa y no pierde ninguna mascota");
+            res = m.Intercambiar(entra);
+            disco = Datos.LeerArchivo(RutaDatos);
+            ok(res == null && !File.Exists(entra) && disco != null && disco.Id == "marea_3_coralix" && Directory.GetFiles(DirReserva, "*.txt").Length == enReserva,
+                "intercambio normal: entra Corálix y Dracoryx queda en la reserva");
+
+            var bd = new Datos { Id = "brasa_3_dracoryx", Nivel = 1, Energia = 100, Animo = 80 }; bd.Anotar(bd.Id);
+            var bat = new Batalla(null, bd, new Random(5));
+            double hp = bat.RivalHp; bat.ProbarTurno(0); bat.Close(); Bombear(1800);
+            ok(bat.RivalHp == hp, "al cerrar la batalla se detienen los ataques pendientes");
+
+            m.D = new Datos { Id = "brasa_3_dracoryx", Energia = 100, Hambre = 70, Animo = 70 }; m.D.Anotar(m.D.Id);
+            int recAntes = Ajustes.Record; Ajustes.Record = 0;
+            var c = new Carrera(m);
+            typeof(Carrera).GetMethod("Empezar", bf).Invoke(c, null);
+            typeof(Carrera).GetField("proximo", bf).SetValue(c, double.MaxValue);
+            for (int i = 0; i < 500; i++) c.Paso();
+            int pts = (int)typeof(Carrera).GetField("puntos", bf).GetValue(c);
+            c.Close();
+            ok(pts > 0 && Ajustes.Record == pts, "salir a media carrera cuenta ese intento (" + pts + " puntos)");
+            Ajustes.Record = recAntes;
+
+            Ajustes.Tamano = 3;
+            var pe = new PeleaEscritorio(m, new Random(5), Especie.Todas["brasa_3_dracoryx"], Especie.Todas["marea_3_coralix"], true, true);
+            pe.CambiarEscala(2);
+            var zona = (Rect)typeof(PeleaEscritorio).GetField("wa", bf).GetValue(pe);
+            ok(Math.Abs(zona.Width - pe.A.Zona.Width) < 0.5, "cambiar el tamaño a media pelea actualiza el área de la pelea");
+            pe.Terminar(true);
+
+            m.D = new Datos { Id = "brasa_3_dracoryx", Energia = 100 }; m.D.Anotar(m.D.Id);
+            string vuelo = m.CorrerEnMuelle(true, 1);
+            for (int i = 0; i < 3 && m.nubesMuelle.Count == 0; i++) m.Animar();
+            int nubes = m.nubesMuelle.Count;
+            m.MenuAbierto = true; m.Animar();
+            ok(vuelo == null && nubes > 0 && m.nubesMuelle.Count == 0 && m.obsMuelle.Count == 0, "interrumpir un vuelo limpia las nubes (" + nubes + " antes)");
+        }
+        catch (Exception ex) { Fallas++; r.Add("FALLA la prueba tronó: " + ex.GetType().Name + ": " + ex.Message); }
+        File.WriteAllLines(Path.Combine(Dir, "prueba_datos.txt"), r.ToArray());
+    }
+
     public static void ProbarEquipo()
     {
         var r = new List<string>();
-        Action<bool, string> ok = (cond, que) => r.Add((cond ? "OK    " : "FALLA ") + que);
+        Action<bool, string> ok = (cond, que) => { if (!cond) Fallas++; r.Add((cond ? "OK    " : "FALLA ") + que); };
+        if (!CarpetaLimpia("prueba_equipo.txt")) return;
         var m = new Mascota();
         ok(m.origen == "nuevo", "sin partida = huevo a elegir");
         m.D.Album.Clear();
@@ -1653,6 +1839,7 @@ class Mascota : Window
     void Vigilar()
     {
         // Alguien abrió Mascota.exe otra vez: que aparezca ya.
+        if (SenalCerrar != null && SenalCerrar.WaitOne(0)) { Log("cerrada por el instalador"); Apagar(); return; }
         if (Senal != null && Senal.WaitOne(0)) { D.OcultoHasta = DateTime.MinValue; DecirIcono(Arte.IFeliz, 40); Guardar(); }
         // El ícono junto al reloj sigue a la especie actual (nace, evoluciona o cambias de mascota).
         if (bandeja != null) bandeja.Actualizar();
@@ -2079,7 +2266,7 @@ class Mascota : Window
                     m.estado = Estado.Quieto; m.altura = 0; m.ChoquesMuelle = 0; m.SaltosMuelle = 0;
                     if (modo == 1 && !m.PuedeVolar) continue;
                     var problema = m.CorrerEnMuelle(true, modo);
-                    if (problema != null) { r.Add(id + ": " + problema); continue; }
+                    if (problema != null) { Fallas++; r.Add("FALLA " + id + ": " + problema); continue; }
                     m.faltanObs = 12;
                     int k = 0, fotosAntes = fotos.Count;
                     for (; k < 4000 && m.estado == Estado.Corriendo; k++)
@@ -2205,6 +2392,7 @@ class Mascota : Window
         int tic = 0;
         for (; tic < 600 && c.Muertes == antes; tic++) c.Paso();
         tiempos.Add(c.Muertes > antes ? "sin piloto choca en el tic " + tic + " (bien)" : "FALLA: sin piloto no choca");
+        if (c.Muertes <= antes) Fallas++;
         if (c.Muertes > antes) fotos.Add(FotoDe(root));
         var grid = new UniformGrid { Columns = 3, Background = new SolidColorBrush(Arte.Hex("101010")) };
         foreach (var f in fotos) grid.Children.Add(new Image { Source = f, Width = f.PixelWidth * 0.6, Height = f.PixelHeight * 0.6, Margin = new Thickness(3) });
@@ -2288,6 +2476,7 @@ class Mascota : Window
         rtb.Render(grid);
         var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(rtb));
         using (var fs = File.Create(Path.Combine(Dir, "vista_pelea.png"))) enc.Save(fs);
+        if (!p.Terminada) Fallas++;
         p.Bitacora.Add(string.Format("terminada {0} en {1} tics ({2:0} s), pico de RAM {3} MB", p.Terminada, p.Tics, p.Tics * 0.06, pico / 1048576));
         // Vista previa del menú del ícono junto al reloj.
         var mb = new MenuBandeja(m);
@@ -2304,6 +2493,7 @@ class Mascota : Window
             foreach (int t in new[] { 16, 32 })
             {
                 bool bien = Bandeja.Probar(id);
+                if (!bien) Fallas++;
                 p.Bitacora.Add(string.Format("ícono de la bandeja {0} a {1} px: {2}", id, t, bien ? "OK" : "FALLA"));
                 var px = Bandeja.Pixeles(id, t);
                 if (px == null) continue;
@@ -2623,7 +2813,7 @@ class Batalla : Window
     void Atacar(Peleador a, Peleador b, string linea, int fila, Action alLlegar)
     {
         a.Pose = 4; Pose(a);
-        Mascota.Despues(220, () =>
+        Luego(220, () =>
         {
             a.Pose = 5; Pose(a);
             a.Mov.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, a.Volteado ? -14 : 14, TimeSpan.FromMilliseconds(110)) { AutoReverse = true });
@@ -2633,6 +2823,7 @@ class Batalla : Window
             var tm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(70) };
             tm.Tick += (s, e) =>
             {
+                if (cerrada) { tm.Stop(); return; }
                 double f = n / 9.0;
                 efecto.Source = Arte.Efecto(linea, fila, Math.Min(3, n / 2));
                 Canvas.SetLeft(efecto, a.Cx + (b.Cx - a.Cx) * f - efecto.Width / 2);
@@ -2654,7 +2845,7 @@ class Batalla : Window
         p.Pose = 6; Pose(p);
         p.Img.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.15, TimeSpan.FromMilliseconds(70)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3) });
         ActualizarHp(p);
-        Mascota.Despues(450, () => { p.Pose = p.Hp <= 0 ? 6 : -1; Pose(p); });
+        Luego(450, () => { p.Pose = p.Hp <= 0 ? 6 : -1; Pose(p); });
     }
 
     // La ventaja se mide con el elemento del ATAQUE; si es de su propio elemento, pega 1.2×.
@@ -2677,7 +2868,7 @@ class Batalla : Window
         {
             if (rnd.NextDouble() < 0.7) { Mensaje("¡Escapaste sin problemas!"); huyo = true; Fin(); return; }
             Mensaje("¡No pudiste escapar!");
-            Mascota.Despues(900, AtacaRival); return;
+            Luego(900, AtacaRival); return;
         }
         var mv = set[accion];
         d.Energia = Datos.Lim(d.Energia - mv.Costo);
@@ -2694,7 +2885,7 @@ class Batalla : Window
             }
             if (rival.Hp <= 0)
             {
-                Mascota.Despues(900, () =>
+                Luego(900, () =>
                 {
                     rival.Img.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(400)));
                     xpGanada = 8 + rival.Nivel * 4 + rival.E.Etapa * 3;
@@ -2705,7 +2896,7 @@ class Batalla : Window
                 });
                 return;
             }
-            Mascota.Despues(1000, AtacaRival);
+            Luego(1000, AtacaRival);
         });
     }
 
@@ -2725,17 +2916,22 @@ class Batalla : Window
             }
             if (yo.Hp <= 0)
             {
-                Mascota.Despues(900, () => { Mensaje(yo.Nombre + " se debilitó... Perdiste."); Fin(); });
+                Luego(900, () => { Mensaje(yo.Nombre + " se debilitó... Perdiste."); Fin(); });
                 return;
             }
-            Mascota.Despues(800, () => { ocupado = false; Mensaje("¿Qué hará " + yo.Nombre + "?"); PonerBotones(true); });
+            Luego(800, () => { ocupado = false; Mensaje("¿Qué hará " + yo.Nombre + "?"); PonerBotones(true); });
         });
     }
 
     void Fin() { terminado = true; ocupado = false; PonerBotones(false); }
 
+    // Acción diferida de la batalla: si la ventana ya se cerró, no pasa nada (antes los ataques seguían solos).
+    bool cerrada;
+    void Luego(int ms, Action a) { Mascota.Despues(ms, () => { if (!cerrada) a(); }); }
+
     protected override void OnClosed(EventArgs e)
     {
+        cerrada = true;
         base.OnClosed(e);
         reposo.Stop();
         if (m != null) m.TrasBatalla(gano, huyo || !terminado, xpGanada);
@@ -2743,6 +2939,7 @@ class Batalla : Window
 
     public static Batalla Muestra(Datos d) { return new Batalla(null, d, new Random(5)); }
     public bool Terminado { get { return terminado; } }
+    public double RivalHp { get { return rival.Hp; } }
     public void ProbarTurno(int accion) { Turno(accion); }
 }
 
@@ -3257,6 +3454,7 @@ class Flotante : Window
         var wa = SystemParameters.WorkArea;
         double f = Escala / nueva;
         X = wa.Left + (X - wa.Left) * f; Y = wa.Top + (Y - wa.Top) * f;
+        Vx *= f; Vy *= f; AltoArco *= f;   // un movimiento a medias sigue llegando al mismo punto de la pantalla
         Escala = nueva;
         Width = AnchoBase * nueva; Height = AltoBase * nueva;
         Lienzo.RenderTransform = nueva == 1 ? null : new ScaleTransform(nueva, nueva);
@@ -3513,13 +3711,13 @@ class PeleaEscritorio
     {
         A.CambiarEscala(nueva); B.CambiarEscala(nueva);
         foreach (var b in balas) b.CambiarEscala(nueva);
+        wa = A.Zona;
     }
 
     public void CambiarOpacidad(double alfa)
     {
         A.Opacity = B.Opacity = alfa;
         foreach (var b in balas) b.Opacity = alfa;
-        wa = A.Zona;
     }
     double Suelo { get { return A.Suelo; } }
     static BitmapSource P(int i) { return Pelea.Prop("proyectiles", i); }
@@ -4775,7 +4973,13 @@ class Carrera : Window
             Left = wa.Left + (wa.Width - ActualWidth) / 2; Top = Math.Max(wa.Top, wa.Bottom - ActualHeight - 190);
             Activate(); Focus();
         };
-        Closed += (sd, ev) => { reloj.Stop(); m.TrasCarrera(carreras, mejorSesion, totalSesion); };
+        Closed += (sd, ev) =>
+        {
+            reloj.Stop();
+            // Si sales a media carrera, ese intento también cuenta (puntos, récord y efecto en energía y ánimo).
+            if (enJuego) { mejorSesion = Math.Max(mejorSesion, puntos); totalSesion += puntos; if (puntos > Ajustes.Record) { Ajustes.Record = puntos; Ajustes.Guardar(); } enJuego = false; }
+            m.TrasCarrera(carreras, mejorSesion, totalSesion);
+        };
         reloj.Tick += (sd, ev) => Paso();
         Esperar();
         Dibujar();

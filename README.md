@@ -225,12 +225,12 @@ Todo queda en la carpeta de Pixbeast:
 | Archivo | Qué es |
 |---|---|
 | `mascota.txt` | La mascota en pantalla, con el álbum y su set. Se guarda cada minuto |
-| `mascota.txt.bak` | Copia de la partida cada 6 horas. Se usa sola si `mascota.txt` se daña |
+| `mascota.txt.bak` y `.bak2` | Copias de la partida cada 6 horas (la de ahora y la anterior). Si `mascota.txt` falta o se daña, se usa la copia buena más reciente; si todas están dañadas, se apartan como `.dañado` antes de empezar con un huevo nuevo |
 | `reserva\` | Las mascotas en reserva, un archivo por mascota. `reserva\liberadas\` guarda las liberadas |
 | `ajustes.txt` | Peleas al azar, frases, carreras solas, tamaño, transparencia y récord de la carrera |
 | `log.txt` | Arranques, intercambios, huevos y errores (nunca pasa de 64 KB) |
 
-Si borras la carpeta, se pierde la partida. Para respaldarla, copia esos archivos a otro lado.
+Si borras la carpeta, se pierde la partida. Para respaldarla, copia esos archivos a otro lado. Si la carpeta no deja escribir (por ejemplo, dentro de `Archivos de programa`), tu mascota te avisa con "¡No puedo guardar mi partida!": muévela a una carpeta tuya, como `Documentos\Pixbeast`.
 
 ### Problemas conocidos
 
@@ -259,11 +259,12 @@ Todo el programa está en un solo archivo, `Mascota.cs` (C# con WPF, .NET Framew
 
 ### Pruebas sin ventanas
 
-Córrelas siempre en una **carpeta aparte**: copia ahí `Pixbeast_nueva.exe`, `sprites\` y `mascota.ico`. Así crean su propia partida y no tocan la tuya. Dejan sus resultados en esa carpeta.
+Córrelas siempre en una **carpeta aparte y vacía**: copia ahí `Pixbeast_nueva.exe`, `sprites\` y `mascota.ico`. Así crean su propia partida y no tocan la tuya. Dejan sus resultados en esa carpeta, y el programa sale con **código 1** si alguna comprobación falla (0 si todo salió bien), así que sirven para automatizar. `--prueba-equipo` y `--prueba-datos` se niegan a correr en una carpeta que ya tiene partida.
 
 | Comando | Qué prueba | Qué deja |
 |---|---|---|
 | `Pixbeast_nueva.exe --prueba-equipo` | Reserva, huevos nuevos, liberar y el ícono de la bandeja | `prueba_equipo.txt` |
+| `Pixbeast_nueva.exe --prueba-datos` | Partidas dañadas o incompletas y sus respaldos, intercambio con fallo al guardar, cerrar una batalla o una carrera a medias, cambiar el tamaño en plena pelea e interrumpir un vuelo | `prueba_datos.txt` |
 | `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | Una pelea completa en el escritorio y el ícono de la bandeja | `vista_pelea.png` (fotos de la coreografía), `vista_bandeja.png`, `vista_icono_bandeja.png` y `prueba_pelea.txt` |
 | `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | La carrera con piloto automático (y que sin piloto choque) | `vista_carrera.png` y `prueba_carrera.txt` |
 | `Pixbeast_nueva.exe --prueba-muelle` | Las carreras solas de 6 especies, en tierra y en el aire, en Grande y Gigante con la escala de Windows al 125 % | `vista_muelle.png` y `prueba_muelle.txt` (los choques deben ser 0) |
@@ -299,6 +300,8 @@ Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la mem
 | `compilar.ps1` | Compila a `Pixbeast_nueva.exe` sin tocar la que está corriendo |
 | `instalar_mascota.ps1` | Instala la recién compilada, la pone en el inicio de Windows y en el menú Inicio, y la abre |
 | `desinstalar_mascota.ps1` | La quita del inicio y del menú Inicio (no borra nada más) |
+
+Los dos scripts cierran solo la Pixbeast que corre desde su propia carpeta: primero le piden cerrarse (así guarda la partida) y solo la cierran a la fuerza si no responde. El instalador se detiene ante cualquier error y, si la sustitución del `.exe` falla, regresa la versión anterior.
 | `empaquetar.ps1` | Arma el zip del Release en `dist\` |
 | `preparar_arte.py` | Convierte las hojas de `arte\` en `sprites\` |
 | `hacer_icono.py` | Crea `mascota.ico` a partir de un sprite (por defecto Brasito) |
@@ -310,7 +313,7 @@ Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la mem
 | `herramientas\` | Scripts para medir la memoria y revisar las hojas de pelea |
 | `docs\capturas\` | Las imágenes de este README |
 | `docs\LEEME_paquete.txt` | La plantilla del `LEEME.txt` que va en el zip |
-| `docs\notas-version-4.11.md` | Las notas de la versión 4.11 |
+| `docs\notas-version-4.11.md`, `docs\notas-version-4.12.md` | Las notas de cada versión |
 | `LICENSE` / `LICENSE-ARTE.md` | Las licencias del código y del arte |
 
 Al compilar y jugar se crean también `Pixbeast_nueva.exe`, `vista\`, `dist\` y los archivos de tu partida. Ninguno se guarda en git.
