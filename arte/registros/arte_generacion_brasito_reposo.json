@@ -1,0 +1,65 @@
+{
+  "generator": "built-in image_gen",
+  "identity_reference": "arte\\brasa_2_brasito.png",
+  "first_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-18727cf7-314e-4cca-ab30-ebf29f72719f.png",
+  "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-3a1e6b6b-e959-4416-b93e-7f4048ef46b8.png",
+  "prompts": [
+    "Use case: identity-preserve.\nEdit target and immutable character identity reference: the attached local sprite sheet arte\\brasa_2_brasito.png. This is the sole approved character. Create a NEW alternate pose sheet of this exact Brasito, NOT a redesign, not a more detailed reillustration. Preserve its orange ember salamander silhouette, large round side-profile head with short squared muzzle facing RIGHT, single visible large dark eye with tiny white highlight, cream jaw and long belly, stubby orange limbs, short tail pointing behind to the left with NO flame, charcoal-purple plates on head/back/tail, bright yellow cheek vent and tiny orange sparks. Preserve head/body/limb proportions, same flat palette, same one-logical-pixel outline #1B1426. The reference is already very low resolution: keep that exact coarse pixel density and simple shapes; do not invent scales, claws, fingers, clothing, horns, wings, extra plates or highlights.\n\nOUTPUT: one transparent 1024x512 PNG sprite sheet. Exactly 4 columns x 2 rows, 256x256 cells without any visible borders. Each cell is a strict 32x32 logical-pixel canvas enlarged by 8 using nearest neighbor; every colored art pixel is an aligned 8x8 square. Same creature scale in all 8 poses, approximately 22 logical pixels wide by 24 logical pixels high when standing, as in reference. Sprite centered horizontally in each cell; ground baseline is logical y=29 (canvas y=232 within each cell). Keep all parts wholly inside each cell. Side profile facing RIGHT throughout. Flat color fills only, no anti-aliasing, no gradients, no blur, no noise, no painted texture, max 12 colors TOTAL excluding transparency.\nExact approved reference palette: #1B1426, #FA6D30, #514151, #FDDE89, #FDA102, #FFEE0B, #9C401F, #C27709, #C38A4B, #E93701, #FDFDFD, #A29DA2.\n\nReplace the existing eight poses with these eight poses in reading order:\nTOP ROW\n1. Sitting down relaxed, haunches on baseline, little arms resting, same head proportions and eye.\n2. Sitting relaxed with a slight breathing squash, same character and pose as 1, body one logical pixel shorter/wider.\n3. Big yawn, eyes closed, mouth wide open, sleepy posture.\n4. Stretching upward, both short arms raised up, body extended without lengthening limbs.\nBOTTOM ROW\n5. Happy dance A, near-side arm raised and far-side arm down, one bent knee; smiling.\n6. Happy dance B, far-side arm raised and near-side arm down, opposite bent knee; smiling. Keep facing right, do NOT mirror character.\n7. Dangling as if held at the scruff, no hand or holder drawn, shoulder skin slightly lifted, limbs hanging limply, surprised open eye and small round mouth. Feet hang down to the same baseline.\n8. Squashed flat after landing, short broad compressed orange body on the baseline, coal plates and cream belly still identifiable, eye drawn as an X or swirl. No impact text.\nNo text, letters, numbers, labels, grid lines, frame borders, watermark or visible ground. True transparent background.",
+    "Use case: precise-object-edit, identity-preserve.\nImage 1 is the immutable approved Brasito character identity and palette. Image 2 is the new eight-pose sprite sheet to correct.\nONLY correct TOP ROW COLUMN 4 of Image 2 (the upper-right stretching pose). Keep the other seven poses completely unchanged in position, proportions, expressions, palette, pixel size and framing.\nThe current upper-right pose is standing with arms at chest level. Change it into an unmistakable upward stretch: BOTH short arms lifted above the shoulder line, paws at or just above the top of the head, one arm on each side of the head, elbows slightly bent, while keeping arms short and the original tiny proportions. Head slightly tipped up, eye closed with a relaxed expression, body slightly stretched, feet at the same existing baseline. Right-facing side profile, preserve orange body, cream belly/jaw, round head shape, charcoal head and back plates, yellow cheek vent, short unflamed tail. Do not add extra appendages or lengthen the arms.\nSame 4x2 sheet, 1024x512, 8 transparent cells. Exact same coarse 32x32 logical pixel art enlarged nearest neighbor to square 8x8 blocks. Max 12 flat colors from approved master. Dark one-pixel outline #1B1426. No antialiasing, no blur, no gradient, no text or grid lines. All other cells invariant."
+  ],
+  "destination": "arte\\brasa_2_brasito_reposo.png",
+  "validation": {
+    "size": [
+      1024,
+      512
+    ],
+    "palette_colors": 11,
+    "palette_subset_of_reference": true,
+    "pixel_block": [
+      8,
+      8
+    ],
+    "baseline": 232,
+    "alpha_values": [
+      0,
+      255
+    ],
+    "reference_sha256": "457b60d75837802c66072ec0cce43abc0387f89f86cbed92a42120e47c1cca86",
+    "reference_unchanged": true,
+    "frame_bounds_in_logical_pixels": [
+      [
+        20,
+        22
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        21,
+        22
+      ],
+      [
+        20,
+        24
+      ],
+      [
+        19,
+        24
+      ],
+      [
+        19,
+        24
+      ],
+      [
+        19,
+        24
+      ],
+      [
+        24,
+        12
+      ]
+    ],
+    "composition": "Seven frames from first generation; frame 4 from targeted correction."
+  }
+}

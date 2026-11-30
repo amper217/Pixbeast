@@ -1,0 +1,323 @@
+﻿# Pixbeast
+
+Una mascota en pixel art que vive sobre la barra de tareas de Windows: nace de un huevo, evoluciona según cómo la cuides y pelea en tu escritorio.
+
+English: [README.en.md](README.en.md)
+
+![Doce criaturas de Pixbeast animadas: Brasito, Dracoryx, Aurodrake, Aletín, Corálix, Marenova, Hojito, Silvacorn, Gaialith, Voltín, Truenox y Zenitron](docs/capturas/criaturas.gif)
+
+## Qué es
+
+Pixbeast es una criatura de 16 bits que camina sobre la barra de tareas mientras trabajas. Le das de comer, juegas con ella, la curas y la mandas a dormir. Si la cuidas bien, evoluciona por la rama buena; si no, por la oscura.
+
+Lo que la hace especial:
+
+- **Criaturas originales.** 4 líneas (Fuego, Agua, Planta y Tormenta) y 32 formas, todas diseñadas para este proyecto.
+- **Peleas en el escritorio.** A veces llega volando una criatura salvaje y pelean por toda la pantalla: combos, agarres, proyectiles y daño que se ve.
+- **Carreras sobre la barra de tareas.** A ratos corre sola y brinca obstáculos, o vuela entre las nubes esquivando pájaros y rayos. También hay un minijuego de carrera con récord.
+- **Batallas por turnos.** 16 ataques y un set de hasta 4 que tú armas, con ventaja elemental.
+- **Colección.** Cría varias: hasta 8 descansan en la reserva, y un álbum guarda las 32 formas.
+- **Ligera.** Usa unos 5 MB de RAM según el Administrador de tareas, y nada de CPU mientras juegas o ves un video en pantalla completa (se esconde sola).
+
+![Pelea en el escritorio entre Dracoryx y Corálix: vuelo, aliento de fuego, golpe y choque](docs/capturas/pelea.png)
+
+## Descargar e instalar
+
+**Requisitos:** Windows 10 u 11 con .NET Framework 4.x (ya viene con Windows, no hay que instalar nada).
+
+1. Ve a [Releases](https://github.com/amper217/Pixbeast/releases) y baja el zip más reciente (`Pixbeast-<versión>.zip`).
+2. Recomendado: antes de descomprimir, clic derecho en el zip > **Propiedades**. Si abajo dice **Desbloquear**, marca la casilla y dale **Aceptar**.
+3. Descomprímelo en una carpeta fija, por ejemplo **Documentos**. Queda `Documentos\Pixbeast\`. No la dejes en Descargas: tu partida se guarda en esa misma carpeta.
+4. Abre la carpeta, da clic derecho en `instalar_mascota.ps1` y elige **Ejecutar con PowerShell**. Si no aparece esa opción, abre PowerShell en la carpeta y escribe:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\instalar_mascota.ps1
+   ```
+   El instalador la pone en el inicio de Windows y en el menú Inicio, y la abre.
+
+**Si Windows la bloquea:** `Pixbeast.exe` no tiene firma digital. Si SmartScreen dice "Windows protegió tu PC", da clic en **Más información** y luego en **Ejecutar de todas formas**. Si el script no corre o avisa que el archivo viene de Internet, abre PowerShell en la carpeta de Pixbeast y escribe:
+
+```powershell
+Get-ChildItem -Recurse | Unblock-File
+```
+
+Luego vuelve a correr `instalar_mascota.ps1`. Si tu antivirus la detiene, puedes revisar el código aquí y compilarla tú (ver [Compilar desde el código](#compilar-desde-el-código)).
+
+**Actualizar:** apágala (ícono junto al reloj > **Apagar Pixbeast**), descomprime el zip nuevo en el mismo lugar y corre otra vez `instalar_mascota.ps1`. Tu partida no se toca: el zip no trae `mascota.txt` ni `reserva\`.
+
+**Si ya usabas DeskPet:** Pixbeast es su nombre nuevo. Copia lo que viene dentro de la carpeta `Pixbeast` del zip a tu carpeta de DeskPet (donde está tu `mascota.txt`) y corre ahí `instalar_mascota.ps1`. Tu partida se conserva.
+
+**Desinstalar:** clic derecho en `desinstalar_mascota.ps1` > **Ejecutar con PowerShell**. La cierra y la quita del inicio de Windows y del menú Inicio. No borra la carpeta ni tu partida: si ya no la quieres, borra la carpeta a mano.
+
+## Cómo se juega
+
+**La primera vez** eliges entre 3 huevos de elementos al azar (Fuego, Agua, Planta o Tormenta). Si cierras sin elegir, sale uno de los 3.
+
+![La pantalla "Elige tu huevo" con los huevos Brasa, Marea y Tormenta](docs/capturas/huevos.png)
+
+### Su menú
+
+**Haz clic en la mascota** para abrir su menú.
+
+<img src="docs/capturas/menu.png" alt="Menú de la mascota con hambre, ánimo, energía y las acciones" width="339">
+
+| Opción | Qué hace |
+|---|---|
+| Comer | Hambre +25, peso +1 |
+| Golosina | Ánimo +20, hambre +5, peso +2 |
+| Jugar | Ánimo +15, gasta energía y a veces baja de peso |
+| Batalla | Pelea por turnos contra una criatura salvaje (necesita 20 de energía y no estar enferma) |
+| Limpiar | Quita todas las popós. También puedes darle clic a una sola |
+| Curar | Solo cuando está enferma |
+| Dormir / Despertar | Apaga o prende la luz |
+| Ocultar 1 h | Se esconde. Para traerla antes, busca **Pixbeast** en el menú Inicio |
+| Colección | Tu equipo, la reserva, huevos nuevos y el álbum de las 32 formas |
+| Ataques | Arma su set de hasta 4 ataques |
+| Duelo aéreo | Llama a una criatura salvaje y pelean en el escritorio |
+| Carrera | Minijuego: corre y brinca obstáculos |
+
+### Ícono junto al reloj
+
+Pixbeast tiene su ícono en la bandeja (la flecha junto al reloj), con la figura de tu especie. Cambia solo cuando tu mascota nace, evoluciona o cambias de mascota del equipo. Con un clic abre este menú:
+
+<img src="docs/capturas/bandeja.png" alt="Menú del ícono junto al reloj, con los deslizadores de Tamaño y Transparencia" width="294">
+
+| Opción | Qué hace |
+|---|---|
+| Ocultar 1 hora / Mostrar a Pixbeast | La esconde o la trae de vuelta |
+| Abrir su menú | El mismo menú que al darle clic |
+| Duelo aéreo ahora | Empieza una pelea en el escritorio |
+| Correr en el muelle | Que corra ahora sobre la barra de tareas |
+| Volar en las nubes | Que vuele ahora en las nubes (si su especie vuela) |
+| Carrera (récord) | Abre el minijuego y muestra tu récord |
+| Dime algo bonito | Te dice una frase de ánimo al momento |
+| Peleas al azar | Sí / No: si llegan salvajes solas |
+| Frases de ánimo | Sí / No: si te dice frases de ánimo sola |
+| Carreras solas | Sí / No: si a ratos corre o vuela por su cuenta |
+| Tamaño | Deslizador: Chica, Normal, Grande, Grande+ o Gigante. Cambia al momento, también en una pelea. Si estaba corriendo o volando, termina la carrera (si iba arriba, cae) |
+| Transparencia | Deslizador de 0 a 70 %. Se aplica al momento a la mascota, sus popós y la pelea en curso |
+| Iniciar con Windows | Sí / No (solo renombra el acceso de la carpeta Inicio) |
+| Abrir su carpeta | Abre la carpeta de Pixbeast |
+| Apagar Pixbeast | Guarda y la cierra. Para abrirla otra vez, búscala en Inicio |
+
+Los deslizadores se mueven con clic, arrastrando, con la rueda del mouse o con las flechas ← → (con el mouse encima). Los ajustes se guardan en `ajustes.txt`.
+
+### Su día
+
+- El hambre se vacía en unas 3 horas y media, y el ánimo en unas 5.
+- Hace popó cada hora y media, más o menos. Si se queda sucia más de una hora, se puede enfermar.
+- Duerme de 11 pm a 7 am. Dormida recupera energía rápido: de 0 a 100 en unos 25 minutos (con "Dormir" del menú también).
+- **Si llevas 15 minutos sin tocar la PC, se echa una siesta:** casi no gasta, no baja de 15 y no se enferma. Al volver, se despierta. Solo te pide atención cuando estás.
+- Con la PC apagada tampoco sufre: el tiempo pasa más lento y nunca llega a estar en peligro.
+- Se esconde sola cuando un juego o video está en pantalla completa.
+
+### Juega contigo
+
+- **Cárgala:** aprieta sobre ella y mueve el mouse. Cuelga del pellejo y te sigue. Al soltarla cae; si fue desde alto, se aplasta, levanta polvo y se asusta.
+- **Mimos:** pásale el mouse por encima y le salen corazones.
+- **Te mira:** voltea hacia el cursor cuando anda cerca.
+- **Cuando se aburre** camina, se sienta, bosteza y se estira (si está cansada), baila con notas (si está feliz) o persigue una mariposa (de día).
+- **Comer** le pone su plato, que se vacía; **Golosina**, una galleta; **Jugar**, una pelota que rebota y que ella atrapa.
+- **Dormida** le salen Zzz, y de noche hay luciérnagas.
+- **Al volver a la PC** después de su siesta, te saluda ("¡Volviste! Qué gusto").
+- **Frases de ánimo:** más o menos cada 20 minutos que estás en la PC te dice algo en su burbuja ("¡Ánimo!", "¡Lo haces muy bien!", "Enfócate, tú puedes", "Todo pasa", "¡Eres el mejor!" y unas veinte más), saluda con la mano y le sale un corazón. No repite hasta decirlas todas. Algunas van con la hora (buenos días, no te desveles). Si llevas 90 minutos seguidos en la PC, te pide estirarte y tomar agua.
+- Estornuda cuando está enferma (con termómetro o mareo verde) y hace berrinche cuando está triste.
+- **Limpiar** la pone a barrer con burbujas; **Curar** le da su pastilla; **Dormir** saca la luna y **Despertar**, el reloj.
+- Ganar una batalla trae confeti y trofeo; subir de nivel, la flecha; evolucionar, el orbe brillante (y medalla al llegar a Definitivo).
+
+![Animaciones de reposo: sentada, bailando, con galleta, con la pelota, huevo girando, dormida, barriendo y una frase de ánimo](docs/capturas/reposo.png)
+
+### Evolución
+
+Solo ocurre cuando está a la vista y tú estás en la PC, para que veas la animación.
+
+| De | A | Requisito |
+|---|---|---|
+| Huevo | Bebé | 1 minuto |
+| Bebé | Niño | 1 hora |
+| Niño | Adulto | 12 horas. **Rama buena** si en esas 12 h tuvo 3 errores o menos; si no, **rama oscura** |
+| Adulto | Perfecto | 48 horas + 10 victorias |
+| Perfecto (rama buena) | **Definitivo** | 72 horas + 25 victorias |
+
+Cuenta como error dejar que el hambre o el ánimo lleguen a 0, o que pase 2 horas enferma sin curarla.
+
+**Las 4 líneas:**
+
+| Línea | Bebé → Niño | Rama buena | Rama oscura | Definitivo |
+|---|---|---|---|---|
+| Brasa (Fuego) | Pixi → Brasito | Dracoryx → Aurodrake | Grumbo → Espectro | Solarion |
+| Marea (Agua) | Gotín → Aletín | Corálix → Abisaurio | Lodazal → Neblina | Marenova |
+| Bosque (Planta) | Brotín → Hojito | Silvacorn → Arbóreo | Espinoso → Marchito | Gaialith |
+| Tormenta | Chispi → Voltín | Truenox → Tempestad | Estático → Vacío | Zenitron |
+
+### Carrera
+
+Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carrera** en su menú o en el ícono junto al reloj.
+
+![Tres momentos de la carrera con Aletín: un pájaro, un salto sobre una roca y un pino](docs/capturas/carrera.png)
+
+- **Espacio, ↑ o clic** para saltar; **↓** para agacharse (en el aire, baja más rápido). **Esc** para salir. La ventana se arrastra del título.
+- Brinca pinos, arbustos, rocas y troncos. Desde los 300 puntos salen pájaros: el bajito se brinca, el de en medio se esquiva agachándose y el alto se deja pasar.
+- Cada vez va más rápido. El récord se guarda en `ajustes.txt`.
+- De día el cielo es azul; de 8 pm a 7 am, de noche con estrellas.
+- Al salir le sube el ánimo y le gasta energía según cuánto corrió. Necesita estar despierta, sana y con 10 de energía.
+- Las que tienen hoja `_correr` (Dracoryx, Aurodrake, Corálix, Truenox y Silvacorn) tienen su animación de carrera; las demás usan sus cuadros de caminar, brincar y agacharse.
+
+**Carreras solas.** A ratos (más o menos cada 2-3 minutos que está sin hacer nada) se pone a correr por su cuenta. Hay dos, y sale una al azar:
+
+- **En el muelle** (la barra de tareas): primero corre a su lugar, a la izquierda (al 30 % de la pantalla), y ahí corre mirando a la derecha. Del lado derecho le aparecen de 5 a 10 obstáculos (pinos, arbustos, rocas, troncos; sin pájaros) que se deslizan hacia ella, y ella sola calcula el brinco: normal, alto o, para el pino grande, **volando** si su especie vuela. De vez en cuando se tropieza con uno.
+- **En las nubes** (solo las que vuelan: Dracoryx, Aurodrake, Corálix, Truenox y Silvacorn): despega y vuela en diagonal hasta la franja de arriba de la pantalla, a la izquierda. Por el borde derecho entran pájaros, rocas, bolas de fuego, nubes de tormenta y bolas eléctricas, y ella los esquiva cambiando entre 3 carriles. Al final baja al muelle.
+- Nunca se cruza con las peleas: no empieza si hay una pelea, y una salvaje no llega mientras corre. Si pides un **Duelo**, deja de correr primero.
+- Se detiene si la cargas, si abres su menú (si iba en el aire, cae) o con un juego a pantalla completa.
+- Todo crece con el tamaño: en Gigante los obstáculos, los brincos y la velocidad son proporcionales.
+- Se apagan en el ícono junto al reloj ("Carreras solas"). Ahí también puedes verlas al momento: "Correr en el muelle" y "Volar en las nubes".
+
+### Peleas en el escritorio
+
+Más o menos una vez por hora (de día y si estás en la PC) llega volando una criatura salvaje. Si tu mascota tiene hojas de pelea (hoy: Dracoryx, Aurodrake, Corálix, Truenox y Silvacorn), sale a pelear ella; si no, miras cómo pelean dos salvajes. También puedes llamarla con **Duelo aéreo**.
+
+![Animación del choque cuerpo a cuerpo entre Dracoryx y Corálix](docs/capturas/pelea.gif)
+
+- Vuelan por toda la pantalla: se lanzan bolas de su elemento, rocas, troncos, cocos y bombas; se atrapan y se regresan los proyectiles, o los batean con la cola.
+- Combos de puños, patadas y coletazos, agarres (la hélice, el azotón, la llave al cuello, el abrazo de oso), choques de forcejeo, objetos pesados (rocas, troncos, árboles, cristales), especiales elementales y patadas rebotando en las orillas de la pantalla.
+- **El daño se ve:** números de daño, barra de vida, escamas y cuernos que saltan, y cada vez más golpeados (raspones, chichones, ala rota, humo). Cuando les queda poco, tienen un "¡Aún no!" que les devuelve algo de vida, una sola vez.
+- Al final el perdedor queda noqueado con estrellitas, el ganador festeja y se dan la mano. La salvaje se va volando.
+- Si pelea la tuya, cuenta como batalla: ganar da XP y victoria; perder baja ánimo y energía. La ventaja elemental también cuenta.
+- **Haz clic en la salvaje** para darle un zape (o en cualquiera, si solo miras).
+- Un juego o video a pantalla completa corta la pelea al instante.
+
+### Batallas por turnos y ataques
+
+**Batalla** en su menú abre una pelea por turnos en la arena de su elemento.
+
+![Batalla por turnos: Corálix contra un Aletín salvaje en la arena de agua](docs/capturas/batalla.png)
+
+Hay 16 ataques, 4 por elemento:
+
+| Fila | Fuego | Agua | Planta | Tormenta | Poder | Energía | Acierto |
+|---|---|---|---|---|---|---|---|
+| 1 | Ascua | Chorro | Espora | Chispazo | 1× | 0 | 100 % |
+| 2 | Aliento ígneo | Remolino | Hojas filo | Anillo eléctrico | 1.4× | 8 | 95 % |
+| 3 | Rayo solar | Bomba de lodo | Látigo espina | Relámpago | 1.8× | 15 | 85 % |
+| 4 | Tajo de luz | Maremoto | Raíz furiosa | Agujero negro | 2.3× | 25 | 75 % |
+
+- **Desbloqueo:** cada forma que consigues desbloquea el ataque básico de su elemento y su ataque especial. La ventana de Ataques te dice qué forma desbloquea cada uno.
+- **Set:** hasta 4 ataques, de cualquier elemento que tengas desbloqueado. Si no armas ninguno, usa los dos de su forma actual.
+- **Afinidad:** los ataques de su propio elemento pegan **1.2×**.
+- **Ventaja elemental:** cuenta el elemento del **ataque**: Fuego > Planta > Tormenta > Agua > Fuego. Con ventaja pegas 1.4×; en contra, 0.75×.
+- **Huir** funciona el 70 % de las veces. **Esc** siempre sale (cuenta como huir). Ganar da XP, sube de nivel y suma victorias para evolucionar.
+
+![Editor de ataques de Brasito: el set de 4 y los ataques desbloqueados por elemento](docs/capturas/ataques.png)
+
+### Colección: equipo, reserva y álbum
+
+![Ventana Colección: el equipo en reserva y el álbum con las formas por descubrir en silueta](docs/capturas/coleccion.png)
+
+- **Equipo:** la mascota en pantalla, más hasta **8 en la reserva**. En la reserva no les da hambre ni envejecen: su edad y su reloj de evolución se pausan.
+- **Sacar** una de la reserva manda a la reserva la que tienes ahora.
+- **Huevo nuevo** (eliges entre 3): la actual se va a la reserva. Así puedes criar una de cada elemento.
+- **Liberar** pide un segundo clic para confirmar. No se borra: el archivo queda en `reserva\liberadas\`, por si te arrepientes.
+- **Álbum:** las 32 formas. Las que no has tenido se ven como silueta. Es de todo el equipo: cualquier mascota que llegue a una forma la suma.
+
+### Dónde se guarda tu partida
+
+Todo queda en la carpeta de Pixbeast:
+
+| Archivo | Qué es |
+|---|---|
+| `mascota.txt` | La mascota en pantalla, con el álbum y su set. Se guarda cada minuto |
+| `mascota.txt.bak` | Copia de la partida cada 6 horas. Se usa sola si `mascota.txt` se daña |
+| `reserva\` | Las mascotas en reserva, un archivo por mascota. `reserva\liberadas\` guarda las liberadas |
+| `ajustes.txt` | Peleas al azar, frases, carreras solas, tamaño, transparencia y récord de la carrera |
+| `log.txt` | Arranques, intercambios, huevos y errores (nunca pasa de 64 KB) |
+
+Si borras la carpeta, se pierde la partida. Para respaldarla, copia esos archivos a otro lado.
+
+### Problemas conocidos
+
+- Si cambias la escala de pantalla de Windows (100 %, 125 %…), se verá más grande o más chica hasta que cierres sesión o reinicies la PC.
+- Al abrir una batalla, la RAM sube por un momento (unos 20 MB) y luego baja sola.
+
+## Compilar desde el código
+
+Todo el programa está en un solo archivo, `Mascota.cs` (C# con WPF, .NET Framework 4.x). Se compila con el `csc.exe` que ya trae Windows: no necesitas Visual Studio.
+
+**Necesitas:** Windows de 64 bits con .NET Framework 4.x. Para regenerar los sprites desde `arte\`, además Python 3 con Pillow (`pip install pillow`), disponible como `python`.
+
+1. Compila. Genera `Pixbeast_nueva.exe` (sin tocar la Pixbeast que esté corriendo) y las vistas previas del menú, la batalla, los huevos, la colección y los ataques en `vista\`:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\compilar.ps1
+   ```
+   - `-Sprites`: antes regenera `sprites\` desde `arte\` con `preparar_arte.py`.
+   - `-Prueba`: además pelea una batalla automática y muestra el pico de RAM.
+2. Instálala. Reemplaza `Pixbeast.exe` por la nueva, guarda la anterior como `Pixbeast_anterior.exe`, la pone en el inicio de Windows y en el menú Inicio, y la abre:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\instalar_mascota.ps1
+   ```
+3. Para armar el zip de un Release: `powershell -ExecutionPolicy Bypass -File .\empaquetar.ps1`. Deja `dist\Pixbeast-<versión>.zip` con lo necesario para jugar (sin partidas, arte ni código).
+
+**Otro ícono para el `.exe`:** `python hacer_icono.py marea_3_coralix` (o cualquier especie; por defecto, Brasito), y luego compila.
+
+### Pruebas sin ventanas
+
+Córrelas siempre en una **carpeta aparte**: copia ahí `Pixbeast_nueva.exe`, `sprites\` y `mascota.ico`. Así crean su propia partida y no tocan la tuya. Dejan sus resultados en esa carpeta.
+
+| Comando | Qué prueba | Qué deja |
+|---|---|---|
+| `Pixbeast_nueva.exe --prueba-equipo` | Reserva, huevos nuevos, liberar y el ícono de la bandeja | `prueba_equipo.txt` |
+| `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | Una pelea completa en el escritorio y el ícono de la bandeja | `vista_pelea.png` (fotos de la coreografía), `vista_bandeja.png`, `vista_icono_bandeja.png` y `prueba_pelea.txt` |
+| `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | La carrera con piloto automático (y que sin piloto choque) | `vista_carrera.png` y `prueba_carrera.txt` |
+| `Pixbeast_nueva.exe --prueba-muelle` | Las carreras solas de 6 especies, en tierra y en el aire, en Grande y Gigante con la escala de Windows al 125 % | `vista_muelle.png` y `prueba_muelle.txt` (los choques deben ser 0) |
+| `Pixbeast_nueva.exe --prueba-reposo` | Cada animación de reposo | `vista_reposo.png` y `prueba_reposo.txt` |
+
+**Ver una pelea en tu pantalla** sin tocar tu mascota: `Pixbeast_nueva.exe --pelea-sola brasa_3_dracoryx tormenta_3_truenox` (anota el resultado y la memoria en `pelea_sola.txt`).
+
+**Medir la memoria:** en una carpeta aparte (con `sprites\`, `mascota.ico` y una copia de `mascota.txt`), `Pixbeast_nueva.exe --medir 120` corre una copia casi invisible durante 120 s sin chocar con la tuya, y se cierra sola; mide su memoria desde fuera (Administrador de tareas o `Get-Process`). Opciones: `tierra` o `aire` (corre una carrera tras otra), `tamanos` (cambia de tamaño cada 5 s y anota cómo queda la ventana), `sin-recoger` (sin la limpieza frecuente de basura, para comparar) y `sin-bandeja`.
+
+### Herramientas
+
+En `herramientas\` (cada una explica su uso en las primeras líneas):
+
+- `medir.ps1`: corre varias copias con `--medir` y compara su memoria y CPU.
+- `mosaico.py`: arma un mosaico de las 17 hojas de pelea de una especie para revisarlas de un vistazo.
+- `vigilar_tamano.ps1`: observa la ventana de la Pixbeast que está corriendo mientras cambias el tamaño.
+
+### Cómo se mantiene baja la memoria
+
+Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la memoria visible se duplica), no crea textos nuevos en cada cuadro de animación, suelta las hojas de sprites que ya no usa al terminar peleas y carreras, el ícono de la bandeja usa la llamada directa de Windows (sin cargar WinForms), dibuja sin GPU, mueve sus ventanas en un solo paso y cada 5 minutos devuelve a Windows las páginas que no usa. Así usa unos 5 MB según el Administrador de tareas; unos 7–9 MB mientras corre o vuela sola y unos 19 MB en una pelea en el escritorio.
+
+## Crear criaturas
+
+¿Quieres rehacer una criatura o agregar una nueva? La guía [Cómo crear criaturas para Pixbeast](prompts_codex.md) explica el formato de las hojas de sprites, el flujo completo (generar la imagen, guardarla en `arte\`, compilar con `-Sprites`) y trae los prompts de cada hoja.
+
+**Hojas opcionales por especie:** `<especie>_reposo.png` (sentada, bostezo, estirarse, baile ×2, colgando, aplastada) y `<especie>_acciones.png` (comer ×2, agazaparse, salto, estornudo, saludo, enojo, susto). Si una falta, esa especie usa sus cuadros normales. Una especie entra a las peleas en el escritorio en cuanto tiene sus hojas `_vuelo`, `_punos`, `_recibir`, `_combate` y `_danio`.
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `Mascota.cs` | Todo el código: un solo archivo de C# (WPF, .NET Framework) |
+| `compilar.ps1` | Compila a `Pixbeast_nueva.exe` sin tocar la que está corriendo |
+| `instalar_mascota.ps1` | Instala la recién compilada, la pone en el inicio de Windows y en el menú Inicio, y la abre |
+| `desinstalar_mascota.ps1` | La quita del inicio y del menú Inicio (no borra nada más) |
+| `empaquetar.ps1` | Arma el zip del Release en `dist\` |
+| `preparar_arte.py` | Convierte las hojas de `arte\` en `sprites\` |
+| `hacer_icono.py` | Crea `mascota.ico` a partir de un sprite (por defecto Brasito) |
+| `mascota.ico` | El ícono del `.exe` |
+| `arte\` | Las hojas originales (1024 px) de cada criatura, efecto y arena |
+| `arte\registros\` | Los prompts y las revisiones de cada hoja generada (Pixbeast no los lee) |
+| `sprites\` | Los sprites a tamaño real (32×32 por cuadro) que usa el programa |
+| `prompts_codex.md` | La guía para crear criaturas, con los prompts de cada hoja |
+| `herramientas\` | Scripts para medir la memoria y revisar las hojas de pelea |
+| `docs\capturas\` | Las imágenes de este README |
+| `docs\LEEME_paquete.txt` | La plantilla del `LEEME.txt` que va en el zip |
+| `docs\notas-version-4.11.md` | Las notas de la versión 4.11 |
+| `LICENSE` / `LICENSE-ARTE.md` | Las licencias del código y del arte |
+
+Al compilar y jugar se crean también `Pixbeast_nueva.exe`, `vista\`, `dist\` y los archivos de tu partida. Ninguno se guarda en git.
+
+## Licencia y créditos
+
+- **Código** (`Mascota.cs`, scripts `.ps1` y `.py`): [MIT](LICENSE).
+- **Arte** (`arte\`, `sprites\` y `mascota.ico`): [CC BY 4.0](LICENSE-ARTE.md). Puedes usarlo y modificarlo dando crédito.
+
+Pixbeast es un proyecto de **amper217**. Las criaturas son diseños originales del proyecto; las imágenes se generaron con el generador de imágenes de ChatGPT/Codex (OpenAI) a partir de los prompts originales que vienen en [prompts_codex.md](prompts_codex.md) y en `arte\registros\`.

@@ -1,0 +1,129 @@
+﻿PIXBEAST {VERSION}
+=================
+
+Pixbeast es una mascota en pixel art que vive en tu escritorio de Windows,
+sobre la barra de tareas. Nace de un huevo que tú eliges, crece y evoluciona
+según cómo la cuides, y pelea batallas por turnos. También corre, vuela y
+a veces pelea en el escritorio contra criaturas salvajes.
+
+Pixbeast antes se llamaba DeskPet. Si ya la usabas, copia lo que viene
+dentro de la carpeta Pixbeast del zip a tu carpeta de DeskPet (donde está
+tu mascota.txt) y corre ahí instalar_mascota.ps1: tu partida se conserva.
+
+Usa poca memoria (menos de 50 MB) y no gasta CPU mientras juegas en
+pantalla completa.
+
+
+REQUISITOS
+----------
+
+- Windows 10 u 11.
+- .NET Framework 4.x. Ya viene con Windows: no tienes que instalar nada.
+
+
+CÓMO INSTALAR
+-------------
+
+1. Antes de descomprimir (recomendado): clic derecho en el zip > Propiedades.
+   Si abajo dice "Desbloquear", marca la casilla y dale Aceptar.
+
+2. Descomprime el zip en una carpeta fija, por ejemplo en Documentos
+   (en "Extraer todo", elige Documentos como destino).
+   El zip trae la carpeta Pixbeast, así que queda: Documentos\Pixbeast\
+   No la dejes en Descargas ni en una carpeta temporal: Pixbeast guarda
+   tu partida en esa misma carpeta.
+
+3. Abre la carpeta, da clic derecho en instalar_mascota.ps1 y elige
+   "Ejecutar con PowerShell".
+
+   Si no te aparece esa opción, abre PowerShell en esa carpeta y escribe:
+
+       powershell -ExecutionPolicy Bypass -File .\instalar_mascota.ps1
+
+   El instalador pone a Pixbeast en el inicio de Windows y en el menú
+   Inicio, y la abre.
+
+También puedes abrir Pixbeast.exe con doble clic sin instalar nada. Solo
+no se abrirá sola al prender la PC.
+
+
+SI WINDOWS LA BLOQUEA
+---------------------
+
+Pixbeast.exe no tiene firma digital (cuesta dinero y es un proyecto libre).
+Por eso Windows puede avisar:
+
+- SmartScreen dice "Windows protegió tu PC": da clic en "Más información"
+  y luego en "Ejecutar de todas formas".
+- Si Defender u otro antivirus lo detiene, puedes revisar el código en el
+  repositorio (enlace abajo) y compilarlo tú.
+
+Si Windows bloquea los archivos que vienen del zip (el script no corre o
+avisa que viene de Internet), abre PowerShell en la carpeta de Pixbeast
+y escribe:
+
+    Get-ChildItem -Recurse | Unblock-File
+
+Luego vuelve a correr instalar_mascota.ps1.
+
+
+CÓMO SE JUEGA
+-------------
+
+- Haz clic en la mascota para abrir su menú: comer, jugar, batalla,
+  limpiar, curar, dormir, colección, ataques y más.
+- Junto al reloj (en la flecha de la barra de tareas) está su ícono, con
+  la figura de tu especie. Ahí cambias el tamaño y la transparencia,
+  apagas las peleas o carreras solas, y la ocultas o la apagas.
+- Si la ocultas o la apagas, búscala como "Pixbeast" en el menú Inicio.
+
+
+DÓNDE SE GUARDA TU PARTIDA
+--------------------------
+
+Todo queda en la carpeta de Pixbeast:
+
+- mascota.txt       la mascota en pantalla (se guarda cada minuto)
+- mascota.txt.bak   una copia de respaldo cada 6 horas
+- reserva\          las demás mascotas de tu equipo; en reserva\liberadas\
+                    quedan las que liberaste, por si te arrepientes
+- ajustes.txt       tamaño, transparencia, récord de la carrera y opciones
+- log.txt           un registro de lo que pasa (sirve si algo falla)
+
+Si borras la carpeta, se pierde la partida. Para respaldarla, copia esos
+archivos a otro lado.
+
+
+CÓMO ACTUALIZAR
+---------------
+
+1. Apaga Pixbeast: ícono junto al reloj > Apagar Pixbeast.
+2. Descomprime el zip nuevo en el mismo lugar (por ejemplo Documentos),
+   para que reemplace los archivos de Documentos\Pixbeast. Tu partida no
+   se toca, porque el zip no trae mascota.txt ni reserva\.
+3. Corre instalar_mascota.ps1 otra vez.
+
+
+CÓMO DESINSTALAR
+----------------
+
+1. Da clic derecho en desinstalar_mascota.ps1 > "Ejecutar con PowerShell"
+   (o: powershell -ExecutionPolicy Bypass -File .\desinstalar_mascota.ps1).
+   La cierra y la quita del inicio de Windows y del menú Inicio.
+2. Si ya no la quieres, borra la carpeta de Pixbeast. Ojo: ahí está tu
+   partida.
+
+
+LICENCIAS
+---------
+
+- Código: MIT (archivo LICENSE).
+- Arte (sprites\ y mascota.ico): Creative Commons Atribución 4.0, CC BY 4.0
+  (archivo LICENSE-ARTE.md). Las imágenes se generaron con el generador de
+  imágenes de ChatGPT/Codex (OpenAI) a partir de los prompts del proyecto.
+
+
+CÓDIGO, DUDAS Y NOVEDADES
+-------------------------
+
+https://github.com/amper217/Pixbeast

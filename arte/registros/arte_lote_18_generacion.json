@@ -1,0 +1,2157 @@
+{
+  "generator": "built-in image_gen, sequential generation",
+  "processing": "Original generated PNGs preserved. Nearest-neighbor sampling to128x64 logical pixels, binary alpha threshold128, exact immutable master palette mapping for all character sheets, per-item max6-color quantization for effects, nearest-neighbor8x enlargement. Feather rotation pairs made byte-exact quarter turns. Horizontal arc repeats generated core with byte-matching edge columns. Character poses preserve visual identity; fixed-pixel equality with master is not claimed.",
+  "assets": [
+    {
+      "n": 1,
+      "name": "tormenta_3_truenox_vuelo.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png",
+        "arte\\brasa_3_dracoryx_combate.png",
+        "arte\\brasa_3_dracoryx_punos.png",
+        "arte\\brasa_3_dracoryx_aereo.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_vuelo.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. Images2-4 secondary fighter animation/style examples ONLY; never copy dragon features, blue dragon colors, bat wings or separate arms from those. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: 1 wings fully raised UP; 2 wings halfway down; 3 wings fully DOWN; 4 wings rising again at distinct angle; 5 glide wings spread wide; 6 headfirst dive wings tucked; 7 climbing upward wings driving down; 8 hovering slightly turned toward viewer, tiny gold sparks around wings. Distinct readable wing positions.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-6efdeb9c-bcfa-4605-b6cc-cb777397c3a4.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 2,
+      "name": "tormenta_3_truenox_combate.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png",
+        "arte\\brasa_3_dracoryx_combate.png",
+        "arte\\brasa_3_dracoryx_punos.png",
+        "arte\\brasa_3_dracoryx_aereo.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_combate.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. Images2-4 secondary fighter animation/style examples ONLY; never copy dragon features, blue dragon colors, bat wings or separate arms from those. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: 1 guard wings wrapped in front like shield; 2 dodge leaning back LEFT, beak still RIGHT; 3 low horizontal dash RIGHT with motion lines; 4 tackle RIGHT beak and lightning crest first; 5 empty throw windup one wing pulled far back overhead; 6 empty throw release wing swept RIGHT; 7 knocked back airborne toward LEFT eyes shut, beak RIGHT; 8 sitting dizzy swirly eyes. Nothing held.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f6de57d1-e70c-4b2d-a326-ce86e43aa909.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 3,
+      "name": "tormenta_3_truenox_combate2.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png",
+        "arte\\brasa_3_dracoryx_combate.png",
+        "arte\\brasa_3_dracoryx_punos.png",
+        "arte\\brasa_3_dracoryx_aereo.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_combate2.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. Images2-4 secondary fighter animation/style examples ONLY; never copy dragon features, blue dragon colors, bat wings or separate arms from those. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: 1 crouched charge small GOLD electric aura; 2 bigger brighter gold electric aura feathers standing up; 3 beak wide open short lightning burst at beak ONLY toward RIGHT; 4 spinning tailfeather swipe RIGHT; 5 taunt chest puffed out; 6 victory screech upward wings spread; 7 proud victory closed eyes one tiny sparkle; 8 defeated lying flat head RIGHT swirly eyes.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-6b62d5b7-52ea-4303-950c-807114df37df.png",
+      "generator": "built-in image_gen",
+      "original_generation_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-bc8b73f4-737d-411d-9d08-b76e9573807e.png",
+      "corrections": [
+        {
+          "original_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-bc8b73f4-737d-411d-9d08-b76e9573807e.png",
+          "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-6b62d5b7-52ea-4303-950c-807114df37df.png",
+          "prompt": "Correct anatomical error in this thunderbird sheet. In ALL EIGHT cells remove the EXTRA small arm-like appendages and curled round GOLD FISTS at the chest/belly. This bird has ONLY TWO FEATHERED WINGS and TWO LEGS WITH GOLD TALONS, no arms. Preserve the large wings with gold lightning feather tips, their shape/poses, tail, legs, crest/beak, expressions, gold charge auras and lightning burst, and eight-cell layout. Specifically cells1,2,5,6,7 have small gold circular fist-like blobs at torso: REMOVE those blobs and their short stalks, restore natural purple/gray torso beneath. Cell6 has both big wings raised and must have ZERO additional forelimbs below. Cell3 may keep its wings and lightning at beak but no small fists. Don't remove actual feather tips along outer wing edges or feet. Compare image2 original master, bird anatomy. True transparent background, same coarse pixel art, no text. Only remove extra arms/fists; preserve poses and other details."
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "name": "tormenta_3_truenox_correr.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png",
+        "arte\\brasa_3_dracoryx_combate.png",
+        "arte\\brasa_3_dracoryx_punos.png",
+        "arte\\brasa_3_dracoryx_aereo.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_correr.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. Images2-4 secondary fighter animation/style examples ONLY; never copy dragon features, blue dragon colors, bat wings or separate arms from those. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: 1 fast bird run contact, front talon RIGHT back talon LEFT wings halfopen; 2 run passing legs crossed wings halfopen; 3 run opposite contact, other talon leading RIGHT; 4 run airborne stride both feet tucked, wings halfopen. These are four DIFFERENT cycle phases, use crisp pixel afterimage strokes for fast legs not soft blur. 5 jumping up; 6 coming down to land; 7 ducking low sliding RIGHT; 8 tripping forward RIGHT few loose feathers.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-7dad3e75-4a2f-45ec-9bd1-b555b64398f7.png",
+      "generator": "built-in image_gen",
+      "original_generation_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f6a39a1c-0e33-4329-8825-97832436127d.png",
+      "corrections": [
+        {
+          "original_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f6a39a1c-0e33-4329-8825-97832436127d.png",
+          "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-7dad3e75-4a2f-45ec-9bd1-b555b64398f7.png",
+          "prompt": "Correct anatomy only across ALL8 cells of this running/jumping thunderbird sheet. Remove ALL small EXTRA arm-shaped appendages and curled GOLD circular fists from chest/belly. Truenox has exactly TWO FEATHERED WINGS plus TWO LEGS with gold talons, NO arms or hands. Its big wings with gold lightning tips stay in original positions. Where BOTH WINGS are raised/open in bottom row cells5 and6, there must be ZERO small forelimbs or fists below them: restore continuous purple/gray torso. In run cells1-4 and slide/trip7-8 likewise remove little gold fist shapes and short stalks at torso, keeping the big feathered wings and two running gold feet. Preserve eight poses, original crest, beak, wingtip lightningfeathers, proportions, palette, layout and true transparent background. No new limbs, no text. Image2 master anatomy."
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "name": "tormenta_3_truenox_punos.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_punos.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: 1 fighting stance curled gold-tipped wing feathers like fists bouncing; 2 wing jab RIGHT; 3 wing cross RIGHT torso twisted; 4 hook windup wing pulled far LEFT; 5 wing hook swinging across RIGHT; 6 uppercut anticipation crouch wingtip low; 7 uppercut wingtip UP both talons off ground; 8 rapid PECK flurry toward RIGHT, several crisp flat beak afterimages. Wingtips are FEATHERS, never separate arms/hands. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-5adea193-b7c2-47a4-89a7-81265a258771.png",
+      "generator": "built-in image_gen",
+      "original_generation_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-3b0f10ef-c9b5-40c4-b303-2b0619aac478.png",
+      "corrections": [
+        {
+          "original_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-3b0f10ef-c9b5-40c4-b303-2b0619aac478.png",
+          "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-5adea193-b7c2-47a4-89a7-81265a258771.png",
+          "prompt": "Fix ONLY frame1 (top-left cell) anatomy. It currently shows a large wing behind PLUS two small arm-like gold fists at the torso. Replace that one pose with a fighting guard made of exactly TWO broad FEATHERED WINGS folded up in FRONT of its chest, each wing visibly connected to shoulder, gold lightning feather tips curled inward at their ENDS like fists. No separately visible open rear wing behind them, no small arms, no human hands. Keep beak facing RIGHT, crest and TWO gold bird feet, same scale and palette. Keep ALL OTHER SEVEN frames unchanged. Transparent background. One bird with2wings+2legs, no extra appendages. No text, grid or scenery."
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "name": "tormenta_3_truenox_patadas.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_patadas.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: 1 front gold talon kick RIGHT; 2 high roundhouse talon kick RIGHT; 3 diagonal airborne flying talon kick RIGHT; 4 spin kick showing back, kicking RIGHT; 5 stomp gold talons slammed down; 6 lightning tailfeather whip RIGHT at head height; 7 low tailfeather sweep RIGHT along ground; 8 tailfeather smash down from above on RIGHT. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-fc545cc2-c634-4806-ac6e-1bad981aec90.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 7,
+      "name": "tormenta_3_truenox_agarre.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_agarre.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: All wings and talons EMPTY, no opponent or object, code places opponent. 1 lunging grab talons open forward RIGHT; 2 holding pose wings curved around EMPTY space at chest; 3 flying carrying pose legs hanging talons open around EMPTY space; 4 giant swing wings spread small crisp circular motion lines; 5 throwing RIGHT empty wing/talon release; 6 slamming empty hold downward; 7 clinch pushing both feathered wings RIGHT leaning hard; 8 shoving away RIGHT with both wings. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-8e273ab5-e89f-469e-a4f1-5b9d63cdd3d1.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 8,
+      "name": "tormenta_3_truenox_recibir.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_recibir.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: No attacker or holder drawn, only bird and small motion lines, no impact stars. 1 face hit head snapped back LEFT beak angled RIGHT/up eyes shut; 2 stomach hit doubled over; 3 launched upward flailing with a few loose feathers; 4 tumbling upside down; 5 slammed flat on ground; 6 bouncing upward off ground bent body; 7 dangling struggling wings and talons hanging, no holder; 8 getting up one feathered wing on ground. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-917256cd-0b46-4f1e-b34f-98a414d5bfe8.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 9,
+      "name": "tormenta_3_truenox_danio.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_danio.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: Cartoon damage no blood. Keep damage marks anatomically CONSISTENT within each level. 1 LIGHT idle few scratches one ruffled feather; 2 SAME light marks slight breathing squash. 3 MEDIUM idle bruises head bump bent lightning crest a few missing feathers small bandage; 4 SAME medium marks/bent crest/bandage slight breathing. 5 HEAVY idle hunched panting halfclosed eyes torn drooping wing broken crest tiny smoke wisp weak gold sputtering sparks; 6 SAME heavy damage slight breathing/wobble. 7 MEDIUM flying with same bent crest, missing feathers and bandage as3/4. 8 HEAVY flying same broken crest/torn wing as5/6, one wing droops losing altitude. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-cba81879-3ef4-4b93-aaa1-08890544ecf1.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 10,
+      "name": "tormenta_3_truenox_defensa.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_defensa.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: 1 block crossed wings; 2 block hit pushed LEFT feet sliding beak RIGHT; 3 parry RIGHT wingtip; 4 duck low; 5 airborne sidestep leaning away LEFT head RIGHT; 6 counter peck RIGHT; 7 catching pose with two gold talons around EMPTY space, no object; 8 batting invisible object RIGHT using lightning tailfeathers, no object. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-1a2fd34e-a9c3-4b5e-a6ee-acbe3d71d3c3.png",
+      "generator": "built-in image_gen",
+      "original_generation_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f050cbbb-8f8f-4844-b859-ee4ec90b8df5.png",
+      "corrections": [
+        {
+          "original_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f050cbbb-8f8f-4844-b859-ee4ec90b8df5.png",
+          "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-1a2fd34e-a9c3-4b5e-a6ee-acbe3d71d3c3.png",
+          "prompt": "Correct ONLY frame7 bottom row THIRD cell: bird catching with its TALONS. It accidentally has an extra grounded foot underneath in addition to the two talons reaching forward. Remove that extra grounded leg/foot below the torso, make area transparent, and keep exactly TWO legs reaching forward with their TWO open gold talons around EMPTY space, in airborne catching pose supported by TWO spread feathered wings. No grounded third foot, no additional legs or arms. Preserve remaining seven cells unchanged, same character proportions, purple/gold palette, transparent background, layout. No object being caught."
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "name": "tormenta_3_truenox_remate.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_remate.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: EMPTY holds and NO objects/opponent. 1 diving down toward RIGHT from above talons first; 2 groundslam follow through crouched, no separate impact effect; 3 dash attack body stretched RIGHT like lightning bolt silhouette but still same bird; 4 rising spiral strike toward RIGHT; 5 picking up invisible heavy object with talons from below, empty; 6 flapping hard with empty talons held overhead in heavy carrying pose; 7 hurling invisible heavy object RIGHT wholebody emptytalon release; 8 knockedout on back head RIGHT swirly eyes tongue out. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-056b4fbb-42c8-4481-8ade-63f3ff896824.png",
+      "generator": "built-in image_gen",
+      "original_generation_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-86c83e93-4e61-4c0b-ab47-bea942596a8d.png",
+      "corrections": [
+        {
+          "original_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-86c83e93-4e61-4c0b-ab47-bea942596a8d.png",
+          "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-fbfe8a7d-b0c5-4e85-844a-be8e97a472e9.png",
+          "prompt": "Correct ONLY frame6 bottom row SECOND cell of this bird sprite sheet to the requested heavy carrying pose: Truenox must be AIRBORNE and straining while flapping TWO broad feathered wings out to the sides. Both of its TWO LEGS are curled UP HIGH so its TWO EMPTY GOLD TALONS are above its head as if supporting a heavy invisible object overhead. Talons EMPTY no object. No feet on ground, no additional legs, no arms. Keep recognisable same indigo/purple bird with gold lightning feathers and crest, pale gray chest, right-facing sharp beak. Keep all other7cells unchanged, exact layout, pixel scale, true transparent background."
+        },
+        {
+          "original_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-86c83e93-4e61-4c0b-ab47-bea942596a8d.png",
+          "discarded_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-fbfe8a7d-b0c5-4e85-844a-be8e97a472e9.png",
+          "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-056b4fbb-42c8-4481-8ade-63f3ff896824.png",
+          "prompt": "Edit THIS exact sprite sheet. Change only bottom row SECOND cell (frame6). Make that bird airborne, its two gold talons curled up above its head carrying an invisible heavy load, its two feathered wings spread to the sides flapping. No third foot, no object, no arms. All remaining seven cells must retain their current poses EXACTLY: diving talons first cell1, crouched slam2, horizontal dash3, rising spiral4, low talon pickup5, throwing7, knockedout on BACK8. Do NOT turn those into idle poses. Retain composition, exact eight-cell order, purple/gold palette, pixel scale and transparent background. Only cell6 changes."
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "name": "tormenta_3_truenox_aereo.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_aereo.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: 1 air dash RIGHT wings folded back; 2 airborne somersault talon kick RIGHT; 3 axe kick talons straight DOWN on RIGHT; 4 wing buffet both wings sweep RIGHT tiny gust lines only; 5 meteor spike double feathered wings hammer down RIGHT; 6 corkscrew spin horizontal twisting RIGHT; 7 midair backflip recovery; 8 falling fast spiked downward head down wings/talons up. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-e518ca74-247f-410c-99ba-1f5b9c23f114.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 13,
+      "name": "tormenta_3_truenox_elemento.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_elemento.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: Electricity attached to body GOLD/YELLOW zigzags and WHITE cores, flat pixels no glow/blur. 1 electric wing windup wingtip crackling gold; 2 thunder punch RIGHT with gold electric wingtip; 3 electric talon kick RIGHT trail of sparks; 4 lightning claw slash using TALONS three gold zigzag streaks RIGHT; 5 electric lightning tailfeather whip RIGHT; 6 storm wings both spread wide gold electric arcs BETWEEN feather tips power pose; 7 lightning dash RIGHT body wrapped electric shell; 8 thunder stomp gold electric arc ring at gold talons. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-645b6228-476c-41d8-a57b-9f90d8c2eecb.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 14,
+      "name": "tormenta_3_truenox_bordes.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_bordes.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: Invisible walls and ledges added by code. Draw NO wall, platform, window, desktop or scene. 1 clinging gold talons to invisible vertical wall on its LEFT, beak RIGHT; 2 walljump talon kick launching RIGHT from leftwall; 3 hanging from invisible ledge ABOVE by talons UPSIDEDOWN; 4 pulling self up invisible ledge using wing/talon support; 5 sliding down left wall talons scraping tiny gold sparks; 6 squashed flat against invisible RIGHT wall beak pressed RIGHT; 7 peeling from rightwall falling LEFT with beak still RIGHT; 8 peeking above invisible ledge only head crest and feathered wingtips visible lowerbody hidden. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-ca244a31-75d5-42c2-a2f0-a4793622306b.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 15,
+      "name": "tormenta_3_truenox_llaves.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_llaves.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: Attacker holds EMPTY negative space, no opponent/dummy/object; receivers shown ALONE no holder. 1 headlock using ONE curved feathered wing at chest height empty; 2 empty wing bearhug around negative space leaning back; 3 shoulderthrow turning pulling empty wings forward over shoulder RIGHT; 4 jumping piledriver upside down empty wing/talon hold below; 5 RECEIVING headlock head compressed trapped flailing; 6 RECEIVING squeeze pinched body eyes popping; 7 wriggling free of invisible hold; 8 tapping ground with feathered wing in defeat head RIGHT. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-7db96630-0b9f-4fad-98f4-b98d50221c6f.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 16,
+      "name": "tormenta_3_truenox_esquivas.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_esquivas.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: 1 forward roll curled feather ball RIGHT; 2 backflip dodge; 3 speed dash RIGHT with crisp flat pale afterimages BEHIND to LEFT, no true blur or soft transparent pixels; 4 feint fake wing jab RIGHT torso leaning LEFT; 5 backpedaling LEFT beak RIGHT; 6 flipping over invisible opponent upside down, no opponent; 7 sliding low flat RIGHT under invisible attack; 8 landing crouched tiny pixel dust at feet. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-cfe1f477-0543-45d8-bd36-b36766a724f1.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 17,
+      "name": "tormenta_3_truenox_emociones.png",
+      "kind": "bird",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "refs": [
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\tormenta_3_truenox_emociones.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout4columns x2rows of256x256 cells. Each sprite on32x32 logical grid centered in own cell; eight distinct frames lefttoright topthenbottom. MAX12 flat colors TOTAL exactly master palette. Image1 MASTER immutable identity: exact Truenox INDIGO/PURPLE THUNDERBIRD, huge feathered wings gold lightning-shaped feather tips, pale gray chest, gold lightning crest, sharp gold beak, TWO legs with gold talons, lightning-shaped gold/purple tailfeathers. NO ARMS, NO hands, NO dragon anatomy or horns or batwings. The two WINGS curl feather tips to gesture/fist like hands, the two gold TALONS kick/grab, beak pecks, tailfeathers whip. Preserve master proportions and art pixel scale. The already-viewed Dracoryx sheets guide coarse pixel action style only. The supplied image is Truenox MASTER. Sideview facing RIGHT opponent always RIGHT, upside-down rotations allowed for requested acrobatics; hover may turn slightly viewer only when requested. Exaggerated strong cartoon silhouettes and anticipation. ONE bird percell plus tiny motionlines, loose feathers/tiny dust/tears only when requested; body electricity only where specified GOLD/YELLOW WHITEcores. No opponent, held props, big impacteffects or scenery, no blood. FRAMES exact order: Gestures expressions only no writtenwords or punctuation. 1 taunt beckoning RIGHT with feathered wingtip; 2 furious gold crest sparking feathers bristling; 3 cocky smirk wings crossed; 4 shocked beak dropped open huge eyes; 5 second wind rising from crouch determined flat bright white/gold eyes; 6 kneeling exhausted catchingbreath; 7 defeated crying comic waterfalltears; 8 good sport offering feathered wingtip RIGHT for handshake smiling alone. No humanhand, wingfeathers only. ANATOMY CHECK: exactly FOUR appendages total: TWO feathered WINGS and TWO bird LEGS. A spread/raised wing must connect directly to the shoulder and its gold feather tips are at its OUTER EDGE. If wings are spread, there are NO additional small forelimbs at chest/belly. Never draw small gold fists/circular claws on the chest or belly. Wingtip punching is performed by the whole feathered wing itself. Do not add arms under the wings.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-8b36be19-5962-4eb3-9c71-b2b89998ba6a.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 18,
+      "name": "rayos_efectos.png",
+      "kind": "props",
+      "reference": null,
+      "refs": [
+        "arte\\golpes_efectos.png",
+        "arte\\tormenta_3_truenox.png"
+      ],
+      "destination": "arte\\rayos_efectos.png",
+      "prompt": "Use case: stylized-concept. Production 16-bit pixel-art game asset. Exactly one1024x512 PNG, true transparent alpha background not opaque checkerboard. Strict logical128x64 canvas upscaled nearest-neighbor8x, every art pixel8x8 square. Outline #1B1426 one logical pixel thick. NO antialiasing, blur, gradients, soft glow, text, labels, numbers, symbols above head, punctuation, gridlines, borders or watermark. Keep clear cell margins, no cropping or cross-cell overlap. Layout8columns x4rows of128x128 cells. Each item on16x16 logical pixels centered, MAX6 flat colors PER ITEM. One logicalpixel outline #1B1426. Main colors GOLD/YELLOW/WHITE; lostfeathers use master PURPLE, smoke/cloud gray as needed. Image1 is style reference only, image2 master Truenox for feather and crest designs. ELECTRICITY only, never blue flames. 31 effects plus lastcell truly EMPTY. Row1 items1-8: spinning gold electric ball four DISTINCT phases1,2,3,4; small gold spark; gold lightning zigzag streak; small electric burst; big electric burst. Row2 items9-16: downward falling lightning bolt phase1; downward bolt phase2; bolt hittingground; HORIZONTAL electricarc segment spanning entire cellwidth for seamless lefttoright tiling (no start/end caps, left/right edges same); gold electricring segment; charged gold feather dart; SAME featherdart rotated90degrees; stormcloud puff. Row3 items17-24: lostpurple lightningfeather; SAME lostfeather rotated90degrees; bentgoldcrest piece; staticfizz; smokewisp withgoldsparks; shortcircuitpop; stunnedzap outline around empty targetspace; electricshieldflash. Row4 items25-32: thunder aura spike animation frames1,2,3,4 distinct phases; paralysis zigzags around EMPTY targetspace phase1; paralysis zigzags around EMPTY targetspace phase2; flat scorchmark withgoldsparks; EMPTY cell32. Do not draw target characters or silhouettes in zap/paralysis icons, only surrounding zigzags. No text.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-48444b65-ca6d-4681-aa71-c7578b6a4b3e.png",
+      "generator": "built-in image_gen"
+    }
+  ],
+  "verification": [
+    {
+      "file": "arte\\tormenta_3_truenox_vuelo.png",
+      "checks_passed": true,
+      "bytes": 7919,
+      "sha256": "12a66967cf1595fe46ce88ff9a612c52325b470022ca587d04d26b5335fd3792",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            2,
+            31,
+            29
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 9,
+          "logical_bounds": [
+            4,
+            6,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            10,
+            28,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            6,
+            28,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            6,
+            31,
+            24
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 9,
+          "logical_bounds": [
+            6,
+            5,
+            27,
+            25
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 9,
+          "logical_bounds": [
+            3,
+            4,
+            29,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            3,
+            30,
+            26
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_combate.png",
+      "checks_passed": true,
+      "bytes": 8772,
+      "sha256": "fbd668e1241f6392f34e0973149248aaf8d6417c1919085245ba199f7bd11858",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            3,
+            28,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            3,
+            32,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            0,
+            11,
+            30,
+            27
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            5,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            2,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            0,
+            7,
+            31,
+            29
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 9,
+          "logical_bounds": [
+            2,
+            2,
+            32,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            0,
+            8,
+            27,
+            29
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_combate2.png",
+      "checks_passed": true,
+      "bytes": 9188,
+      "sha256": "7e679ef31504f8fc5927084ae4d925d1f99b1256fd3502c58e59140f7c2522a7",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            7,
+            29,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            1,
+            32,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            7,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 12,
+          "logical_bounds": [
+            2,
+            5,
+            31,
+            29
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            3,
+            26,
+            27
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 12,
+          "logical_bounds": [
+            1,
+            3,
+            31,
+            27
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            3,
+            29,
+            27
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            12,
+            29,
+            26
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_correr.png",
+      "checks_passed": true,
+      "bytes": 7405,
+      "sha256": "8051d13e495724099fafba154ab8c0caa5d45f336fec960cd49ab989a093b8e5",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            4,
+            27,
+            26
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            4,
+            27,
+            26
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            4,
+            27,
+            26
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            3,
+            28,
+            25
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            1,
+            29,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            4,
+            25,
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 9,
+          "logical_bounds": [
+            1,
+            12,
+            29,
+            27
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            6,
+            30,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_punos.png",
+      "checks_passed": true,
+      "bytes": 8969,
+      "sha256": "966debf17f5504434831b2651e6682213c729ea6b6ba086246e0d4ff45185e77",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            6,
+            2,
+            28,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            3,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            2,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            3,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            4,
+            30,
+            29
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            10,
+            28,
+            30
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 9,
+          "logical_bounds": [
+            1,
+            1,
+            29,
+            30
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            0,
+            13,
+            30,
+            30
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_patadas.png",
+      "checks_passed": true,
+      "bytes": 9403,
+      "sha256": "b9193ab345da9ce3bd935d5390ecdd6ace4009723ad459cc9e714fab2c6c022a",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            3,
+            29,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            3,
+            29,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            1,
+            30,
+            25
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            2,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            3,
+            29,
+            29
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            4,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            7,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            2,
+            30,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_agarre.png",
+      "checks_passed": true,
+      "bytes": 9279,
+      "sha256": "74ca747b9570a99b924be2366465f9710aa0845dd6ed3357b4c5fb7e190aa95b",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            5,
+            30,
+            25
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            4,
+            29,
+            29
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            1,
+            30,
+            26
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            1,
+            31,
+            29
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            3,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            6,
+            28,
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            6,
+            29,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            0,
+            5,
+            31,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_recibir.png",
+      "checks_passed": true,
+      "bytes": 9710,
+      "sha256": "1c9d90f5051d6d1500422261a3b4b591a2efe212a15cc6f29fd5d0b84060bccd",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            1,
+            29,
+            29
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            7,
+            27,
+            29
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            1,
+            30,
+            29
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            2,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            15,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            2,
+            28,
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            3,
+            29,
+            27
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            8,
+            31,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_danio.png",
+      "checks_passed": true,
+      "bytes": 8757,
+      "sha256": "ef34eef03bdb3b9d0799ec16f59ffba8970f7b9f7650096af84af8b6fe55142c",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            2,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            5,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            2,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            5,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            6,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            9,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            2,
+            30,
+            25
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            8,
+            28,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_defensa.png",
+      "checks_passed": true,
+      "bytes": 8783,
+      "sha256": "248acb507ee8c258da095ceee4560e8ec297d4b9916efa8b47143c6f3191978e",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            6,
+            2,
+            27,
+            27
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            0,
+            3,
+            27,
+            27
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            0,
+            4,
+            31,
+            27
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            12,
+            30,
+            27
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            2,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            4,
+            31,
+            27
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            3,
+            30,
+            21
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            0,
+            5,
+            30,
+            27
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_remate.png",
+      "checks_passed": true,
+      "bytes": 8932,
+      "sha256": "7de2d4083374123fd231d0681132942dff578bdf3fc87bf2cb4875097e4d0c40",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            6,
+            2,
+            27,
+            27
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            10,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            10,
+            32,
+            24
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            1,
+            28,
+            31
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            9,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            1,
+            32,
+            27
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            0,
+            5,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            0,
+            11,
+            31,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_aereo.png",
+      "checks_passed": true,
+      "bytes": 9171,
+      "sha256": "0cc0ca64665a90f97616a4f9cf31ed8bf9173ae26effa07cc2b750cd345b336e",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            8,
+            30,
+            24
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            3,
+            29,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            1,
+            29,
+            30
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            6,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            1,
+            28,
+            30
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            7,
+            31,
+            23
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 9,
+          "logical_bounds": [
+            2,
+            2,
+            29,
+            24
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            1,
+            29,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_elemento.png",
+      "checks_passed": true,
+      "bytes": 10770,
+      "sha256": "a91d7be5abe8578dd788b63db12917d1549848ec5af0366fc02258c4d797ae49",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            4,
+            31,
+            27
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            5,
+            32,
+            27
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            2,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            3,
+            31,
+            29
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            5,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            2,
+            31,
+            29
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            7,
+            30,
+            27
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            3,
+            31,
+            30
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_bordes.png",
+      "checks_passed": true,
+      "bytes": 9120,
+      "sha256": "b017ddf323b7ef892f21a1420cac168ff35a661cdd68fcb6b2a93ea13ec27a25",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            1,
+            26,
+            30
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            1,
+            29,
+            27
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 9,
+          "logical_bounds": [
+            2,
+            2,
+            30,
+            27
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            1,
+            30,
+            24
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            2,
+            27,
+            30
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            10,
+            2,
+            26,
+            30
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            2,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            11,
+            30,
+            24
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_llaves.png",
+      "checks_passed": true,
+      "bytes": 9529,
+      "sha256": "4ff029f2389cea9ae1201bf1f26c8253779e2a8a59e38c5e15e17205e6046121",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            2,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            2,
+            32,
+            29
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            0,
+            4,
+            30,
+            29
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            1,
+            29,
+            29
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            3,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            4,
+            26,
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            0,
+            3,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            8,
+            30,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_esquivas.png",
+      "checks_passed": true,
+      "bytes": 8227,
+      "sha256": "4273aaad7bdced05910a33b3053b3e2055cd6c8cfed1f2cae5a13062202e448f",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            8,
+            26,
+            26
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            1,
+            28,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            8,
+            31,
+            25
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            5,
+            30,
+            25
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            4,
+            29,
+            25
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            2,
+            30,
+            26
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            12,
+            28,
+            25
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            8,
+            30,
+            25
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_emociones.png",
+      "checks_passed": true,
+      "bytes": 10837,
+      "sha256": "8e0b75aa5efaa6bd117faab3481dda18fcd4bd61e972101f5bdb5f785865289d",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            2,
+            31,
+            29
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            1,
+            30,
+            30
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            2,
+            29,
+            30
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 12,
+          "logical_bounds": [
+            1,
+            1,
+            31,
+            29
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            4,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            6,
+            29,
+            29
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            7,
+            31,
+            29
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            2,
+            31,
+            29
+          ]
+        }
+      ],
+      "reference_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3"
+    },
+    {
+      "file": "arte\\rayos_efectos.png",
+      "checks_passed": true,
+      "bytes": 10475,
+      "sha256": "eea0681fd59d0a980d88d9f8921fd7b8ba9b1d705942be4a3c46c87368a8aedc",
+      "logical_grid": 16,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            4,
+            13,
+            13
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            14,
+            15
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            3,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 6,
+          "logical_bounds": [
+            4,
+            5,
+            11,
+            12
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            3,
+            12,
+            15
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            4,
+            13,
+            13
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            2,
+            14,
+            15
+          ]
+        },
+        {
+          "cell": 9,
+          "colors": 6,
+          "logical_bounds": [
+            5,
+            1,
+            12,
+            13
+          ]
+        },
+        {
+          "cell": 10,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            2,
+            12,
+            15
+          ]
+        },
+        {
+          "cell": 11,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            1,
+            13,
+            15
+          ]
+        },
+        {
+          "cell": 12,
+          "colors": 6,
+          "logical_bounds": [
+            0,
+            5,
+            16,
+            12
+          ]
+        },
+        {
+          "cell": 13,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 14,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            3,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 15,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            13,
+            14
+          ]
+        },
+        {
+          "cell": 16,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            3,
+            15,
+            14
+          ]
+        },
+        {
+          "cell": 17,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            14,
+            12
+          ]
+        },
+        {
+          "cell": 18,
+          "colors": 6,
+          "logical_bounds": [
+            4,
+            2,
+            13,
+            14
+          ]
+        },
+        {
+          "cell": 19,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            4,
+            14,
+            12
+          ]
+        },
+        {
+          "cell": 20,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            3,
+            14,
+            13
+          ]
+        },
+        {
+          "cell": 21,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            1,
+            13,
+            14
+          ]
+        },
+        {
+          "cell": 22,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            3,
+            13,
+            13
+          ]
+        },
+        {
+          "cell": 23,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 24,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            2,
+            15,
+            14
+          ]
+        },
+        {
+          "cell": 25,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            15,
+            13
+          ]
+        },
+        {
+          "cell": 26,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            14,
+            13
+          ]
+        },
+        {
+          "cell": 27,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            1,
+            14,
+            13
+          ]
+        },
+        {
+          "cell": 28,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            0,
+            15,
+            13
+          ]
+        },
+        {
+          "cell": 29,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            3,
+            14,
+            13
+          ]
+        },
+        {
+          "cell": 30,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            1,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 31,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            5,
+            15,
+            13
+          ]
+        }
+      ],
+      "reference_sha256": null
+    }
+  ],
+  "effect_checks": {
+    "empty_final_cell": true,
+    "dart_rotated_exact_90_degrees": true,
+    "purple_feather_rotated_exact_90_degrees": true,
+    "horizontal_arc_edges_match": true
+  }
+}

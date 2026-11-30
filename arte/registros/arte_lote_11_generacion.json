@@ -1,0 +1,1569 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "n": 1,
+      "name": "brasa_3_dracoryx_vuelo",
+      "kind": "flight",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "destination": "arte\\brasa_3_dracoryx_vuelo.png",
+      "prompt": "Use case: identity-preserve. Create ONE new eight-frame pixel sprite sheet using the attached reference as the IMMUTABLE exact character identity and pixel-scale contract.\nDracoryx is the EXACT royal-blue bipedal young dragon in the attached master: pale-blue/white segmented chest plates, folded navy bat wings that can now flap, TWO short gold horns curving backward, short original arms/claws and feet, original blue tail. Preserve the master head silhouette, eye size, horn geometry, wing construction, body and limb lengths. NO added scales, ornaments, armor, weapons, extra horns or redesign. If fire is requested, it MUST be BLUE-WHITE like the reference, ONLY cyan/blue/white, never warm-colored fire.\nSame creature, palette, proportions, eye size, head shape, outline #1B1426, original pixel size. Do not create a generic replacement or make a cuter/more detailed version. Standing reference visible size about 23x27 logical pixels. Preserve the lengths/volumes of body parts as pose changes; tuck legs/bend tail to fit rather than shrinking body. Exact reference palette ONLY: #17319F, #1B1426, #2391EC, #585064, #75F7FD, #821D29, #8D94C0, #9B770E, #AC4F69, #CEC8D1, #F2B110, #FFFFFF. Max 12 flat colors excluding transparency.\nEXACT TECHNICAL OUTPUT: 1024x512 transparent PNG, invisible 4 columns x 2 rows, 256x256 cells. Each frame a strict 32x32 logical-pixel canvas enlarged 8x NEAREST NEIGHBOR: every art pixel an aligned 8x8 square. One sprite centered in each cell, with transparent margin, ALL parts inside cell, no cross-cell overflow. Face RIGHT in side view except the explicitly requested slight camera turn. Keep same scale in all eight poses. Crisp one-logical-pixel outline, simple flat two-tone cel shading. No antialiasing, blur, gradients, dithering, noisy textures, subpixel details or soft glow. REAL alpha transparency; NO painted checkerboard, white matte, floor or drop shadows.\nEXACT FRAME ORDER, left-to-right then next row:\nTOP ROW: 1 flying with BOTH wings FULLY UP above back; 2 same flight cycle, wings HALFWAY on downstroke; 3 wings FULLY DOWN beneath body; 4 wings HALFWAY RISING on upstroke. Keep head/body anchors steady through these four frames, original limbs tucked and flying body naturally near-horizontal, same anatomy and scale.\nBOTTOM ROW: 5 GLIDING, wings spread and body horizontal; 6 DIVING diagonally DOWN headfirst to the right, wings tucked tight; 7 CLIMBING diagonally UP to the right, wings pushing down; 8 HOVERING, body turned slightly toward viewer, wings spread. NO fire breath or extra effects.\nNo text, labels, letters, numbers, grid lines, frame borders, watermark, scenery or extra creatures.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-951d6ff7-6527-461b-a5e4-6ea4729726b2.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 2,
+      "name": "marea_3_coralix_vuelo",
+      "kind": "flight",
+      "reference": "arte\\marea_3_coralix.png",
+      "destination": "arte\\marea_3_coralix_vuelo.png",
+      "prompt": "Use case: identity-preserve. Create ONE new eight-frame pixel sprite sheet using the attached reference as the IMMUTABLE exact character identity and pixel-scale contract.\nCoralix is the EXACT dark-teal sea serpent in the attached master's FIRST intact idle cells: continuous S-shaped serpentine torso, pink coral crown/branches, pale green belly/fin and fan-like pale-green tail fin. It has NO WINGS, NO ARMS, NO HANDS, NO LEGS, NO FEET. Any tiny appendage-like artifacts in other reference poses must NOT become anatomy: keep a continuous serpentine silhouette. The body/neck/tail accomplish every gesture. Preserve master head, small eye, coral crown branches, torso thickness, tail fin and markings.\nSame creature, palette, proportions, eye size, head shape, outline #1B1426, original pixel size. Do not create a generic replacement or make a cuter/more detailed version. Standing reference visible size about 25x25 logical pixels. Preserve the lengths/volumes of body parts as pose changes; tuck legs/bend tail to fit rather than shrinking body. Exact reference palette ONLY: #015DAB, #064B56, #0BACE5, #1B1426, #268F62, #4AA8A6, #5FDBF5, #803E4B, #8FD2AD, #B5E1EF, #E75970, #FFFFFF. Max 12 flat colors excluding transparency.\nEXACT TECHNICAL OUTPUT: 1024x512 transparent PNG, invisible 4 columns x 2 rows, 256x256 cells. Each frame a strict 32x32 logical-pixel canvas enlarged 8x NEAREST NEIGHBOR: every art pixel an aligned 8x8 square. One sprite centered in each cell, with transparent margin, ALL parts inside cell, no cross-cell overflow. Face RIGHT in side view except the explicitly requested slight camera turn. Keep same scale in all eight poses. Crisp one-logical-pixel outline, simple flat two-tone cel shading. No antialiasing, blur, gradients, dithering, noisy textures, subpixel details or soft glow. REAL alpha transparency; NO painted checkerboard, white matte, floor or drop shadows.\nEXACT FRAME ORDER, left-to-right then next row:\nTOP ROW: 1,2,3,4 FOUR distinct phases of one undulating S-WAVE air-swim cycle: sinuous torso alternately cresting/flattening/troughing/returning, pale fin rippling; head stays near same position. Continuous serpentine body, NO wings, NO arms, NO legs.\nBOTTOM ROW: 5 GLIDING body stretched nearly straight and horizontal; 6 DIVING diagonally DOWN headfirst to right; 7 RISING, continuous body coiled like a spring; 8 HOVERING coiled, head turned slightly toward viewer, a FEW tiny water droplets around it. Preserve coral crown and pale tail fin.\nNo text, labels, letters, numbers, grid lines, frame borders, watermark, scenery or extra creatures.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b440cb78-b532-47ce-8113-664346abed03.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 3,
+      "name": "brasa_3_dracoryx_combate",
+      "kind": "combat",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "destination": "arte\\brasa_3_dracoryx_combate.png",
+      "prompt": "Use case: identity-preserve. Create ONE new eight-frame pixel sprite sheet using the attached reference as the IMMUTABLE exact character identity and pixel-scale contract.\nDracoryx is the EXACT royal-blue bipedal young dragon in the attached master: pale-blue/white segmented chest plates, folded navy bat wings that can now flap, TWO short gold horns curving backward, short original arms/claws and feet, original blue tail. Preserve the master head silhouette, eye size, horn geometry, wing construction, body and limb lengths. NO added scales, ornaments, armor, weapons, extra horns or redesign. If fire is requested, it MUST be BLUE-WHITE like the reference, ONLY cyan/blue/white, never warm-colored fire.\nSame creature, palette, proportions, eye size, head shape, outline #1B1426, original pixel size. Do not create a generic replacement or make a cuter/more detailed version. Standing reference visible size about 23x27 logical pixels. Preserve the lengths/volumes of body parts as pose changes; tuck legs/bend tail to fit rather than shrinking body. Exact reference palette ONLY: #17319F, #1B1426, #2391EC, #585064, #75F7FD, #821D29, #8D94C0, #9B770E, #AC4F69, #CEC8D1, #F2B110, #FFFFFF. Max 12 flat colors excluding transparency.\nEXACT TECHNICAL OUTPUT: 1024x512 transparent PNG, invisible 4 columns x 2 rows, 256x256 cells. Each frame a strict 32x32 logical-pixel canvas enlarged 8x NEAREST NEIGHBOR: every art pixel an aligned 8x8 square. One sprite centered in each cell, with transparent margin, ALL parts inside cell, no cross-cell overflow. Face RIGHT in side view except the explicitly requested slight camera turn. Keep same scale in all eight poses. Crisp one-logical-pixel outline, simple flat two-tone cel shading. No antialiasing, blur, gradients, dithering, noisy textures, subpixel details or soft glow. REAL alpha transparency; NO painted checkerboard, white matte, floor or drop shadows.\nEXACT FRAME ORDER, left-to-right then next row:\nTOP ROW: 1 GUARD, wings wrapped in FRONT as shield; 2 DODGE, leaning BACK sharply; 3 DASH, charging RIGHT with low horizontal body and a few pixel motion lines BEHIND; 4 TACKLE, headbutt thrust forward at impact, no target shown.\nBOTTOM ROW: 5 THROW WINDUP, one ORIGINAL claw pulled back OVER HEAD, hand EMPTY; 6 THROW RELEASE, same claw thrust FORWARD, hand EMPTY; 7 KNOCKED BACK, bent backward IN MIDAIR, eyes squeezed shut in pain; 8 DIZZY, sitting on ground with coarse-pixel SWIRLY EYES. No object/projectile/weapon/target/ground drawn.\nNo text, labels, letters, numbers, grid lines, frame borders, watermark, scenery or extra creatures.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-13dd6bff-8b08-455f-8e12-c3975d575812.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 4,
+      "name": "marea_3_coralix_combate",
+      "kind": "combat",
+      "reference": "arte\\marea_3_coralix.png",
+      "destination": "arte\\marea_3_coralix_combate.png",
+      "prompt": "Use case: identity-preserve. Create ONE new eight-frame pixel sprite sheet using the attached reference as the IMMUTABLE exact character identity and pixel-scale contract.\nCoralix is the EXACT dark-teal sea serpent in the attached master's FIRST intact idle cells: continuous S-shaped serpentine torso, pink coral crown/branches, pale green belly/fin and fan-like pale-green tail fin. It has NO WINGS, NO ARMS, NO HANDS, NO LEGS, NO FEET. Any tiny appendage-like artifacts in other reference poses must NOT become anatomy: keep a continuous serpentine silhouette. The body/neck/tail accomplish every gesture. Preserve master head, small eye, coral crown branches, torso thickness, tail fin and markings.\nSame creature, palette, proportions, eye size, head shape, outline #1B1426, original pixel size. Do not create a generic replacement or make a cuter/more detailed version. Standing reference visible size about 25x25 logical pixels. Preserve the lengths/volumes of body parts as pose changes; tuck legs/bend tail to fit rather than shrinking body. Exact reference palette ONLY: #015DAB, #064B56, #0BACE5, #1B1426, #268F62, #4AA8A6, #5FDBF5, #803E4B, #8FD2AD, #B5E1EF, #E75970, #FFFFFF. Max 12 flat colors excluding transparency.\nEXACT TECHNICAL OUTPUT: 1024x512 transparent PNG, invisible 4 columns x 2 rows, 256x256 cells. Each frame a strict 32x32 logical-pixel canvas enlarged 8x NEAREST NEIGHBOR: every art pixel an aligned 8x8 square. One sprite centered in each cell, with transparent margin, ALL parts inside cell, no cross-cell overflow. Face RIGHT in side view except the explicitly requested slight camera turn. Keep same scale in all eight poses. Crisp one-logical-pixel outline, simple flat two-tone cel shading. No antialiasing, blur, gradients, dithering, noisy textures, subpixel details or soft glow. REAL alpha transparency; NO painted checkerboard, white matte, floor or drop shadows.\nEXACT FRAME ORDER, left-to-right then next row:\nTOP ROW: 1 GUARD, tightly COILED, coral crown angled forward like a shield; 2 DODGE, sinuous body bending sharply AWAY; 3 DASH, body lunging straight RIGHT like a spear, a few pixel motion lines BEHIND; 4 TACKLE, headbutt thrust forward at impact, no target shown.\nBOTTOM ROW: 5 THROW WINDUP, TAIL coiled far BACK, empty; 6 THROW RELEASE, TAIL whipped FORWARD, empty; 7 KNOCKED BACK, body bent backward IN MIDAIR, eyes shut in pain; 8 DIZZY, COILED on ground with coarse-pixel SWIRLY EYES.\nTail performs all throw gestures: absolutely NO ARMS, hands, wings, feet or legs. No projectile/object/weapon/target/ground drawn.\nNo text, labels, letters, numbers, grid lines, frame borders, watermark, scenery or extra creatures.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-e1f99f59-d6fc-4d70-9648-cfa7e89892f4.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 5,
+      "name": "brasa_3_dracoryx_combate2",
+      "kind": "combat2",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "destination": "arte\\brasa_3_dracoryx_combate2.png",
+      "prompt": "Use case: identity-preserve. Create ONE new eight-frame pixel sprite sheet using the attached reference as the IMMUTABLE exact character identity and pixel-scale contract.\nDracoryx is the EXACT royal-blue bipedal young dragon in the attached master: pale-blue/white segmented chest plates, folded navy bat wings that can now flap, TWO short gold horns curving backward, short original arms/claws and feet, original blue tail. Preserve the master head silhouette, eye size, horn geometry, wing construction, body and limb lengths. NO added scales, ornaments, armor, weapons, extra horns or redesign. If fire is requested, it MUST be BLUE-WHITE like the reference, ONLY cyan/blue/white, never warm-colored fire.\nSame creature, palette, proportions, eye size, head shape, outline #1B1426, original pixel size. Do not create a generic replacement or make a cuter/more detailed version. Standing reference visible size about 23x27 logical pixels. Preserve the lengths/volumes of body parts as pose changes; tuck legs/bend tail to fit rather than shrinking body. Exact reference palette ONLY: #17319F, #1B1426, #2391EC, #585064, #75F7FD, #821D29, #8D94C0, #9B770E, #AC4F69, #CEC8D1, #F2B110, #FFFFFF. Max 12 flat colors excluding transparency.\nEXACT TECHNICAL OUTPUT: 1024x512 transparent PNG, invisible 4 columns x 2 rows, 256x256 cells. Each frame a strict 32x32 logical-pixel canvas enlarged 8x NEAREST NEIGHBOR: every art pixel an aligned 8x8 square. One sprite centered in each cell, with transparent margin, ALL parts inside cell, no cross-cell overflow. Face RIGHT in side view except the explicitly requested slight camera turn. Keep same scale in all eight poses. Crisp one-logical-pixel outline, simple flat two-tone cel shading. No antialiasing, blur, gradients, dithering, noisy textures, subpixel details or soft glow. REAL alpha transparency; NO painted checkerboard, white matte, floor or drop shadows.\nEXACT FRAME ORDER, left-to-right then next row:\nTOP ROW: 1 POWER CHARGE, crouched with a SMALL solid-pixel cyan/blue-white elemental aura; 2 same charge, aura BRIGHTER/larger, same palette, NO gradient glow; 3 BREATH ATTACK, mouth wide open with only a SHORT burst right at mouth, STRICTLY BLUE-WHITE FIRE, cyan blue and white, NEVER red/orange/yellow flame; 4 SPINNING TAIL SWIPE, body twisting and original tail sweeping around, no objects.\nBOTTOM ROW: 5 TAUNT, confident grin, chest out; 6 VICTORY A, ROARING UPWARD; 7 VICTORY B, proud, eyes CLOSED and ONE sparkle; 8 DEFEATED, lying FLAT with SWIRLY EYES.\nPreserve original arms, horns, wings and tail; no invented weapon or armor.\nKeep all short effects within the same cell, max 12 exact reference colors total. No long beam, drawn ground, enemy or props.\nNo text, labels, letters, numbers, grid lines, frame borders, watermark, scenery or extra creatures.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-09417a0d-3b75-4d85-b5ba-6973798c9887.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 6,
+      "name": "marea_3_coralix_combate2",
+      "kind": "combat2",
+      "reference": "arte\\marea_3_coralix.png",
+      "destination": "arte\\marea_3_coralix_combate2.png",
+      "prompt": "Use case: identity-preserve. Create ONE new eight-frame pixel sprite sheet using the attached reference as the IMMUTABLE exact character identity and pixel-scale contract.\nCoralix is the EXACT dark-teal sea serpent in the attached master's FIRST intact idle cells: continuous S-shaped serpentine torso, pink coral crown/branches, pale green belly/fin and fan-like pale-green tail fin. It has NO WINGS, NO ARMS, NO HANDS, NO LEGS, NO FEET. Any tiny appendage-like artifacts in other reference poses must NOT become anatomy: keep a continuous serpentine silhouette. The body/neck/tail accomplish every gesture. Preserve master head, small eye, coral crown branches, torso thickness, tail fin and markings.\nSame creature, palette, proportions, eye size, head shape, outline #1B1426, original pixel size. Do not create a generic replacement or make a cuter/more detailed version. Standing reference visible size about 25x25 logical pixels. Preserve the lengths/volumes of body parts as pose changes; tuck legs/bend tail to fit rather than shrinking body. Exact reference palette ONLY: #015DAB, #064B56, #0BACE5, #1B1426, #268F62, #4AA8A6, #5FDBF5, #803E4B, #8FD2AD, #B5E1EF, #E75970, #FFFFFF. Max 12 flat colors excluding transparency.\nEXACT TECHNICAL OUTPUT: 1024x512 transparent PNG, invisible 4 columns x 2 rows, 256x256 cells. Each frame a strict 32x32 logical-pixel canvas enlarged 8x NEAREST NEIGHBOR: every art pixel an aligned 8x8 square. One sprite centered in each cell, with transparent margin, ALL parts inside cell, no cross-cell overflow. Face RIGHT in side view except the explicitly requested slight camera turn. Keep same scale in all eight poses. Crisp one-logical-pixel outline, simple flat two-tone cel shading. No antialiasing, blur, gradients, dithering, noisy textures, subpixel details or soft glow. REAL alpha transparency; NO painted checkerboard, white matte, floor or drop shadows.\nEXACT FRAME ORDER, left-to-right then next row:\nTOP ROW: 1 POWER CHARGE, coiled low with a SMALL solid-pixel water-blue elemental aura; 2 same charge, aura BRIGHTER/larger, same palette, NO gradient glow; 3 BREATH ATTACK, mouth wide open with only a SHORT burst right at mouth, blue water jet; 4 SPINNING TAIL SWIPE, body twisting and original tail sweeping around, no objects.\nBOTTOM ROW: 5 TAUNT, confident grin, neck lifted/body proudly arched; 6 VICTORY A, ROARING UPWARD; 7 VICTORY B, proud, eyes CLOSED and ONE sparkle; 8 DEFEATED, lying FLAT with SWIRLY EYES.\nContinuous serpent body with coral crown and pale fin. NO wings, arms, hands, legs or feet; tail performs attack.\nKeep all short effects within the same cell, max 12 exact reference colors total. No long beam, drawn ground, enemy or props.\nNo text, labels, letters, numbers, grid lines, frame borders, watermark, scenery or extra creatures.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-556f5ac0-b83d-405d-b53f-bebbae6a85ed.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 7,
+      "name": "brasa_3_dracoryx_correr",
+      "kind": "run",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "destination": "arte\\brasa_3_dracoryx_correr.png",
+      "prompt": "Use case: identity-preserve. Create ONE new eight-frame pixel sprite sheet using the attached reference as the IMMUTABLE exact character identity and pixel-scale contract.\nDracoryx is the EXACT royal-blue bipedal young dragon in the attached master: pale-blue/white segmented chest plates, folded navy bat wings that can now flap, TWO short gold horns curving backward, short original arms/claws and feet, original blue tail. Preserve the master head silhouette, eye size, horn geometry, wing construction, body and limb lengths. NO added scales, ornaments, armor, weapons, extra horns or redesign. If fire is requested, it MUST be BLUE-WHITE like the reference, ONLY cyan/blue/white, never warm-colored fire.\nSame creature, palette, proportions, eye size, head shape, outline #1B1426, original pixel size. Do not create a generic replacement or make a cuter/more detailed version. Standing reference visible size about 23x27 logical pixels. Preserve the lengths/volumes of body parts as pose changes; tuck legs/bend tail to fit rather than shrinking body. Exact reference palette ONLY: #17319F, #1B1426, #2391EC, #585064, #75F7FD, #821D29, #8D94C0, #9B770E, #AC4F69, #CEC8D1, #F2B110, #FFFFFF. Max 12 flat colors excluding transparency.\nEXACT TECHNICAL OUTPUT: 1024x512 transparent PNG, invisible 4 columns x 2 rows, 256x256 cells. Each frame a strict 32x32 logical-pixel canvas enlarged 8x NEAREST NEIGHBOR: every art pixel an aligned 8x8 square. One sprite centered in each cell, with transparent margin, ALL parts inside cell, no cross-cell overflow. Face RIGHT in side view except the explicitly requested slight camera turn. Keep same scale in all eight poses. Crisp one-logical-pixel outline, simple flat two-tone cel shading. No antialiasing, blur, gradients, dithering, noisy textures, subpixel details or soft glow. REAL alpha transparency; NO painted checkerboard, white matte, floor or drop shadows.\nEXACT FRAME ORDER, left-to-right then next row:\nTOP ROW: 1,2,3,4 FOUR distinct phases of a FAST RUN CYCLE, alternating legs/feet, body leaning forward, wings folded and tail balancing to the RIGHT. Keep head/body registered and same character scale.\nBOTTOM ROW: 5 JUMP going UP to right, body higher; 6 JUMP coming DOWN, visibly descending posture; 7 DUCKING LOW and SLIDING, body flattened close to bottom; 8 TRIPPING and FALLING FORWARD, head dipping, body tumbling to right.\nOnly character pose, no track, obstacles, labels or external objects. Same original feet/arms/wings, no redesign.\nNo text, labels, letters, numbers, grid lines, frame borders, watermark, scenery or extra creatures.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f352b886-4846-4db2-b387-15259890a17a.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 8,
+      "name": "marea_3_coralix_correr",
+      "kind": "run",
+      "reference": "arte\\marea_3_coralix.png",
+      "destination": "arte\\marea_3_coralix_correr.png",
+      "prompt": "Use case: identity-preserve. Create ONE new eight-frame pixel sprite sheet using the attached reference as the IMMUTABLE exact character identity and pixel-scale contract.\nCoralix is the EXACT dark-teal sea serpent in the attached master's FIRST intact idle cells: continuous S-shaped serpentine torso, pink coral crown/branches, pale green belly/fin and fan-like pale-green tail fin. It has NO WINGS, NO ARMS, NO HANDS, NO LEGS, NO FEET. Any tiny appendage-like artifacts in other reference poses must NOT become anatomy: keep a continuous serpentine silhouette. The body/neck/tail accomplish every gesture. Preserve master head, small eye, coral crown branches, torso thickness, tail fin and markings.\nSame creature, palette, proportions, eye size, head shape, outline #1B1426, original pixel size. Do not create a generic replacement or make a cuter/more detailed version. Standing reference visible size about 25x25 logical pixels. Preserve the lengths/volumes of body parts as pose changes; tuck legs/bend tail to fit rather than shrinking body. Exact reference palette ONLY: #015DAB, #064B56, #0BACE5, #1B1426, #268F62, #4AA8A6, #5FDBF5, #803E4B, #8FD2AD, #B5E1EF, #E75970, #FFFFFF. Max 12 flat colors excluding transparency.\nEXACT TECHNICAL OUTPUT: 1024x512 transparent PNG, invisible 4 columns x 2 rows, 256x256 cells. Each frame a strict 32x32 logical-pixel canvas enlarged 8x NEAREST NEIGHBOR: every art pixel an aligned 8x8 square. One sprite centered in each cell, with transparent margin, ALL parts inside cell, no cross-cell overflow. Face RIGHT in side view except the explicitly requested slight camera turn. Keep same scale in all eight poses. Crisp one-logical-pixel outline, simple flat two-tone cel shading. No antialiasing, blur, gradients, dithering, noisy textures, subpixel details or soft glow. REAL alpha transparency; NO painted checkerboard, white matte, floor or drop shadows.\nEXACT FRAME ORDER, left-to-right then next row:\nTOP ROW: 1,2,3,4 FOUR distinct phases of a FAST SLITHER cycle, continuous serpentine body undulating fast with slight bounces, tail fin rippling. No arms/legs/wings to the RIGHT. Keep head/body registered and same character scale.\nBOTTOM ROW: 5 JUMP going UP to right, body higher; 6 JUMP coming DOWN, visibly descending posture; 7 DUCKING LOW and SLIDING, body flattened close to bottom; 8 TRIPPING and FALLING FORWARD, head dipping, body tumbling to right.\nOnly character pose, no track, obstacles, labels or external objects. Absolutely NO wings, arms, hands, legs or feet.\nNo text, labels, letters, numbers, grid lines, frame borders, watermark, scenery or extra creatures.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-cec036ab-4382-4666-91a0-8923712d107d.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 9,
+      "name": "proyectiles",
+      "kind": "props",
+      "reference": null,
+      "destination": "arte\\proyectiles.png",
+      "prompt": "Use case: stylized-concept. Create one matching 16-bit pixel-art GAME PROJECTILE/PROP atlas: exactly 1024x512 transparent PNG, 8 columns x 4 rows of 128x128 cells. Every item drawn on a strict 16x16 logical grid enlarged 8x NEAREST NEIGHBOR (each art pixel an aligned 8x8 block). ONE logical-pixel dark outline #1B1426, max SIX flat colors PER ITEM excluding transparency, simple crisp two-tone fills. No antialiasing, blur, gradients, glow gradients, dithering, noise or subpixel detail. One centered item per cell with a clear pixel margin, entirely inside its cell. No visible grid/borders, labels, words, numbers, characters or background.\nEXACT READING ORDER:\nROW 1: cells 1,2,3,4 SAME BLUE-WHITE FIREBALL spinning in FOUR DISTINCT phases, rotated internal cyan/white flame curls and tails at quarter-turn angles, consistent size/palette; cell 5 small BLUE flame trail; 6 tiny BLUE-WHITE ember spark; 7 SMALL BLUE fire burst; 8 BIG BLUE fire burst, clearly larger. ALL FIRE IS BLUE-WHITE: dark blue, bright cyan, white core, NEVER red/orange/yellow fire.\nROW 2: cells 1,2,3,4 SAME WATER ORB spinning in FOUR distinct phases, rotating pale-cyan/white inner swirls, consistent size/palette; 5 water splash; 6 bubble burst (broken blue ring and tiny droplets); 7 pink CORAL SHARD pointing UP; 8 SAME coral shard rotated EXACTLY 90 degrees, pointing RIGHT.\nROW 3: 1 angular grey ROCK; 2 SAME rock rotated 45 degrees so facets/orientation visibly change; 3 small brown LOG lying HORIZONTAL with end grain; 4 SAME log rotated to VERTICAL; 5 COCONUT; 6 round dark BOMB with tiny LIT FUSE; 7 SMOKE PUFF, solid pale-grey pixel shapes; 8 LEAF BOOMERANG, green bent leaf shape.\nROW 4: 1 SMALL hit star; 2 BIG impact burst; 3 dust cloud; 4 dizzy stars (two or three tiny gold stars orbiting as a single emblem); 5 round SHIELD BUBBLE, pale-blue ring with genuinely TRANSPARENT interior and small white highlight; 6 SPEED LINES, horizontal angular dark/white streaks; 7 GROUND CRACK, dark jagged flat fissure emblem, no drawn ground; 8 completely EMPTY cell with alpha zero, nothing drawn.\n31 items and final empty cell, exact order. True transparent background, no checkerboard, no matte or floor.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-1a14a600-535f-4a49-a67c-5b6695d51034.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 10,
+      "name": "efectos_pelea",
+      "kind": "effects",
+      "reference": null,
+      "destination": "arte\\efectos_pelea.png",
+      "prompt": "Use case: stylized-concept. Make a 16-bit pixel-art COMBAT EFFECTS atlas, exactly 1024x512 transparent PNG, 4 columns x 2 rows, 256x256 cells. Each effect drawn on strict 32x32 logical grid enlarged 8x NEAREST NEIGHBOR, every art pixel an aligned 8x8 square. Flat colors, bright cores and darker solid edges, no blur, gradient, antialiasing, soft glow, dithering, noise or subpixel detail. At most 12 flat colors per effect. Crisp readable sprites, true alpha transparency. No characters, props, drawn ground, text, numbers, labels, grid lines, borders, watermark or checkerboard.\nTOP ROW, exact order: 1 SMALL explosion, compact orange/gold burst; 2 BIG explosion, same style but clearly larger; 3 explosion FADING INTO SMOKE, angular pale/grey solid smoke shapes with a few dim ember pixels, no opacity gradient; 4 CLASH SPARK where attacks collide, WHITE and YELLOW starburst.\nBOTTOM ROW: 5 BLUE-WHITE FIRE BEAM SEGMENT, horizontal, filling the FULL cell width, CONTINUING through BOTH left and right cell edges with IDENTICAL cross-section so this tile repeats seamlessly left-to-right; straight cyan/blue body with white core and solid pixel-flame accents. NO orange fire, NO start/end cap, mouth or tip. 6 WATER BEAM SEGMENT, horizontal, filling FULL cell width and passing through left/right edges with IDENTICAL cross-section for seamless left-right tiling, blue/aqua/white core. NO end caps. 7 EXPANDING SHOCKWAVE RING, circular pale cyan/white pixel ring with transparent inside/outside; 8 SCORCH MARK, black/dark-purple jagged oval, FLAT and WIDE, transparent outside, no patch of opaque ground.\nOnly beam cells 5/6 touch horizontal edges; other effects stay centered with margin inside their own cell.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-13dcc4a7-4cc6-4bdd-88c3-c0967b63b3c0.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 11,
+      "name": "carrera",
+      "kind": "obstacles",
+      "reference": null,
+      "destination": "arte\\carrera.png",
+      "prompt": "Use case: stylized-concept. Create 16-bit pixel-art RUNNING GAME OBSTACLE SPRITE ATLAS, exactly 1024x512 transparent PNG. Invisible grid of 4 columns x 2 rows, 256x256 cells. Each obstacle drawn on strict 32x32 logical pixel grid upscaled 8x NEAREST NEIGHBOR, each art pixel an aligned 8x8 square. ONE logical pixel dark outline #1B1426, flat two-tone shading from top-left, max 12 colors per obstacle. No antialiasing, gradients, blur, dithering, noisy texture, subpixel details, soft shadows or glow. True alpha transparency, no checkerboard/matte. Each sprite centered HORIZONTALLY, its lowest opaque pixel touches the BOTTOM EDGE of its own cell (logical row 31); all parts remain within cell. No ground/platform/scene.\nTOP ROW: 1 SMALL PINE TREE, compact green triangular foliage and short brown trunk, about 18 logical pixels high; 2 TALL PINE TREE, matching design and green/brown palette, about 28 logical pixels high, visibly taller; 3 ROUND green BUSH, low rounded leafy silhouette; 4 large angular grey BOULDER.\nBOTTOM ROW: 5 FALLEN LOG lying horizontally, brown bark and a visible circular cut end; 6 TWO small grey ROCKS together as one obstacle sprite, both resting on bottom; 7 small BIRD flying to RIGHT, wings UP, tiny tucked/dangling feet, same bird proportions/eye/beak/plumage as next cell; 8 SAME BIRD, wings DOWN, same scale/colors/facing and body design. Use a simple natural small brown/gold songbird with pale belly, no franchise resemblance.\nAll eight sprites sit on their cell's bottom edge, transparent everywhere outside object. No text, labels, numbers, grid lines, frame borders, watermarks or extra objects.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-80936357-1f40-4e35-952a-edbe0667d558.png",
+      "generator": "built-in image_gen"
+    }
+  ],
+  "verification": [
+    {
+      "file": "arte\\brasa_3_dracoryx_vuelo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 5708,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_3_dracoryx_vuelo.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-951d6ff7-6527-461b-a5e4-6ea4729726b2.png",
+        "kind": "flight",
+        "reference": "arte\\brasa_3_dracoryx.png",
+        "reference_sha256": "31da98614d0d5951347cfac49221106d226c8ac76a70e85635e2f9041f52cf7b",
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 9,
+            "logical_bounds": [
+              5,
+              6,
+              27,
+              25
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 8,
+            "logical_bounds": [
+              4,
+              8,
+              27,
+              25
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 7,
+            "logical_bounds": [
+              5,
+              8,
+              27,
+              29
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 8,
+            "logical_bounds": [
+              5,
+              8,
+              27,
+              25
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 8,
+            "logical_bounds": [
+              2,
+              8,
+              27,
+              25
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 7,
+            "logical_bounds": [
+              6,
+              11,
+              28,
+              24
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 8,
+            "logical_bounds": [
+              5,
+              6,
+              27,
+              27
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 8,
+            "logical_bounds": [
+              2,
+              6,
+              30,
+              27
+            ]
+          }
+        ],
+        "bytes": 5708,
+        "reference_palette_only": true,
+        "seamless_horizontal_beams": false,
+        "bottom_aligned": false
+      }
+    },
+    {
+      "file": "arte\\marea_3_coralix_vuelo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6867,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\marea_3_coralix_vuelo.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b440cb78-b532-47ce-8113-664346abed03.png",
+        "kind": "flight",
+        "reference": "arte\\marea_3_coralix.png",
+        "reference_sha256": "5bbdade5838fc290850a75a7e65126622dd7ab8bbcac1068f25d0568f8230a6d",
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              4,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 8,
+            "logical_bounds": [
+              3,
+              5,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 8,
+            "logical_bounds": [
+              4,
+              5,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 8,
+            "logical_bounds": [
+              3,
+              4,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 8,
+            "logical_bounds": [
+              1,
+              8,
+              31,
+              23
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 8,
+            "logical_bounds": [
+              3,
+              8,
+              30,
+              26
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 9,
+            "logical_bounds": [
+              4,
+              4,
+              25,
+              28
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 11,
+            "logical_bounds": [
+              3,
+              8,
+              28,
+              28
+            ]
+          }
+        ],
+        "bytes": 6867,
+        "reference_palette_only": true,
+        "seamless_horizontal_beams": false,
+        "bottom_aligned": false
+      }
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_combate.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7657,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_3_dracoryx_combate.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-13dd6bff-8b08-455f-8e12-c3975d575812.png",
+        "kind": "combat",
+        "reference": "arte\\brasa_3_dracoryx.png",
+        "reference_sha256": "31da98614d0d5951347cfac49221106d226c8ac76a70e85635e2f9041f52cf7b",
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 9,
+            "logical_bounds": [
+              8,
+              2,
+              26,
+              29
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 10,
+            "logical_bounds": [
+              4,
+              4,
+              27,
+              29
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 10,
+            "logical_bounds": [
+              1,
+              11,
+              31,
+              28
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              9,
+              31,
+              28
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 11,
+            "logical_bounds": [
+              5,
+              3,
+              27,
+              29
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 11,
+            "logical_bounds": [
+              2,
+              6,
+              28,
+              29
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 9,
+            "logical_bounds": [
+              2,
+              4,
+              26,
+              26
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 11,
+            "logical_bounds": [
+              3,
+              8,
+              26,
+              29
+            ]
+          }
+        ],
+        "bytes": 7657,
+        "reference_palette_only": true,
+        "seamless_horizontal_beams": false,
+        "bottom_aligned": false
+      }
+    },
+    {
+      "file": "arte\\marea_3_coralix_combate.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7215,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\marea_3_coralix_combate.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-e1f99f59-d6fc-4d70-9648-cfa7e89892f4.png",
+        "kind": "combat",
+        "reference": "arte\\marea_3_coralix.png",
+        "reference_sha256": "5bbdade5838fc290850a75a7e65126622dd7ab8bbcac1068f25d0568f8230a6d",
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 9,
+            "logical_bounds": [
+              5,
+              10,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 8,
+            "logical_bounds": [
+              2,
+              4,
+              29,
+              29
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 9,
+            "logical_bounds": [
+              1,
+              11,
+              31,
+              25
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 9,
+            "logical_bounds": [
+              1,
+              11,
+              32,
+              28
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 9,
+            "logical_bounds": [
+              2,
+              4,
+              29,
+              29
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              5,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 10,
+            "logical_bounds": [
+              2,
+              4,
+              27,
+              28
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 9,
+            "logical_bounds": [
+              2,
+              10,
+              29,
+              28
+            ]
+          }
+        ],
+        "bytes": 7215,
+        "reference_palette_only": true,
+        "seamless_horizontal_beams": false,
+        "bottom_aligned": false
+      }
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_combate2.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7468,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_3_dracoryx_combate2.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-09417a0d-3b75-4d85-b5ba-6973798c9887.png",
+        "kind": "combat2",
+        "reference": "arte\\brasa_3_dracoryx.png",
+        "reference_sha256": "31da98614d0d5951347cfac49221106d226c8ac76a70e85635e2f9041f52cf7b",
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 9,
+            "logical_bounds": [
+              5,
+              6,
+              30,
+              27
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 10,
+            "logical_bounds": [
+              2,
+              2,
+              30,
+              27
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 12,
+            "logical_bounds": [
+              3,
+              6,
+              31,
+              27
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 9,
+            "logical_bounds": [
+              2,
+              5,
+              27,
+              27
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 10,
+            "logical_bounds": [
+              4,
+              3,
+              27,
+              27
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              4,
+              25,
+              27
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              4,
+              25,
+              27
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 7,
+            "logical_bounds": [
+              4,
+              12,
+              29,
+              26
+            ]
+          }
+        ],
+        "bytes": 7468,
+        "reference_palette_only": true,
+        "seamless_horizontal_beams": false,
+        "bottom_aligned": false
+      }
+    },
+    {
+      "file": "arte\\marea_3_coralix_combate2.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7657,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\marea_3_coralix_combate2.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-556f5ac0-b83d-405d-b53f-bebbae6a85ed.png",
+        "kind": "combat2",
+        "reference": "arte\\marea_3_coralix.png",
+        "reference_sha256": "5bbdade5838fc290850a75a7e65126622dd7ab8bbcac1068f25d0568f8230a6d",
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              7,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 11,
+            "logical_bounds": [
+              2,
+              8,
+              30,
+              28
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 11,
+            "logical_bounds": [
+              3,
+              7,
+              32,
+              28
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 11,
+            "logical_bounds": [
+              2,
+              4,
+              29,
+              28
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              3,
+              27,
+              28
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              3,
+              25,
+              28
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 8,
+            "logical_bounds": [
+              3,
+              4,
+              27,
+              27
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 9,
+            "logical_bounds": [
+              1,
+              14,
+              29,
+              27
+            ]
+          }
+        ],
+        "bytes": 7657,
+        "reference_palette_only": true,
+        "seamless_horizontal_beams": false,
+        "bottom_aligned": false
+      }
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_correr.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6761,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_3_dracoryx_correr.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f352b886-4846-4db2-b387-15259890a17a.png",
+        "kind": "run",
+        "reference": "arte\\brasa_3_dracoryx.png",
+        "reference_sha256": "31da98614d0d5951347cfac49221106d226c8ac76a70e85635e2f9041f52cf7b",
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 10,
+            "logical_bounds": [
+              5,
+              3,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 9,
+            "logical_bounds": [
+              6,
+              4,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 9,
+            "logical_bounds": [
+              5,
+              3,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 9,
+            "logical_bounds": [
+              6,
+              3,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 9,
+            "logical_bounds": [
+              5,
+              1,
+              25,
+              25
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 10,
+            "logical_bounds": [
+              4,
+              5,
+              25,
+              28
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              13,
+              28,
+              28
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 8,
+            "logical_bounds": [
+              3,
+              7,
+              28,
+              26
+            ]
+          }
+        ],
+        "bytes": 6761,
+        "reference_palette_only": true,
+        "seamless_horizontal_beams": false,
+        "bottom_aligned": false
+      }
+    },
+    {
+      "file": "arte\\marea_3_coralix_correr.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6989,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\marea_3_coralix_correr.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-cec036ab-4382-4666-91a0-8923712d107d.png",
+        "kind": "run",
+        "reference": "arte\\marea_3_coralix.png",
+        "reference_sha256": "5bbdade5838fc290850a75a7e65126622dd7ab8bbcac1068f25d0568f8230a6d",
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 8,
+            "logical_bounds": [
+              3,
+              3,
+              28,
+              29
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              7,
+              29,
+              29
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 9,
+            "logical_bounds": [
+              2,
+              6,
+              30,
+              28
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 8,
+            "logical_bounds": [
+              3,
+              3,
+              29,
+              29
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 9,
+            "logical_bounds": [
+              3,
+              2,
+              28,
+              27
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 8,
+            "logical_bounds": [
+              1,
+              7,
+              26,
+              28
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 8,
+            "logical_bounds": [
+              0,
+              13,
+              31,
+              29
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 9,
+            "logical_bounds": [
+              2,
+              12,
+              30,
+              29
+            ]
+          }
+        ],
+        "bytes": 6989,
+        "reference_palette_only": true,
+        "seamless_horizontal_beams": false,
+        "bottom_aligned": false
+      }
+    },
+    {
+      "file": "arte\\proyectiles.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 10491,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\proyectiles.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-1a14a600-535f-4a49-a67c-5b6695d51034.png",
+        "kind": "props",
+        "reference": "-",
+        "reference_sha256": null,
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 6,
+            "logical_bounds": [
+              3,
+              2,
+              14,
+              15
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              4,
+              15,
+              14
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 6,
+            "logical_bounds": [
+              3,
+              3,
+              13,
+              15
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 6,
+            "logical_bounds": [
+              1,
+              3,
+              13,
+              13
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              5,
+              14,
+              13
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 5,
+            "logical_bounds": [
+              5,
+              7,
+              11,
+              12
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 6,
+            "logical_bounds": [
+              3,
+              6,
+              12,
+              14
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 6,
+            "logical_bounds": [
+              0,
+              1,
+              15,
+              16
+            ]
+          },
+          {
+            "cell": 9,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              3,
+              13,
+              14
+            ]
+          },
+          {
+            "cell": 10,
+            "colors": 6,
+            "logical_bounds": [
+              3,
+              3,
+              13,
+              14
+            ]
+          },
+          {
+            "cell": 11,
+            "colors": 6,
+            "logical_bounds": [
+              3,
+              3,
+              13,
+              14
+            ]
+          },
+          {
+            "cell": 12,
+            "colors": 6,
+            "logical_bounds": [
+              3,
+              3,
+              13,
+              14
+            ]
+          },
+          {
+            "cell": 13,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              3,
+              14,
+              14
+            ]
+          },
+          {
+            "cell": 14,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              3,
+              13,
+              14
+            ]
+          },
+          {
+            "cell": 15,
+            "colors": 6,
+            "logical_bounds": [
+              4,
+              3,
+              11,
+              14
+            ]
+          },
+          {
+            "cell": 16,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              5,
+              14,
+              11
+            ]
+          },
+          {
+            "cell": 17,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              3,
+              14,
+              13
+            ]
+          },
+          {
+            "cell": 18,
+            "colors": 6,
+            "logical_bounds": [
+              3,
+              3,
+              13,
+              14
+            ]
+          },
+          {
+            "cell": 19,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              5,
+              14,
+              12
+            ]
+          },
+          {
+            "cell": 20,
+            "colors": 6,
+            "logical_bounds": [
+              5,
+              2,
+              11,
+              14
+            ]
+          },
+          {
+            "cell": 21,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              3,
+              13,
+              14
+            ]
+          },
+          {
+            "cell": 22,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              1,
+              12,
+              15
+            ]
+          },
+          {
+            "cell": 23,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              2,
+              13,
+              13
+            ]
+          },
+          {
+            "cell": 24,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              3,
+              13,
+              14
+            ]
+          },
+          {
+            "cell": 25,
+            "colors": 6,
+            "logical_bounds": [
+              5,
+              5,
+              12,
+              11
+            ]
+          },
+          {
+            "cell": 26,
+            "colors": 6,
+            "logical_bounds": [
+              0,
+              0,
+              15,
+              15
+            ]
+          },
+          {
+            "cell": 27,
+            "colors": 6,
+            "logical_bounds": [
+              1,
+              3,
+              14,
+              14
+            ]
+          },
+          {
+            "cell": 28,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              3,
+              14,
+              12
+            ]
+          },
+          {
+            "cell": 29,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              2,
+              14,
+              14
+            ]
+          },
+          {
+            "cell": 30,
+            "colors": 6,
+            "logical_bounds": [
+              2,
+              4,
+              15,
+              11
+            ]
+          },
+          {
+            "cell": 31,
+            "colors": 1,
+            "logical_bounds": [
+              2,
+              4,
+              14,
+              13
+            ]
+          }
+        ],
+        "bytes": 10491,
+        "reference_palette_only": false,
+        "seamless_horizontal_beams": false,
+        "bottom_aligned": false
+      }
+    },
+    {
+      "file": "arte\\efectos_pelea.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 8348,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\efectos_pelea.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-13dcc4a7-4cc6-4bdd-88c3-c0967b63b3c0.png",
+        "kind": "effects",
+        "reference": "-",
+        "reference_sha256": null,
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 11,
+            "logical_bounds": [
+              8,
+              9,
+              24,
+              24
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 11,
+            "logical_bounds": [
+              1,
+              1,
+              31,
+              30
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 11,
+            "logical_bounds": [
+              2,
+              6,
+              30,
+              28
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 11,
+            "logical_bounds": [
+              2,
+              5,
+              29,
+              29
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 11,
+            "logical_bounds": [
+              0,
+              9,
+              32,
+              23
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 10,
+            "logical_bounds": [
+              0,
+              8,
+              32,
+              24
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 11,
+            "logical_bounds": [
+              1,
+              3,
+              31,
+              29
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 12,
+            "logical_bounds": [
+              3,
+              11,
+              30,
+              23
+            ]
+          }
+        ],
+        "bytes": 8348,
+        "reference_palette_only": false,
+        "seamless_horizontal_beams": true,
+        "bottom_aligned": false
+      }
+    },
+    {
+      "file": "arte\\carrera.png",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7136,
+      "checks_passed": true,
+      "details": {
+        "file": "arte\\carrera.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-80936357-1f40-4e35-952a-edbe0667d558.png",
+        "kind": "obstacles",
+        "reference": "-",
+        "reference_sha256": null,
+        "size": [
+          1024,
+          512
+        ],
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "cell": 1,
+            "colors": 12,
+            "logical_bounds": [
+              9,
+              16,
+              23,
+              32
+            ]
+          },
+          {
+            "cell": 2,
+            "colors": 12,
+            "logical_bounds": [
+              6,
+              5,
+              26,
+              32
+            ]
+          },
+          {
+            "cell": 3,
+            "colors": 12,
+            "logical_bounds": [
+              4,
+              20,
+              27,
+              32
+            ]
+          },
+          {
+            "cell": 4,
+            "colors": 12,
+            "logical_bounds": [
+              1,
+              13,
+              30,
+              32
+            ]
+          },
+          {
+            "cell": 5,
+            "colors": 12,
+            "logical_bounds": [
+              2,
+              0,
+              30,
+              32
+            ]
+          },
+          {
+            "cell": 6,
+            "colors": 12,
+            "logical_bounds": [
+              4,
+              0,
+              27,
+              32
+            ]
+          },
+          {
+            "cell": 7,
+            "colors": 12,
+            "logical_bounds": [
+              5,
+              1,
+              27,
+              32
+            ]
+          },
+          {
+            "cell": 8,
+            "colors": 12,
+            "logical_bounds": [
+              2,
+              0,
+              29,
+              32
+            ]
+          }
+        ],
+        "bytes": 7136,
+        "reference_palette_only": false,
+        "seamless_horizontal_beams": false,
+        "bottom_aligned": true
+      }
+    }
+  ],
+  "processing": "Reference-only palettes for characters; nearest-neighbor logical grids and binary alpha. Exact quarter-turn shard/log pairs. Beam middle sections repeated and seam edges matched. Obstacles aligned at cell bottom."
+}

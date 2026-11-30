@@ -1,0 +1,74 @@
+[
+  {
+    "name": "brasa_4_aurodrake_vuelo.png",
+    "spec": ": (1) wings fully up; (2) wings halfway down; (3) wings fully down; (4) wings rising; (5) gliding, wings spread wide; (6) diving headfirst, wings tucked; (7) climbing upward; (8) hovering, facing slightly toward the viewer, the chest gem glowing."
+  },
+  {
+    "name": "brasa_4_aurodrake_combate.png",
+    "spec": ": (1) guard: wings wrapped in front like a shield; (2) dodge, leaning back; (3) dash forward, low and horizontal, motion lines; (4) tackle, crest first; (5) throw windup, one claw pulled back over its head, empty; (6) throw release, claw thrust forward, empty; (7) knocked back in midair, eyes shut; (8) dizzy, sitting with swirly eyes."
+  },
+  {
+    "name": "brasa_4_aurodrake_combate2.png",
+    "spec": ": (1) power charge, crouched, a small golden aura; (2) power charge, bright aura, the chest gem blazing; (3) breath attack: mouth wide open, only a short burst of solar fire at the mouth; (4) spinning tail swipe; (5) taunt, chest puffed out; (6) victory: roaring upward, wings spread; (7) victory: proud, eyes closed, with a sparkle; (8) defeated: lying flat, swirly eyes."
+  },
+  {
+    "name": "brasa_4_aurodrake_correr.png",
+    "spec": ": (1) to (4) a fast dragon run cycle, wings half open; (5) jumping up; (6) coming down; (7) ducking low, sliding; (8) tripping forward."
+  },
+  {
+    "name": "brasa_4_aurodrake_punos.png",
+    "spec": ": (1) fighting stance, fists up, bouncing; (2) jab; (3) cross, body twisted; (4) hook windup, arm pulled far back; (5) hook swinging across; (6) uppercut crouch; (7) uppercut, fist up, feet off the ground; (8) rapid punch flurry, many blurred fists."
+  },
+  {
+    "name": "brasa_4_aurodrake_patadas.png",
+    "spec": ": (1) front kick; (2) high roundhouse kick; (3) flying kick, diagonal; (4) spin kick, showing its back; (5) stomp; (6) tail whip at head height; (7) low tail sweep; (8) tail smash from above."
+  },
+  {
+    "name": "brasa_4_aurodrake_agarre.png",
+    "spec": " (EMPTY claws; the opponent is placed in code): (1) lunging grab, claws open forward; (2) holding something at its chest with both arms (empty); (3) lifting something overhead (empty); (4) spinning with its arms out, motion blur ring; (5) throwing forward; (6) slamming down; (7) clinch: pushing with both palms, leaning hard; (8) shoving away."
+  },
+  {
+    "name": "brasa_4_aurodrake_recibir.png",
+    "spec": ": (1) hit in the face, head snapped back; (2) hit in the stomach, doubled over; (3) launched upward, flailing; (4) tumbling upside down; (5) slammed flat on the ground; (6) bouncing off the ground; (7) grabbed and dangling, struggling; (8) getting up on one knee."
+  },
+  {
+    "name": "brasa_4_aurodrake_danio.png",
+    "spec": ": (1) and (2) LIGHT DAMAGE idle: a few scratches; (3) and (4) MEDIUM DAMAGE idle: bruises, a bump on the head, a chipped crystal crest, a small tear in one wing, a bandage, the gem dimmer; (5) and (6) HEAVY DAMAGE idle: hunched, panting, half-closed eyes, a torn wing hanging, a cracked crest, soot marks, a small smoke wisp, the gem flickering; (7) flying with MEDIUM DAMAGE; (8) flying with HEAVY DAMAGE, one wing drooping, losing altitude."
+  },
+  {
+    "name": "brasa_4_aurodrake_defensa.png",
+    "spec": ": (1) block with crossed forearms; (2) block hit, pushed back, sliding; (3) parry with the back of a claw; (4) duck; (5) sidestep in the air; (6) counterpunch; (7) catching an object with both claws (empty); (8) batting an object back with its tail."
+  },
+  {
+    "name": "brasa_4_aurodrake_remate.png",
+    "spec": ": (1) diving down fist-first; (2) ground pound impact, crouched; (3) dash punch, body stretched forward like a missile; (4) rising spiral uppercut; (5) picking up a heavy object (empty arms); (6) carrying a heavy object overhead, legs bent (empty arms); (7) hurling a heavy object; (8) knocked out on its back, swirly eyes, tongue out."
+  },
+  {
+    "name": "brasa_4_aurodrake_aereo.png",
+    "spec": ": (1) air dash, wings folded back; (2) somersault kick; (3) axe kick straight down; (4) wing buffet gust; (5) meteor spike, double-fist hammer swinging down; (6) corkscrew spin; (7) midair backflip recovery; (8) falling fast, spiked downward."
+  },
+  {
+    "name": "brasa_4_aurodrake_elemento.png",
+    "spec": ": (1) solar fist windup, the fist wrapped in golden-white fire; (2) solar punch; (3) solar kick, the leg trailing golden fire; (4) solar claw slash, three golden fire streaks; (5) a flaming tail whip; (6) sun-blazing wings spread wide, the gem shining like a small sun, power pose; (7) a solar dash, body wrapped in a golden flame shell; (8) a solar stomp, a ring of golden fire at its feet."
+  },
+  {
+    "name": "brasa_4_aurodrake_bordes.png",
+    "spec": ": (1) clinging with its claws to a vertical wall on its LEFT, facing right; (2) wall jump kick off that wall; (3) hanging from a ledge above with one claw; (4) pulling itself up onto a ledge; (5) sliding down a wall, claws scraping, sparks; (6) slammed flat against a wall on its RIGHT; (7) peeling off the wall and falling; (8) peeking up from behind a ledge."
+  },
+  {
+    "name": "brasa_4_aurodrake_llaves.png",
+    "spec": ": (1) headlock, arm curled at chest height (empty); (2) bear hug (empty), leaning back; (3) shoulder throw; (4) jumping piledriver, upside down, holding below (empty); (5) RECEIVING a headlock, flailing; (6) RECEIVING a squeeze, eyes popping; (7) escaping a hold; (8) tapping the ground with a claw in defeat."
+  },
+  {
+    "name": "brasa_4_aurodrake_esquivas.png",
+    "spec": ": (1) forward roll; (2) backflip; (3) speed blur with golden afterimages; (4) feint; (5) backpedal; (6) vaulting over the opponent; (7) sliding under an attack; (8) landing a jump with dust."
+  },
+  {
+    "name": "brasa_4_aurodrake_emociones.png",
+    "spec": ": (1) taunt: beckoning with one claw; (2) furious: golden steam from the nostrils, fists clenched; (3) cocky smirk, arms crossed; (4) shocked, jaw dropped; (5) second wind: rising with glowing eyes, the gem blazing; (6) on its knees catching its breath; (7) defeated crying with comic tears; (8) good sport: offering a claw for a handshake, smiling."
+  },
+  {
+    "name": "brasa_4_aurodrake_efectos.png",
+    "spec": ": one 1024x512 image, 8 columns x 4 rows of 128x128 cells. Each item is drawn on a 16x16 pixel grid upscaled with nearest-neighbor (8x8 blocks), with a 1-pixel outline #1B1426, flat colors (golden yellow, white, orange, crimson, cyan; max 6 per item), transparent background, no text. Keep this exact order:Row 1: solar fireball spinning (4 frames), small golden spark, golden slash streak (diagonal), small solar burst, big solar burst.\r\nRow 2: a sun ray falling down (2 frames), a sun ray hitting the ground, a solar beam segment (horizontal, tiles left to right), a fire ring segment, a golden light dart, the same dart rotated, a small sun orb.\r\nRow 3: a chipped cyan crystal crest piece, a crimson wing scrap, a golden scale chip, a glowing ember, a smoke puff with sparks, a heat shimmer, a dazzled flash outline, a golden shield flash.\r\nRow 4: a solar aura spike (4 frames), a blinding flash ring (2 frames), a scorch mark with embers, an empty cell."
+  }
+]

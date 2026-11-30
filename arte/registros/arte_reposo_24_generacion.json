@@ -1,0 +1,487 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "n": 1,
+      "name": "marea_0_huevo",
+      "reference": "arte\\marea_0_huevo.png",
+      "destination": "arte\\marea_0_huevo_reposo.png",
+      "egg": true,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-9258e22e-4781-4012-ae1e-07a9ed8538da.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. An intact glossy sea-blue egg with white wave stripes and tiny bubble dots. Match the intact egg in the reference's first cells; no hatching, cracks or shell halves in this rest sheet.\nReference first-frame visible bounds on its 32x32 logical grid: width 19, height 22 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #003192, #02B6F4, #1767D4, #1B1426, #1B6991, #26405A, #44D8F3, #4F93E6, #5E6989, #8AB9EE, #C9D6ED, #FFFFFF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight INTACT egg poses in exact reading order:\nTOP ROW (1) tilted LEFT; (2) tilted RIGHT; (3) small hop in air; (4) spinning, seen at an angle, markings follow shell rotation.\nBOTTOM ROW (5) happy wiggle with ONE small sparkle made from existing palette; (6) wiggle the other way; (7) dangling in air, no hand/holder shown; (8) squashed FLAT after landing, egg remains recognizable. No hatching, no cracks, no shell halves, no face or limbs invented.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 2,
+      "name": "marea_1_gotin",
+      "reference": "arte\\marea_1_gotin.png",
+      "destination": "arte\\marea_1_gotin_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-34adf15b-efa5-4425-8311-1fe0c47c5253.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Tiny light-blue teardrop water baby with the same curled droplet tip, white shine, tiny dark eyes, little feet and happy mouth.\nReference first-frame visible bounds on its 32x32 logical grid: width 16, height 21 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #22425F, #2B5E8D, #3D77AF, #3E9CF8, #57627A, #6ABDFB, #7AA5BA, #92E8FB, #CAECFC, #F46989, #FFFFFF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 3,
+      "name": "marea_2_aletin",
+      "reference": "arte\\marea_2_aletin.png",
+      "destination": "arte\\marea_2_aletin_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-35d715ba-b948-4d5e-b322-819c1c1255cc.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Small teal upright river newt-fish, cream belly, large eye, frilly pale fin crest continuing from head to short fan tail. Keep identical fins and anatomy.\nReference first-frame visible bounds on its 32x32 logical grid: width 22, height 21 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #208172, #26AFED, #52494A, #609BAC, #878165, #98F2FF, #993A42, #A0C4A4, #C6656A, #F2DDA8, #FCF9F0. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 4,
+      "name": "marea_3_coralix",
+      "reference": "arte\\marea_3_coralix.png",
+      "destination": "arte\\marea_3_coralix_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-323b1553-7342-45f5-9214-bd1fa47c4c4c.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Deep-teal elegant S-shaped sea serpent, pink coral antlers, pale throat and belly, fan-shaped tail fin. It is serpentine: curl/sit and dance with body/tail bends; do not invent arms or change its anatomy.\nReference first-frame visible bounds on its 32x32 logical grid: width 25, height 25 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #015DAB, #064B56, #0BACE5, #1B1426, #268F62, #4AA8A6, #5FDBF5, #803E4B, #8FD2AD, #B5E1EF, #E75970, #FFFFFF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 5,
+      "name": "marea_3_lodazal",
+      "reference": "arte\\marea_3_lodazal.png",
+      "destination": "arte\\marea_3_lodazal_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-3cba19d0-d990-4d4d-873c-2138b9fafdd4.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Squat mossy olive-green and brown swamp toad brute, heavy eyelid, yellow eye, cream throat sac, reeds on back. Preserve its broad short body and four toad limbs.\nReference first-frame visible bounds on its 32x32 logical grid: width 24, height 23 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #656F29, #663A21, #879B14, #8A620C, #8E7650, #A7B523, #B5976C, #C69615, #E2C698, #E6AF53, #FFDA1F. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 6,
+      "name": "marea_4_abisaurio",
+      "reference": "arte\\marea_4_abisaurio.png",
+      "destination": "arte\\marea_4_abisaurio_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-a639b4c9-56aa-497d-a483-c38b0add87f8.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Navy four-legged deep-sea armored leviathan, plated pale jaw, cyan spots, arched glowing lure over head. Preserve the same short broad proportions and armor.\nReference first-frame visible bounds on its 32x32 logical grid: width 25, height 19 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #00D2D8, #027887, #07A6B3, #093952, #1B1426, #28FAFC, #333D6A, #647491, #78FBFB, #88A0C3, #BCFCFD, #FFFDFF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 7,
+      "name": "marea_4_neblina",
+      "reference": "arte\\marea_4_neblina.png",
+      "destination": "arte\\marea_4_neblina_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-c2438289-d59a-4c49-8f4d-7b4001ebcb93.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Pale lavender floating mist jellyfish, sleepy eyes inside bell, tiny pale stars, thick ribbon-shaped tentacles. Adapt sitting, stretching and dance to its jellyfish anatomy: tentacles can curl, raise, alternate and hang; no new arms or legs.\nReference first-frame visible bounds on its 32x32 logical grid: width 21, height 24 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #28448D, #3D3951, #6B6681, #7B6CC3, #92A2F5, #9D94AD, #BFADF8, #C3DBFC, #C8B9C2, #F1E4C6, #FFFFFF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=208; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 8,
+      "name": "marea_5_marenova",
+      "reference": "arte\\marea_5_marenova.png",
+      "destination": "arte\\marea_5_marenova_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-5216d16b-6cbe-4d98-8f88-f703330939e7.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Regal upright sapphire-and-white tidal dragon-whale with the reference's curling wave crown, cape-like white and blue fins, gold-rimmed pearl chest ornament and white toes. Preserve all reference silhouettes and ornaments.\nReference first-frame visible bounds on its 32x32 logical grid: width 27, height 26 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #063AAC, #1B1426, #2B8AF9, #5B85B8, #64606F, #6EBBFF, #A3AEC2, #B1977B, #B4DBFD, #CEA235, #F8E48A, #FFFFFF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 9,
+      "name": "bosque_0_huevo",
+      "reference": "arte\\bosque_0_huevo.png",
+      "destination": "arte\\bosque_0_huevo_reposo.png",
+      "egg": true,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-a25e8172-8a6b-489a-b068-02202b1da4f0.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Intact moss-green egg with brown bark patches and the exact two-leaf sprout on top. Match the first cells of reference; no cracks, shell halves or hatching.\nReference first-frame visible bounds on its 32x32 logical grid: width 18, height 24 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #4D7520, #57533B, #663520, #77713F, #809C23, #9AD415, #A2B064, #AB5E30, #B4CE41, #D9ED7A, #F9CB1D. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight INTACT egg poses in exact reading order:\nTOP ROW (1) tilted LEFT; (2) tilted RIGHT; (3) small hop in air; (4) spinning, seen at an angle, markings follow shell rotation.\nBOTTOM ROW (5) happy wiggle with ONE small sparkle made from existing palette; (6) wiggle the other way; (7) dangling in air, no hand/holder shown; (8) squashed FLAT after landing, egg remains recognizable. No hatching, no cracks, no shell halves, no face or limbs invented.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 10,
+      "name": "bosque_1_brotin",
+      "reference": "arte\\bosque_1_brotin.png",
+      "destination": "arte\\bosque_1_brotin_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-26d51a59-dca9-4549-9262-a65a1ac7edb2.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Tiny round light-brown seed baby with shell seam, single green leaf on top, tiny feet and sleepy smile. Preserve the one leaf and round seed proportions; do not add arms when not present.\nReference first-frame visible bounds on its 32x32 logical grid: width 17, height 22 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #457824, #5D342D, #7A7B39, #90C40E, #953D58, #9C7E69, #C3EC4B, #DA995A, #E2C907, #F8BF7D, #FFDCAC. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 11,
+      "name": "bosque_2_hojito",
+      "reference": "arte\\bosque_2_hojito.png",
+      "destination": "arte\\bosque_2_hojito_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-85440d98-5b95-44b4-9dcf-882f8e43d1d1.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Small cream mushroom imp with red-orange cap and white spots, short limbs and small green leaf scarf. Preserve cap proportions, spot placement and scarf.\nReference first-frame visible bounds on its 32x32 logical grid: width 22, height 25 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #455834, #61A840, #8A2F1E, #96685F, #998B8E, #BEB8AC, #D7421E, #E39D7D, #EB5B61, #EEE4C3, #FFFFFF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 12,
+      "name": "bosque_3_silvacorn",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "destination": "arte\\bosque_3_silvacorn_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-5df9be95-7a72-4523-ae55-44e9f711bc69.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Noble moss-green forest stag with white chest tuft, branched living antlers with flowers and leaves. Four-legged deer anatomy, no hands. Curl haunches to sit, stretch forelegs, prance alternating forelegs to dance.\nReference first-frame visible bounds on its 32x32 logical grid: width 21, height 25 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #548711, #605A53, #899083, #8D1B2C, #A3C631, #A64E52, #BFC371, #DF7773, #F9F9F8, #FDC28C, #FDD405. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 13,
+      "name": "bosque_3_espinoso",
+      "reference": "arte\\bosque_3_espinoso.png",
+      "destination": "arte\\bosque_3_espinoso_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-a088040d-455b-4ae3-b4b4-0d2fa123f58b.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Hunched dark-green and purple bramble-vine creature with pale thorns, bright red eyes and one wilted flower. Preserve exact knotted-vine silhouette and flower placement.\nReference first-frame visible bounds on its 32x32 logical grid: width 24, height 21 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #44633C, #55315C, #775D3B, #791C25, #7D4E82, #84786A, #A48546, #AD282A, #B5A189, #E6CFA2, #E7282C. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 14,
+      "name": "bosque_4_arboreo",
+      "reference": "arte\\bosque_4_arboreo.png",
+      "destination": "arte\\bosque_4_arboreo_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-c6941095-0e68-46bd-a25f-91c35c769cce.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Ancient walking tree golem with thick brown bark body, carved face, green eyes, leafy canopy with nest, broad root feet and branch arms. Preserve bulky stump proportions, nest and canopy.\nReference first-frame visible bounds on its 32x32 logical grid: width 23, height 28 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #3E772E, #603332, #738E33, #85C024, #957561, #B8E03B, #D0B99E, #E5FC63, #E7C803, #F8DCB0, #FFFFDA. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 15,
+      "name": "bosque_4_marchito",
+      "reference": "arte\\bosque_4_marchito.png",
+      "destination": "arte\\bosque_4_marchito_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-03d20b2a-222d-4fa8-aabe-9f0ba055498b.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Autumn scarecrow spirit with orange-brown dry-leaf body, hollow gourd head and carved grin, dark crow-feather shoulders. Preserve the reference's head, leaf cape and feather arrangement.\nReference first-frame visible bounds on its 32x32 logical grid: width 20, height 27 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #4B1F13, #5D3A2C, #7B2F15, #855D3C, #A14116, #A77849, #AA6823, #C9581B, #D08A45, #D4841A, #DEA563. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 16,
+      "name": "bosque_5_gaialith",
+      "reference": "arte\\bosque_5_gaialith.png",
+      "destination": "arte\\bosque_5_gaialith_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-21d2874c-1462-4184-a6bf-0cc697f35dc5.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. White stone forest guardian with bright green moss veins, green eyes, large hands and feet, flower crown and floating green crystal leaves. Preserve the exact stone sections, large proportions and crown.\nReference first-frame visible bounds on its 32x32 logical grid: width 28, height 27 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #37961A, #475127, #62576B, #94AB63, #9AEF17, #BBB3BD, #CE4F7C, #F8CB1B, #FD9E69, #FFFA77, #FFFFFF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 17,
+      "name": "tormenta_0_huevo",
+      "reference": "arte\\tormenta_0_huevo.png",
+      "destination": "arte\\tormenta_0_huevo_reposo.png",
+      "egg": true,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-261c63ae-804e-4bbd-8f1b-a31eed283310.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Intact dark-violet egg with yellow lightning-bolt stripes, lavender highlight and small yellow static sparks. Match first intact reference frames; no cracks or hatching.\nReference first-frame visible bounds on its 32x32 logical grid: width 24, height 19 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #2B1261, #543346, #5C2C7D, #665510, #8F4BBC, #988512, #A7714F, #B97CF7, #CBA713, #ECC438, #FFF114. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight INTACT egg poses in exact reading order:\nTOP ROW (1) tilted LEFT; (2) tilted RIGHT; (3) small hop in air; (4) spinning, seen at an angle, markings follow shell rotation.\nBOTTOM ROW (5) happy wiggle with ONE small sparkle made from existing palette; (6) wiggle the other way; (7) dangling in air, no hand/holder shown; (8) squashed FLAT after landing, egg remains recognizable. No hatching, no cracks, no shell halves, no face or limbs invented.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 18,
+      "name": "tormenta_1_chispi",
+      "reference": "arte\\tormenta_1_chispi.png",
+      "destination": "arte\\tormenta_1_chispi_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-20fe5f28-750b-4cb7-b025-2a1584669d9f.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Tiny floating pale-yellow static ball with fuzzy outline, one curved spark-tipped antenna, little pale wing nubs and happy eyes. No invented arms or feet: stretch wings, alternate wing lifts for dances; body floats.\nReference first-frame visible bounds on its 32x32 logical grid: width 18, height 21 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #4B5567, #866A13, #8C92A3, #BBAB52, #C3CCC4, #EEB501, #F3FFFF, #F55A62, #FCBB85, #FFFD02, #FFFF76. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=208; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 19,
+      "name": "tormenta_2_voltin",
+      "reference": "arte\\tormenta_2_voltin.png",
+      "destination": "arte\\tormenta_2_voltin_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-95e5ea95-8f04-46cc-8974-beef2cfb698c.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Small upright dark-purple storm owlet with huge gold-rimmed eyes, yellow zigzag chest, lightning ear tufts and short wings. Raise its wings for stretching and alternate wings in dance.\nReference first-frame visible bounds on its 32x32 logical grid: width 18, height 23 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #513810, #5D356C, #856712, #88695E, #9B60B0, #C8966B, #CFCAD1, #ECBD05, #F6E289, #FCDF45, #FFFFFD. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 20,
+      "name": "tormenta_3_truenox",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "destination": "arte\\tormenta_3_truenox_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-9fb0db66-e747-4105-9bb3-7afbede357f7.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Indigo thunder griffin standing on hind legs with strong gold beak and feet, gold lightning crest, broad wings with yellow tips. Preserve wing shapes and reference proportions.\nReference first-frame visible bounds on its 32x32 logical grid: width 26, height 29 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #151F89, #1B1426, #52401F, #5A516E, #635AC6, #866E36, #881529, #92929C, #BBBACE, #C6A63E, #FBB700, #FFFFFF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 21,
+      "name": "tormenta_3_estatico",
+      "reference": "arte\\tormenta_3_estatico.png",
+      "destination": "arte\\tormenta_3_estatico_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-8abbbb44-088d-4916-b6c3-064897deda84.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Grey boxy TV-static creature, dark screen with pale pixel eyes, solid red/cyan/lime offset edge bands and loose colored cable legs. No redesign, no face becoming a human. Yawn uses screen eyes and small screen mouth; stretching raises cable limbs; dance alternates cables.\nReference first-frame visible bounds on its 32x32 logical grid: width 23, height 24 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #0AE1E6, #0B6569, #1B1426, #4D742C, #706D7E, #8CF94E, #8DB274, #98CADC, #A62A24, #CD9499, #FF4F5A, #FFFFFF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 22,
+      "name": "tormenta_4_tempestad",
+      "reference": "arte\\tormenta_4_tempestad.png",
+      "destination": "arte\\tormenta_4_tempestad_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-030ae0d0-9e8d-4d10-9013-f1f2962cd8f3.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Charcoal-blue storm-cloud dragon with solid cloud curls, yellow eyes and yellow lightning spines on back. Preserve its exact creature outline and four-legged anatomy.\nReference first-frame visible bounds on its 32x32 logical grid: width 27, height 22 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #434763, #4F431F, #6F7A9D, #856624, #8C94B3, #A6AFCC, #B59C27, #E5E5EC, #EFCD19, #FCED79, #FFEB3E. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 23,
+      "name": "tormenta_4_vacio",
+      "reference": "arte\\tormenta_4_vacio.png",
+      "destination": "arte\\tormenta_4_vacio_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-0cd2f5e6-c7a9-426b-8512-164c95634a8a.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Black and purple hooded void wraith, magenta eyes, pale stars inside lower cloak, shadow claws. Preserve pointed hood and ragged cloak. Curl cloak to sit, lift claws for stretch/dance, dangling cloak and claws when picked up.\nReference first-frame visible bounds on its 32x32 logical grid: width 25, height 25 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #3B025E, #634A83, #77037D, #8F2FC4, #A05CC9, #A081A8, #A100A9, #CCABE6, #D002EB, #F5F4F7, #FC00FF. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 24,
+      "name": "tormenta_5_zenitron",
+      "reference": "arte\\tormenta_5_zenitron.png",
+      "destination": "arte\\tormenta_5_zenitron_reposo.png",
+      "egg": false,
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-c32c1bd7-3c7a-434f-909f-66ff0c836619.png",
+      "prompt": "Use case: identity-preserve. Asset: alternate resting-pose sprite sheet.\nThe attached image is the exact approved MASTER CHARACTER reference. Create ONLY a new pose sheet of THIS SAME creature, do NOT redesign or enhance detail. First cells of the attached reference define identity and scale; other cells show anatomy under motion. Preserve exact creature, proportions, palette, markings, outline #1B1426, facing RIGHT, same coarse pixel size. Celestial thunder knight-beast with silver and royal-purple armor, yellow chest core, gold electric halos, lightning wings and gold toes. Preserve the exact creature anatomy, armor sections, wing silhouettes and halo count.\nReference first-frame visible bounds on its 32x32 logical grid: width 25, height 26 logical pixels. Match this character scale; only the pose changes. Approved reference palette ONLY: #1B1426, #521C92, #615D5D, #7B5C09, #8788A2, #B57E50, #BEC0D4, #C0B487, #D7B003, #FDF16B, #FFF418, #FFFFEA. Max 12 flat colors total excluding transparency.\nTECHNICAL: exactly 1024x512 PNG with true transparent alpha; 4 columns x 2 rows, 256x256 cells, one character centered per cell. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8. Every art pixel must be a perfect aligned 8x8 square. Coarse readable low-detail sprites, 1 logical pixel dark outline, simple flat two-tone shading. No intermediate shades, antialiasing, blur, gradients, noisy texture, subpixel detail or glow effects. Feet or lowest resting body pixels share local baseline y=232; hop/dangling egg poses may float above it. Leave a transparent margin inside every cell. Every pose entirely within its own cell, no overflow.\nEight poses in exact reading order:\nTOP ROW: (1) sitting down, relaxed; (2) same sitting pose, slight breathing squash of about ONE logical pixel; (3) BIG YAWN with eyes CLOSED and visibly open mouth; (4) stretching upward, original arms/forelegs/wings/tentacles RAISED visibly above shoulder level, preserve original anatomy.\nBOTTOM ROW: (5) happy dance A, one original limb raised and body leaning; (6) happy dance B, alternate limb raised and opposite lean, still facing RIGHT (do not mirror the character); (7) dangling as if picked up by scruff or upper body, no hand/holder visible, limbs hanging loosely and surprised face; (8) squashed FLAT after landing, with clearly readable SWIRLY EYES drawn with coarse logical pixels. Preserve body markings in compressed form. No impact words or extra ground objects.\nNo text, letters, labels, grid lines, frame borders, watermarks, drawn ground or shadows on the background. No extra characters, clothing, equipment or appendages.",
+      "generator": "built-in image_gen"
+    }
+  ],
+  "verification": [
+    {
+      "file": "arte\\marea_0_huevo_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 6739,
+      "verified": true
+    },
+    {
+      "file": "arte\\marea_1_gotin_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 5146,
+      "verified": true
+    },
+    {
+      "file": "arte\\marea_2_aletin_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 10,
+      "bytes": 5768,
+      "verified": true
+    },
+    {
+      "file": "arte\\marea_3_coralix_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 9,
+      "bytes": 7720,
+      "verified": true
+    },
+    {
+      "file": "arte\\marea_3_lodazal_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 10,
+      "bytes": 7395,
+      "verified": true
+    },
+    {
+      "file": "arte\\marea_4_abisaurio_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 10,
+      "bytes": 6445,
+      "verified": true
+    },
+    {
+      "file": "arte\\marea_4_neblina_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 11,
+      "bytes": 7536,
+      "verified": true
+    },
+    {
+      "file": "arte\\marea_5_marenova_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 9457,
+      "verified": true
+    },
+    {
+      "file": "arte\\bosque_0_huevo_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 7593,
+      "verified": true
+    },
+    {
+      "file": "arte\\bosque_1_brotin_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 11,
+      "bytes": 5578,
+      "verified": true
+    },
+    {
+      "file": "arte\\bosque_2_hojito_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 7132,
+      "verified": true
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 10,
+      "bytes": 7554,
+      "verified": true
+    },
+    {
+      "file": "arte\\bosque_3_espinoso_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 6367,
+      "verified": true
+    },
+    {
+      "file": "arte\\bosque_4_arboreo_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 10,
+      "bytes": 8333,
+      "verified": true
+    },
+    {
+      "file": "arte\\bosque_4_marchito_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 7376,
+      "verified": true
+    },
+    {
+      "file": "arte\\bosque_5_gaialith_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 10771,
+      "verified": true
+    },
+    {
+      "file": "arte\\tormenta_0_huevo_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 6236,
+      "verified": true
+    },
+    {
+      "file": "arte\\tormenta_1_chispi_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 5552,
+      "verified": true
+    },
+    {
+      "file": "arte\\tormenta_2_voltin_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 7088,
+      "verified": true
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 8441,
+      "verified": true
+    },
+    {
+      "file": "arte\\tormenta_3_estatico_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 6945,
+      "verified": true
+    },
+    {
+      "file": "arte\\tormenta_4_tempestad_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 11,
+      "bytes": 6318,
+      "verified": true
+    },
+    {
+      "file": "arte\\tormenta_4_vacio_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 6399,
+      "verified": true
+    },
+    {
+      "file": "arte\\tormenta_5_zenitron_reposo.png",
+      "size": [
+        1024,
+        512
+      ],
+      "colors": 12,
+      "bytes": 8578,
+      "verified": true
+    }
+  ]
+}

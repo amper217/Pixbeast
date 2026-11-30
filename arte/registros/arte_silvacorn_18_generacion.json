@@ -1,0 +1,2122 @@
+{
+  "generator": "built-in image_gen, sequential generation",
+  "processing": "Original generated PNGs preserved. Nearest-neighbor sampling to128x64 logical pixels, binary alpha threshold128, exact immutable master palette mapping for all character sheets, per-item max6-color quantization for effects, nearest-neighbor8x enlargement. Thorn dart pair made byte-exact quarter turn. Horizontal vine repeats generated core with byte-matching edge columns. Character poses preserve visual identity; fixed-pixel equality with master is not claimed.",
+  "assets": [
+    {
+      "n": 1,
+      "name": "bosque_3_silvacorn_vuelo.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_vuelo.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: Silvacorn has no wings. It flies by floating on a swirl of leaves under its body, or leaps in huge bounds. (1) to (4) a 4-frame leaping gallop through the air, legs tucked and then stretched; (5) gliding, legs spread, leaf swirl under its belly; (6) diving antlers-first; (7) rising, legs pushing down off a leaf swirl; (8) hovering on a leaf swirl, facing slightly toward the viewer, petals floating around.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-d42db114-a268-4705-bcda-3db50e5d5612.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 2,
+      "name": "bosque_3_silvacorn_combate.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_combate.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) guard: head lowered, antlers forward like a shield; (2) dodge: rearing back sharply; (3) dash: charging forward, head low, motion lines; (4) ram: antler impact forward; (5) throw windup: a vine coiled back over its back, empty; (6) throw release: the vine whipping forward, empty; (7) knocked back in midair, eyes shut; (8) dizzy, lying folded on the ground with swirly eyes.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-96b6e987-913c-4351-baee-ca5ed5d8e852.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 3,
+      "name": "bosque_3_silvacorn_combate2.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_combate2.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) power charge, crouched, a small green aura with leaves; (2) power charge, bright aura, the antler flowers glowing; (3) breath attack: mouth open, a short burst of leaves and petals; (4) spinning vine swipe; (5) taunt: head high, pawing the ground; (6) victory: rearing up on its hind legs, bellowing; (7) victory: proud, eyes closed, flowers blooming, a sparkle; (8) defeated: lying flat, swirly eyes, wilted flowers.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-5b86833f-84f8-4e1a-be38-17bf1173b867.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 4,
+      "name": "bosque_3_silvacorn_correr.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_correr.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) to (4) a fast deer gallop cycle; (5) a high deer leap, going up; (6) coming down; (7) ducking low, sliding under; (8) tripping forward, petals falling.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-5ff39c9c-09c8-427f-a6b2-dc17ce56f465.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 5,
+      "name": "bosque_3_silvacorn_punos.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_punos.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) fighting stance, reared up on its hind legs, front hooves raised like a boxer; (2) front-hoof jab; (3) other-hoof cross, body twisted; (4) antler swing windup, head pulled back; (5) antler hook swinging sideways; (6) low crouch, head down; (7) antler uppercut: head flicking up, hind legs off the ground; (8) rapid hoof flurry, many blurred hooves.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-9b288d80-3007-4096-b98d-21c189b34ad3.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 6,
+      "name": "bosque_3_silvacorn_patadas.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_patadas.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) buck kick, both hind legs straight back (the opponent is behind it in this frame); (2) hoof kick forward; (3) flying double-hoof kick; (4) spin kick, showing its back; (5) stomp, front hooves slamming down; (6) vine whip at head height; (7) low vine sweep along the ground; (8) vine smash from above.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-aeebeb5d-37b7-4092-9002-f5823caca406.png",
+      "generator": "built-in image_gen",
+      "original_generation_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-2f3192c1-41bc-4f4b-a385-a9d1e891e1b9.png",
+      "corrections": [
+        {
+          "original_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-2f3192c1-41bc-4f4b-a385-a9d1e891e1b9.png",
+          "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-aeebeb5d-37b7-4092-9002-f5823caca406.png",
+          "prompt": "Edit THIS exact 4x2 sprite sheet. Remove ONLY the large pale beige/white pointed IMPACT BURSTS on ground in frame5 bottom-left and frame8 bottom-right, and the pale beige ground swoosh under vine in frame7 bottom row third cell. Make the removed effect pixels transparent; keep Silvacorn's hooves, all four legs, attached vines, leaves/flowers and all eight poses unchanged. Small dark motion lines may remain. No impact star/explosion graphics inside character cells. Do not alter the deer, palette, positions, cell layout or transparent background. Only remove those three ground impact graphics."
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "name": "bosque_3_silvacorn_agarre.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_agarre.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) vines shooting forward, open; (2) vines wrapped around empty space in front; (3) lifting with its vines high overhead; (4) spinning, the vines out in a whirl; (5) throwing forward with its vines; (6) slamming down with its vines; (7) clinch: locked antlers, pushing hard, hooves digging in; (8) shoving away with an antler toss. Clinch7 shows Silvacorn alone pushing its antlers against invisible resistance; no opponent antlers drawn. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-11fb6f46-6d18-4113-a416-728bfc695201.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 8,
+      "name": "bosque_3_silvacorn_recibir.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_recibir.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) hit in the face, head snapped back; (2) hit in the side, body bent; (3) launched upward, legs flailing; (4) tumbling upside down; (5) slammed flat, legs splayed; (6) bouncing off the ground; (7) grabbed and dangling, legs kicking; (8) getting up on wobbly legs. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f848115a-9245-43b7-9bbb-34e1d3769e99.png",
+      "generator": "built-in image_gen",
+      "original_generation_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-547eb24b-f085-4a92-b0f7-6117be36164d.png",
+      "corrections": [
+        {
+          "original_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-547eb24b-f085-4a92-b0f7-6117be36164d.png",
+          "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f848115a-9245-43b7-9bbb-34e1d3769e99.png",
+          "prompt": "Edit ONLY frame7 bottom row THIRD cell. It is the deer grabbed and dangling in the air. Remove the two long vertical green vine/rope shapes above its antlers and running down over its torso; NO holder, NO ropes, NO suspension props should be visible. Show Silvacorn alone floating/dangling and struggling, its FOUR natural deer legs kicking below, all four legs attached naturally, same antlers with flowers and face RIGHT. Preserve every other7cells and their poses exactly. Preserve original deer in frame7 except removing the unwanted ropes/vines. True transparent background, same pixel scale, no text."
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "name": "bosque_3_silvacorn_danio.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_danio.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) and (2) LIGHT DAMAGE idle: a few scratches, a couple of lost petals; (3) and (4) MEDIUM DAMAGE idle: bruises, a bump on the head, one antler branch snapped, wilting flowers, a bandage; (5) and (6) HEAVY DAMAGE idle: legs trembling, panting, half-closed eyes, both antlers chipped, brown dry leaves, falling petals; (7) leaping with MEDIUM DAMAGE; (8) leaping with HEAVY DAMAGE, stumbling in the air. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-690eb39f-f7c2-4439-b966-c60a2d262523.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 10,
+      "name": "bosque_3_silvacorn_defensa.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_defensa.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) block: antlers lowered with a woven shield of leaves; (2) blocking while pushed back, hooves sliding; (3) parry with an antler flick; (4) duck, lying low; (5) side hop; (6) counter: a quick antler jab; (7) catching an object with its vines (empty); (8) batting an object back with a vine. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-0461818b-c60f-4e6d-95c2-043e1371b423.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 11,
+      "name": "bosque_3_silvacorn_remate.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_remate.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) diving down antlers-first; (2) ground slam: all four hooves landing, crouched; (3) a charging dash like a battering ram; (4) a rising spiral leap; (5) lifting a heavy object with its vines (empty); (6) holding a heavy object overhead on its vines, legs braced (empty); (7) hurling a heavy object; (8) knocked out on its side, swirly eyes, wilted flowers. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-5ae1828f-3d9b-4942-a97a-9d9675bc1d10.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 12,
+      "name": "bosque_3_silvacorn_aereo.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_aereo.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) air dash; (2) a flip in the air, kicking with all four hooves; (3) hoof axe strike straight down; (4) leaf gust, a burst of leaves blown forward; (5) meteor spike, antlers slamming down; (6) corkscrew spin; (7) midair flip recovery; (8) falling fast, legs up. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-cecbcd2d-f2ef-4087-af2b-17074a556827.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 13,
+      "name": "bosque_3_silvacorn_elemento.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_elemento.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) thorn hoof windup, the hoof wrapped in thorns; (2) thorn hoof strike; (3) leaf blade kick, a trail of sharp leaves; (4) three green slash arcs across; (5) a thorny vine whip; (6) blooming antlers glowing with flowers and pollen, power pose; (7) a dash wrapped in a spiral of leaves; (8) root stomp, roots bursting from the ground at its hooves. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-1cff254a-1ff5-46d3-b38d-ab81570d6136.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 14,
+      "name": "bosque_3_silvacorn_bordes.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_bordes.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) clinging to a vertical wall on its LEFT with its vines, facing right; (2) wall jump kick off that wall; (3) hanging from a ledge above by a vine; (4) climbing up onto a ledge; (5) sliding down a wall, hooves scraping; (6) slammed flat against a wall on its RIGHT; (7) peeling off the wall and falling; (8) peeking up from behind a ledge, its antlers showing first. Walls/ledges are INVISIBLE and added in code. Draw no wall, platform, window or ledge geometry; only deer and attached vines, hidden lowerbody in finalpeeking frame. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-95f234c9-8e5f-4c80-9749-414e6eecc103.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 15,
+      "name": "bosque_3_silvacorn_llaves.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_llaves.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) a vine wrapped around empty space at head height (headlock); (2) vines squeezing empty space tight, body leaning back; (3) an antler toss over its back; (4) a leap up with its vines holding below, then diving down (empty); (5) RECEIVING a headlock, legs kicking; (6) RECEIVING a squeeze, eyes popping; (7) wriggling free; (8) tapping the ground with a hoof in defeat. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-4f01eecc-dd83-48b7-a192-983a0d9dbc25.png",
+      "generator": "built-in image_gen",
+      "original_generation_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-ca33bde9-e0c7-41ca-84c3-327a410314cf.png",
+      "corrections": [
+        {
+          "original_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-ca33bde9-e0c7-41ca-84c3-327a410314cf.png",
+          "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-4f01eecc-dd83-48b7-a192-983a0d9dbc25.png",
+          "prompt": "Precise correction ONLY bottom row cells5,6,7 (first three cells). These are RECEIVING a headlock, RECEIVING a squeeze, and escaping an INVISIBLE opponent. Remove ALL green vine coils around those three deer's necks/chests and the forward vine extensions in these three cells; restore the natural white chest and green neck beneath. There must be NO visible holder or rope/vine in these receiver poses. Preserve strained head position, flailing legs in5, compressed torso and popping eye in6, wriggle posture7, all FOUR deer legs, same deer anatomy antlers flowers white chest shorttail. Keep top row1-4 attacker EMPTY vine holds exactly unchanged. Keep bottom-right8 tappinghoof unchanged. Preserve grid layout, palette, pixel scale and transparent background. Only remove the neck/chest vines in5/6/7."
+        }
+      ]
+    },
+    {
+      "n": 16,
+      "name": "bosque_3_silvacorn_esquivas.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_esquivas.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) forward roll; (2) backflip; (3) speed blur with afterimages; (4) feint; (5) backing away; (6) leaping over the opponent; (7) sliding under, flat; (8) landing a jump with dust. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-0746643b-eaf9-40ff-a5e2-76873c161616.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 17,
+      "name": "bosque_3_silvacorn_emociones.png",
+      "kind": "deer",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "refs": [
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\bosque_3_silvacorn_emociones.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Layout4columns x2rows256x256cells, each sprite32x32logical pixels centered. Eight DIFFERENT poses reading lefttoright top row then bottom row. Max12 flat colors TOTAL, exactly from supplied MASTER palette. Supplied image MASTER identity is immutable: this exact forest DEER with long horizontal darkgreen body and lightgreen leafpatches, white chest and SHORT WHITE TAIL TUFT, big branching BROWN ANTLERS with pink/peach flowers yellowcenters. Preserve deer head/body proportions and pixel scale. EXACTLY FOUR DEER LEGS,2front/2hind, dark simple HOOVES, NO arms hands fingers wings or humanoid torso, never extra legs. In rearing poses the same2FRONT LEGS lift from the chest, not additional arms. Standing poses stay quadrupedal unless explicitly rearing/jumping. Its antlers always retain branching tree shape and flowers except specifieddamage. VINES grow from BACK/ANTLERS only when described, visibly attached, NOT arm replacements. Tail stays short white tuft, no long tail added; whip moves use green VINE. The already-viewed other fighters guide coarse pixel animation style only, never their anatomy. Sideview facing RIGHT opponent alwaysRIGHT, EXCEPT buck kick frame1 of patadas deliberately kicks BACK to LEFT as requested. Inverted acrobatics may rotate body. Only character plus tiny crisp motionlines; leafswirls/vines/roots/flowers/pollen/petals/tiny dust/tears only where explicitly specified. Flat pale pixel afterimages when blur requested, NEVER softblur/translucentpixels. No opponent, mannequin, visible holder, held props or scenery. All grappling/throw/lift vineholds are EMPTY negative space. No blood. FRAMES in exact order: (1) taunt: pawing the ground, head tossed; (2) furious: steam from the nostrils, antlers lowered; (3) a cocky smirk, head high; (4) shocked, jaw dropped; (5) second wind: rising with glowing eyes, flowers blooming; (6) kneeling, catching its breath; (7) defeated crying with comic tears; (8) good sport: bowing its head and offering a hoof. Do not draw pointed impact stars, white swooshes, explosions or ground impact bursts. Use tiny dark motion dashes only, with small dust puffs only if that frame explicitly requests dust.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f1abaa33-e0b7-4af7-89cb-b637db337fac.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 18,
+      "name": "hojas_efectos.png",
+      "kind": "props",
+      "reference": null,
+      "refs": [
+        "arte\\golpes_efectos.png",
+        "arte\\bosque_3_silvacorn.png"
+      ],
+      "destination": "arte\\hojas_efectos.png",
+      "prompt": "Use case: stylized-concept. Production16-bit pixel art sprite sheet, exactly one PNG1024x512 with TRUE transparent background, no backdrop or drawn checkerboard. Strict128x64 logical canvas enlarged nearest-neighbor8x, every art pixel8x8 solid square. Outline #1B1426 exactly one logicalpixel thick. No antialiasing, blur, gradients, soft glow, text, labels, numbers, gridlines, cell borders, watermarks, speech bubbles or punctuation symbols above heads. Keep transparent margins in each cell, no clipping or crossing into neighbor cells. Image1 supporting pixelweight reference; image2 for Silvacorn plant colors and antlers. Match coarse16x16 art not smooth icon illustration. hojas_efectos.png: one 1024x512 image, 8 columns x 4 rows of 128x128 cells. Each item is drawn on a 16x16 pixel grid upscaled with nearest-neighbor (8x8 blocks), with a 1-pixel outline #1B1426, flat green, pink, brown and yellow colors (max 6 per item), transparent background, no text.\r\nRow 1: a spinning leaf blade (4 frames), a pink petal, a thorn dart, the same dart rotated, a seed bomb.\r\nRow 2: a vine segment (horizontal, tiles left to right), a vine tip, a thorny vine segment, a root burst, a leaf burst, a pollen cloud, a flower bloom pop, a leaf shield flash.\r\nRow 3: a snapped antler piece, a dry brown leaf, a wilted petal, a bark chip, a sap drop, a grass tuft, a hoof print dust puff, a petal swirl.\r\nRow 4: a nature aura spike (4 frames), entangled vines around a target (2 frames), a cracked ground patch with sprouts, an empty cell.\r\n Only31 effects finalcell32 entirely empty transparent. Tiling horizontal vine segment extends full cellwidth with matching left/right edges no endcaps. Thorn dart rotation exactly90degrees. Entanglingvines surround EMPTY negative targetspace, do not draw a target or character. Green/pink/brown/yellow flat palette max6colors per item, no softglows.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-311f9701-31be-4e44-8749-159e4b4ae792.png",
+      "generator": "built-in image_gen"
+    }
+  ],
+  "verification": [
+    {
+      "file": "arte\\bosque_3_silvacorn_vuelo.png",
+      "checks_passed": true,
+      "bytes": 8000,
+      "sha256": "d96e7c331f9c36d2e6b41027c78128728dbcaa09c0aa6f52d9f3f633cebbcc4e",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            7,
+            3,
+            25,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            6,
+            4,
+            25,
+            24
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            3,
+            26,
+            26
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            4,
+            28,
+            26
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            3,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            6,
+            30,
+            26
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            3,
+            26,
+            29
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            2,
+            28,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_combate.png",
+      "checks_passed": true,
+      "bytes": 7851,
+      "sha256": "ada5ddac2637e5e20c2af459b66341a81c686426fafd409b395838221e78c576",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            5,
+            10,
+            29,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            2,
+            25,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            9,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            10,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            3,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 9,
+          "logical_bounds": [
+            1,
+            7,
+            32,
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            3,
+            27,
+            25
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            8,
+            29,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_combate2.png",
+      "checks_passed": true,
+      "bytes": 9245,
+      "sha256": "21943d2078d8ea9e7fed152d07b8033e2572a51ae3dcc23f4c808693453cf0a7",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            7,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            5,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            6,
+            31,
+            27
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            6,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            4,
+            28,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 9,
+          "logical_bounds": [
+            3,
+            2,
+            25,
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            2,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            11,
+            29,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_correr.png",
+      "checks_passed": true,
+      "bytes": 7748,
+      "sha256": "440047eb86f7200f0cffdfcf544ce5a84765e7db89387110631acd3fb8f7e24a",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            5,
+            3,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            5,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            3,
+            27,
+            26
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            4,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            3,
+            25,
+            29
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            6,
+            27,
+            27
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            0,
+            9,
+            29,
+            29
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            9,
+            30,
+            29
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_punos.png",
+      "checks_passed": true,
+      "bytes": 8571,
+      "sha256": "d6b14347ffd99436049a616bd83bcc4482b0a7be2407619631b6aa8bc0881c79",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            7,
+            2,
+            26,
+            29
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            6,
+            5,
+            30,
+            29
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            3,
+            29,
+            29
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            3,
+            26,
+            29
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            3,
+            30,
+            29
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            10,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            1,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            5,
+            28,
+            29
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_patadas.png",
+      "checks_passed": true,
+      "bytes": 8041,
+      "sha256": "8e14c40d7e33148b566c664606c1b067b5a322a4bba3d3fcf2c700667e1aed6a",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            4,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            6,
+            4,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            6,
+            2,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            4,
+            26,
+            29
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            6,
+            25,
+            27
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            6,
+            30,
+            27
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            6,
+            30,
+            27
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            3,
+            30,
+            27
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_agarre.png",
+      "checks_passed": true,
+      "bytes": 9013,
+      "sha256": "f6419c2f0ef0eb8c791bad1b0587fa2f7c399952b38382536eca664412061d96",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            5,
+            4,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            6,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            6,
+            0,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            4,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            5,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            8,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            7,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            4,
+            30,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_recibir.png",
+      "checks_passed": true,
+      "bytes": 7829,
+      "sha256": "af521ddc04189b21572f4ead851707739ead06afa68abeb01b5e6a1417af112d",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            6,
+            4,
+            26,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            8,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            7,
+            1,
+            25,
+            27
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 11,
+          "logical_bounds": [
+            6,
+            6,
+            26,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            13,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            7,
+            4,
+            28,
+            27
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            7,
+            2,
+            27,
+            25
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            9,
+            27,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_danio.png",
+      "checks_passed": true,
+      "bytes": 8281,
+      "sha256": "32a59e38ae0502a02a80459583421700390bf80064d534c03f472453c235522e",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            7,
+            4,
+            26,
+            29
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 9,
+          "logical_bounds": [
+            7,
+            5,
+            26,
+            29
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            7,
+            4,
+            27,
+            29
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            7,
+            5,
+            27,
+            29
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            3,
+            26,
+            29
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            6,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            4,
+            26,
+            25
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 12,
+          "logical_bounds": [
+            2,
+            7,
+            27,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_defensa.png",
+      "checks_passed": true,
+      "bytes": 7404,
+      "sha256": "9a815078b7a0fbed43f1851c02fdaf7d3b883c5b62142b28e14c1b90944b1bb3",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            9,
+            29,
+            27
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            10,
+            28,
+            27
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            5,
+            27,
+            27
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            13,
+            27,
+            27
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            3,
+            27,
+            27
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 9,
+          "logical_bounds": [
+            2,
+            7,
+            30,
+            27
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            5,
+            28,
+            27
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            5,
+            29,
+            27
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_remate.png",
+      "checks_passed": true,
+      "bytes": 8168,
+      "sha256": "e1a5b2785a19dd704770387ce6705b57e85246330dc283c2939959aff21321a8",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            6,
+            29,
+            27
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            9,
+            27,
+            27
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            9,
+            30,
+            27
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            7,
+            2,
+            27,
+            30
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            2,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            3,
+            24,
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            7,
+            31,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            13,
+            29,
+            29
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_aereo.png",
+      "checks_passed": true,
+      "bytes": 7564,
+      "sha256": "9bd8f3b9fbf39dc6104bbd32815cb33508e88b54d9d92a144629277d11925050",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            6,
+            3,
+            28,
+            24
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 9,
+          "logical_bounds": [
+            6,
+            5,
+            28,
+            27
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            8,
+            8,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            0,
+            8,
+            29,
+            27
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            8,
+            28,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            3,
+            28,
+            27
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 9,
+          "logical_bounds": [
+            5,
+            3,
+            27,
+            24
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            5,
+            6,
+            26,
+            26
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_elemento.png",
+      "checks_passed": true,
+      "bytes": 8462,
+      "sha256": "5dcaab1f1dcc5ecae228bcd5bad0879152729a27a7e5b39562ab851765e12145",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            6,
+            4,
+            26,
+            28
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            5,
+            27,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 11,
+          "logical_bounds": [
+            2,
+            5,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            5,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 9,
+          "logical_bounds": [
+            5,
+            3,
+            31,
+            27
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 9,
+          "logical_bounds": [
+            3,
+            3,
+            27,
+            27
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            6,
+            29,
+            26
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            1,
+            7,
+            29,
+            29
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_bordes.png",
+      "checks_passed": true,
+      "bytes": 7907,
+      "sha256": "56dc13c743cec9e86db39879c15396a53f3715981452e7d3e699c4b060fe4a03",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 11,
+          "logical_bounds": [
+            7,
+            1,
+            24,
+            30
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            3,
+            26,
+            24
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            8,
+            1,
+            24,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 11,
+          "logical_bounds": [
+            6,
+            1,
+            27,
+            30
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            7,
+            3,
+            23,
+            30
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            8,
+            2,
+            24,
+            29
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            2,
+            25,
+            26
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 9,
+          "logical_bounds": [
+            5,
+            12,
+            26,
+            26
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_llaves.png",
+      "checks_passed": true,
+      "bytes": 8680,
+      "sha256": "27e00b7ef3e4fdfb2003b37bdf52279773fbcc931e2c6847fee93fd37592f3a3",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            6,
+            4,
+            30,
+            29
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            5,
+            28,
+            29
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            4,
+            25,
+            29
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            3,
+            26,
+            29
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 10,
+          "logical_bounds": [
+            6,
+            3,
+            25,
+            28
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            4,
+            5,
+            23,
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            5,
+            23,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            8,
+            27,
+            28
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_esquivas.png",
+      "checks_passed": true,
+      "bytes": 7680,
+      "sha256": "d70ef4afda9f9dc3d5c9f2e6453db03597091251479771af7420cedd2742a06f",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            6,
+            10,
+            27,
+            26
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 10,
+          "logical_bounds": [
+            6,
+            6,
+            25,
+            26
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            6,
+            30,
+            25
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 10,
+          "logical_bounds": [
+            7,
+            6,
+            28,
+            26
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 9,
+          "logical_bounds": [
+            4,
+            5,
+            24,
+            26
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            2,
+            2,
+            27,
+            25
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            1,
+            10,
+            29,
+            26
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            7,
+            27,
+            26
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_emociones.png",
+      "checks_passed": true,
+      "bytes": 8367,
+      "sha256": "10d1c81ff592adb1a864ec9d7a43c7568c238a39e5f24a81c9220c129f341496",
+      "logical_grid": 32,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 10,
+          "logical_bounds": [
+            5,
+            3,
+            26,
+            29
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 9,
+          "logical_bounds": [
+            4,
+            8,
+            30,
+            28
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 11,
+          "logical_bounds": [
+            5,
+            3,
+            26,
+            28
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 9,
+          "logical_bounds": [
+            5,
+            3,
+            28,
+            28
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 11,
+          "logical_bounds": [
+            3,
+            2,
+            27,
+            29
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            8,
+            26,
+            29
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 10,
+          "logical_bounds": [
+            3,
+            6,
+            29,
+            28
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 11,
+          "logical_bounds": [
+            4,
+            7,
+            29,
+            29
+          ]
+        }
+      ],
+      "reference_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad"
+    },
+    {
+      "file": "arte\\hojas_efectos.png",
+      "checks_passed": true,
+      "bytes": 9479,
+      "sha256": "d8c1ff546d77345b88dcf42b7596009157878d72e9c8e8fa67a6dd136beca7aa",
+      "logical_grid": 16,
+      "cells": [
+        {
+          "cell": 1,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            4,
+            15,
+            13
+          ]
+        },
+        {
+          "cell": 2,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            6,
+            15,
+            12
+          ]
+        },
+        {
+          "cell": 3,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            14,
+            13
+          ]
+        },
+        {
+          "cell": 4,
+          "colors": 6,
+          "logical_bounds": [
+            4,
+            2,
+            13,
+            14
+          ]
+        },
+        {
+          "cell": 5,
+          "colors": 6,
+          "logical_bounds": [
+            4,
+            5,
+            13,
+            13
+          ]
+        },
+        {
+          "cell": 6,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            6,
+            14,
+            12
+          ]
+        },
+        {
+          "cell": 7,
+          "colors": 6,
+          "logical_bounds": [
+            4,
+            2,
+            10,
+            14
+          ]
+        },
+        {
+          "cell": 8,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            3,
+            14,
+            13
+          ]
+        },
+        {
+          "cell": 9,
+          "colors": 6,
+          "logical_bounds": [
+            0,
+            5,
+            16,
+            12
+          ]
+        },
+        {
+          "cell": 10,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            3,
+            13,
+            13
+          ]
+        },
+        {
+          "cell": 11,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            5,
+            16,
+            13
+          ]
+        },
+        {
+          "cell": 12,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            15,
+            13
+          ]
+        },
+        {
+          "cell": 13,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            3,
+            15,
+            14
+          ]
+        },
+        {
+          "cell": 14,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            3,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 15,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            15,
+            13
+          ]
+        },
+        {
+          "cell": 16,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            3,
+            15,
+            14
+          ]
+        },
+        {
+          "cell": 17,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            2,
+            14,
+            13
+          ]
+        },
+        {
+          "cell": 18,
+          "colors": 6,
+          "logical_bounds": [
+            3,
+            4,
+            13,
+            13
+          ]
+        },
+        {
+          "cell": 19,
+          "colors": 6,
+          "logical_bounds": [
+            4,
+            5,
+            14,
+            13
+          ]
+        },
+        {
+          "cell": 20,
+          "colors": 6,
+          "logical_bounds": [
+            4,
+            4,
+            13,
+            13
+          ]
+        },
+        {
+          "cell": 21,
+          "colors": 6,
+          "logical_bounds": [
+            5,
+            4,
+            12,
+            13
+          ]
+        },
+        {
+          "cell": 22,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            4,
+            14,
+            12
+          ]
+        },
+        {
+          "cell": 23,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 24,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 25,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            5,
+            13,
+            13
+          ]
+        },
+        {
+          "cell": 26,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            14,
+            13
+          ]
+        },
+        {
+          "cell": 27,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            2,
+            15,
+            13
+          ]
+        },
+        {
+          "cell": 28,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            5,
+            14,
+            13
+          ]
+        },
+        {
+          "cell": 29,
+          "colors": 6,
+          "logical_bounds": [
+            1,
+            2,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 30,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        {
+          "cell": 31,
+          "colors": 6,
+          "logical_bounds": [
+            2,
+            3,
+            15,
+            12
+          ]
+        }
+      ],
+      "reference_sha256": null
+    }
+  ],
+  "effect_checks": {
+    "empty_final_cell": true,
+    "dart_rotated_exact_90_degrees": true,
+    "horizontal_vine_edges_match": true
+  }
+}

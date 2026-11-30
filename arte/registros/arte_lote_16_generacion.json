@@ -1,0 +1,334 @@
+{
+  "generator": "built-in image_gen, sequential generation",
+  "processing": "Nearest-neighbor sampling to logical128x64, alpha threshold128, exact master-palette mapping for characters, flat per-item palette quantization for props, nearest-neighbor8x enlargement. Original generation outputs preserved. New poses maintain visual identity; fixed-pixel equality with master is not claimed.",
+  "assets": [
+    {
+      "n": 1,
+      "name": "brasa_3_dracoryx_punos.png",
+      "kind": "drac",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "style": "arte\\brasa_3_dracoryx_combate.png",
+      "destination": "arte\\brasa_3_dracoryx_punos.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: this exact compact blue dragon, gold backward horns, navy bat wings, pale segmented belly, two arms with claws two legs and tail. Image2 secondary combat style only. Do not redesign or grow extra limbs or change palette. FRAMES in exact reading order: 1 fighting stance, fists up, bouncing; 2 jab, front fist fully extended RIGHT; 3 cross, rear fist extended RIGHT, torso twisted; 4 hook windup, arm pulled far back LEFT; 5 hook swinging across to RIGHT; 6 uppercut anticipation crouch, fist low; 7 uppercut fist up, stretched upward, both feet off ground; 8 rapid punch flurry, several crisp pixel afterimage fists in front to RIGHT.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-646d3e90-fa84-4e76-9d1f-a9378e5a9030.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 2,
+      "name": "brasa_3_dracoryx_patadas.png",
+      "kind": "drac",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "style": "arte\\brasa_3_dracoryx_combate.png",
+      "destination": "arte\\brasa_3_dracoryx_patadas.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: this exact compact blue dragon, gold backward horns, navy bat wings, pale segmented belly, two arms with claws two legs and tail. Image2 secondary combat style only. Do not redesign or grow extra limbs or change palette. FRAMES in exact reading order: 1 front kick RIGHT; 2 high roundhouse kick RIGHT; 3 flying kick, diagonal airborne body, foot RIGHT; 4 spin kick showing back, kicking RIGHT; 5 stomp, foot slammed down; 6 tail whip swinging RIGHT at head height; 7 low tail sweep RIGHT along ground; 8 tail smash tail coming down hard from above toward RIGHT.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-2939d7d8-64d7-4693-b5e7-ea85ddd7b4c6.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 3,
+      "name": "brasa_3_dracoryx_agarre.png",
+      "kind": "drac",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "style": "arte\\brasa_3_dracoryx_combate.png",
+      "destination": "arte\\brasa_3_dracoryx_agarre.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: this exact compact blue dragon, gold backward horns, navy bat wings, pale segmented belly, two arms with claws two legs and tail. Image2 secondary combat style only. Do not redesign or grow extra limbs or change palette. FRAMES in exact reading order: All claws EMPTY; opponent is composited later. 1 lunging grab RIGHT, claws wide open forward; 2 holding pose, arms closed around clearly EMPTY SPACE at chest; 3 lifting overhead both arms straight up, claws empty; 4 giant swing, spinning arms out, small crisp pixel circular motion lines only; 5 throw release RIGHT, arms extended empty; 6 slam down, empty arms swinging to ground; 7 clinch pushing RIGHT with both palms, leaning hard; 8 shoving away RIGHT both arms extended.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-7f9dd5a8-f74e-49e2-a86c-a00179621551.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 4,
+      "name": "brasa_3_dracoryx_recibir.png",
+      "kind": "drac",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "style": "arte\\brasa_3_dracoryx_combate.png",
+      "destination": "arte\\brasa_3_dracoryx_recibir.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: this exact compact blue dragon, gold backward horns, navy bat wings, pale segmented belly, two arms with claws two legs and tail. Image2 secondary combat style only. Do not redesign or grow extra limbs or change palette. FRAMES in exact reading order: Cartoon damage only no blood, no visible attacker, no impact stars. 1 face hit, head snapped back LEFT, eyes shut; 2 stomach hit, doubled over, wide eyes; 3 launched upward arched, limbs flailing; 4 curled tumbling upside down in air; 5 slammed flat squashed on ground; 6 bouncing upward off ground, body bent; 7 grabbed/dangling unsupported in air, limbs hanging and struggling, no hand or holder; 8 getting up facing RIGHT one knee and one hand grounded.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-d335889b-4aed-487a-bf68-1aa708e68c93.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 5,
+      "name": "brasa_3_dracoryx_danio.png",
+      "kind": "drac",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "style": "arte\\brasa_3_dracoryx_combate.png",
+      "destination": "arte\\brasa_3_dracoryx_danio.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: this exact compact blue dragon, gold backward horns, navy bat wings, pale segmented belly, two arms with claws two legs and tail. Image2 secondary combat style only. Do not redesign or grow extra limbs or change palette. FRAMES in exact reading order: Damage continuity: use IDENTICAL mark positions for each repeated level. 1 LIGHT DAMAGE idle: few scratches and cheek scuff; 2 same LIGHT DAMAGE marks, subtle breathing squash; 3 MEDIUM DAMAGE idle: bruises, head bump, chipped gold horn, small tear in one wing, small bandage; 4 same MEDIUM marks and wing/horn damage, subtle breathing; 5 HEAVY DAMAGE hunched, tongue out panting, half closed eyes, torn drooping wing, soot marks, tiny smoke wisp, wobbling; 6 same HEAVY marks and damage, breathing wobble; 7 MEDIUM DAMAGE flying, identical chipped horn/wing tear/bandage as cells3-4; 8 HEAVY DAMAGE flying, identical damaged wing and soot as cells5-6, one wing droops losing altitude. All damage cartoony, no blood, no red wounds.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-856ac606-ef39-4d1d-a2aa-6bf1ad9ec84f.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 6,
+      "name": "brasa_3_dracoryx_defensa.png",
+      "kind": "drac",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "style": "arte\\brasa_3_dracoryx_combate.png",
+      "destination": "arte\\brasa_3_dracoryx_defensa.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: this exact compact blue dragon, gold backward horns, navy bat wings, pale segmented belly, two arms with claws two legs and tail. Image2 secondary combat style only. Do not redesign or grow extra limbs or change palette. FRAMES in exact reading order: 1 crossed forearms block facing RIGHT; 2 crossed block hit pushed LEFT with feet sliding; 3 parry swatting RIGHT with back of claw; 4 duck low under invisible attack; 5 airborne sidestep body tilted away LEFT, head still RIGHT; 6 counterpunch RIGHT just after block, other forearm still guarded; 7 catching pose both claws around EMPTY SPACE in front, no object; 8 batting invisible object RIGHT with tail, no object.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b1bde5b9-08af-428d-b72c-9c297cf694cd.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 7,
+      "name": "brasa_3_dracoryx_remate.png",
+      "kind": "drac",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "style": "arte\\brasa_3_dracoryx_combate.png",
+      "destination": "arte\\brasa_3_dracoryx_remate.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: this exact compact blue dragon, gold backward horns, navy bat wings, pale segmented belly, two arms with claws two legs and tail. Image2 secondary combat style only. Do not redesign or grow extra limbs or change palette. FRAMES in exact reading order: 1 diving downward to RIGHT fist first, wings swept back; 2 ground pound follow through crouched both fists on ground, no impact effects; 3 dash punch RIGHT whole body stretched horizontal like missile; 4 rising spinning uppercut toward RIGHT; 5 squat lifting heavy invisible object, arms low EMPTY; 6 bearing invisible heavy load overhead, bent legs, empty arms overhead; 7 hurling invisible heavy object RIGHT with entire body, EMPTY claws; 8 knocked out on back, swirly eyes tongue out, head to RIGHT. No objects.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-a621db3d-77fe-42e0-a615-f035209719fe.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 8,
+      "name": "marea_3_coralix_punos.png",
+      "kind": "coral",
+      "reference": "arte\\marea_3_coralix.png",
+      "style": "arte\\marea_3_coralix_combate.png",
+      "destination": "arte\\marea_3_coralix_punos.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: exact dark teal S sea serpent, pink coral crown, pale green tail fin, pale underside. NO arms NO hands NO legs NO feet NO wings, ever. Tail fin is a fin, not a limb. Image2 secondary combat style only; ignore any limb-like artifacts, use limbless master anatomy. FRAMES in exact reading order: No limbs. 1 fighting stance coiled swaying like cobra facing RIGHT; 2 quick bite forward RIGHT mouth open; 3 headbutt RIGHT with pink coral crown leading; 4 rearing far back LEFT to strike RIGHT; 5 long straight lunge RIGHT; 6 low tight coil anticipation; 7 rising head strike upward off ground stretching body; 8 rapid bite flurry several crisp afterimage heads in front RIGHT, all attached to or afterimages of ONE serpent.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-46cecd59-f07d-43aa-96b3-54fc6c10139d.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 9,
+      "name": "marea_3_coralix_patadas.png",
+      "kind": "coral",
+      "reference": "arte\\marea_3_coralix.png",
+      "style": "arte\\marea_3_coralix_combate.png",
+      "destination": "arte\\marea_3_coralix_patadas.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: exact dark teal S sea serpent, pink coral crown, pale green tail fin, pale underside. NO arms NO hands NO legs NO feet NO wings, ever. Tail fin is a fin, not a limb. Image2 secondary combat style only; ignore any limb-like artifacts, use limbless master anatomy. FRAMES in exact reading order: No limbs. 1 tail jab RIGHT; 2 high tail whip toward RIGHT; 3 flying horizontal body slam RIGHT; 4 spinning whirl body forming wheel, head oriented RIGHT; 5 tail stomp downward; 6 tail slap RIGHT at head height; 7 low tail sweep RIGHT along ground; 8 tail smash from above downward on RIGHT.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-bebd9c75-0e08-46d8-9c1a-69536aeab229.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 10,
+      "name": "marea_3_coralix_agarre.png",
+      "kind": "coral",
+      "reference": "arte\\marea_3_coralix.png",
+      "style": "arte\\marea_3_coralix_combate.png",
+      "destination": "arte\\marea_3_coralix_agarre.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: exact dark teal S sea serpent, pink coral crown, pale green tail fin, pale underside. NO arms NO hands NO legs NO feet NO wings, ever. Tail fin is a fin, not a limb. Image2 secondary combat style only; ignore any limb-like artifacts, use limbless master anatomy. FRAMES in exact reading order: No arms legs wings. All coils/tail poses EMPTY, opponent composited later, no objects. 1 lunging RIGHT opening body into large loop; 2 squeezing body coil around clearly EMPTY SPACE; 3 lifting EMPTY tail overhead; 4 spinning with tail extended, small crisp pixel circular motion lines only; 5 flinging RIGHT with EMPTY tail; 6 slamming down with EMPTY tail; 7 power struggle pushing RIGHT crown first leaning hard; 8 shoving RIGHT with powerful body push.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-d2343392-2cfb-470e-8b46-24b5f6d03405.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 11,
+      "name": "marea_3_coralix_recibir.png",
+      "kind": "coral",
+      "reference": "arte\\marea_3_coralix.png",
+      "style": "arte\\marea_3_coralix_combate.png",
+      "destination": "arte\\marea_3_coralix_recibir.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: exact dark teal S sea serpent, pink coral crown, pale green tail fin, pale underside. NO arms NO hands NO legs NO feet NO wings, ever. Tail fin is a fin, not a limb. Image2 secondary combat style only; ignore any limb-like artifacts, use limbless master anatomy. FRAMES in exact reading order: No limbs. No visible attacker or holder, no impact stars, no blood. 1 face hit head snapping back LEFT eyes shut; 2 body hit body folded, eyes wide; 3 launched upward long body arched; 4 tumbling upside down curled in air; 5 slammed flat squashed along ground; 6 bouncing bent body upward off ground; 7 dangling held invisibly at middle, head and tail hanging down, struggling, no hand; 8 getting up raising head RIGHT from low coil.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-513f646c-2fe3-433c-b776-6c19d177d8dc.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 12,
+      "name": "marea_3_coralix_danio.png",
+      "kind": "coral",
+      "reference": "arte\\marea_3_coralix.png",
+      "style": "arte\\marea_3_coralix_combate.png",
+      "destination": "arte\\marea_3_coralix_danio.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: exact dark teal S sea serpent, pink coral crown, pale green tail fin, pale underside. NO arms NO hands NO legs NO feet NO wings, ever. Tail fin is a fin, not a limb. Image2 secondary combat style only; ignore any limb-like artifacts, use limbless master anatomy. FRAMES in exact reading order: No limbs. Damage continuity same mark locations at each repeated level. 1 LIGHT idle few scratches; 2 same LIGHT scratches subtle breathing; 3 MEDIUM idle bruises, head bump, chipped pink coral crown, small nick in pale green tail fin, small bandage on body; 4 same MEDIUM crown chip, fin nick and bandage subtle breathing; 5 HEAVY drooping, panting tongue out, half closed eyes, broken crown piece missing, torn fin, tiny steam wisps; 6 same HEAVY damage breathing wobble; 7 MEDIUM swimming through air, identical medium marks/crown chip/fin nick/bandage as3-4; 8 HEAVY swimming through air losing altitude, identical heavy missing crown piece/torn fin as5-6. Cartoon damage no blood no wounds.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-c1bcea72-d99a-4573-ba63-1372043db0ea.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 13,
+      "name": "marea_3_coralix_defensa.png",
+      "kind": "coral",
+      "reference": "arte\\marea_3_coralix.png",
+      "style": "arte\\marea_3_coralix_combate.png",
+      "destination": "arte\\marea_3_coralix_defensa.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: exact dark teal S sea serpent, pink coral crown, pale green tail fin, pale underside. NO arms NO hands NO legs NO feet NO wings, ever. Tail fin is a fin, not a limb. Image2 secondary combat style only; ignore any limb-like artifacts, use limbless master anatomy. FRAMES in exact reading order: No limbs. 1 block with tightly coiled body forming vertical wall facing RIGHT; 2 blocking while pushed LEFT, slide lines; 3 parry RIGHT with tail; 4 duck low flat; 5 airborne sidestep bent away LEFT, head RIGHT; 6 counter bite RIGHT; 7 catching invisible object with clearly EMPTY tail coil, no object; 8 batting invisible object RIGHT with tail.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-813ac24f-7ed0-48c6-9ee9-8616c24cf2e6.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 14,
+      "name": "marea_3_coralix_remate.png",
+      "kind": "coral",
+      "reference": "arte\\marea_3_coralix.png",
+      "style": "arte\\marea_3_coralix_combate.png",
+      "destination": "arte\\marea_3_coralix_remate.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows, cells256x256, each sprite on its own32x32 logical grid centered in cell. Eight distinct poses reading left to right top row then bottom row. At most12 flat colors total exactly from MASTER palette. Side view facing RIGHT, opponent always to RIGHT, including recoils retain rightward head orientation where physically possible. Preserve reference head/body proportions and same pixel scale; large readable silhouettes and exaggerated anticipation/follow through. Only one character plus small crisp pixel motion lines per cell; no impact stars, scenery, opponent, tools, held props, energy auras or big separate effects. Crisp pixel afterimages allowed when explicitly requested, never blur. Image1 MASTER identity immutable: exact dark teal S sea serpent, pink coral crown, pale green tail fin, pale underside. NO arms NO hands NO legs NO feet NO wings, ever. Tail fin is a fin, not a limb. Image2 secondary combat style only; ignore any limb-like artifacts, use limbless master anatomy. FRAMES in exact reading order: No limbs. 1 diving down headfirst toward RIGHT; 2 ground slam low squashed follow through, no impact stars; 3 straight horizontal torpedo dash RIGHT; 4 rising spiral strike, head RIGHT; 5 picking up invisible heavy object with tail from below, EMPTY tail; 6 balancing invisible heavy load on tail overhead, tail EMPTY, strained expression; 7 hurling invisible heavy object RIGHT with tail, no object; 8 knocked out limp on ground head RIGHT swirly eyes.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-1b446de5-3397-4c21-8994-e54539bb77d0.png",
+      "generator": "built-in image_gen",
+      "original_generation_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-77562fb5-d7ae-4113-b94d-920fdc1ccab6.png",
+      "correction": {
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-77562fb5-d7ae-4113-b94d-920fdc1ccab6.png",
+        "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-1b446de5-3397-4c21-8994-e54539bb77d0.png",
+        "prompt": "Edit this sprite sheet with ONE precise removal only: In bottom-right cell8 remove the entire dark question-mark-shaped symbol floating above the knocked-out serpent. Make that entire symbol transparent. Keep the knocked-out serpent with its swirly eyes exactly in place. Keep all other sprites, all poses, their shapes, palette, transparent background, canvas and grid unchanged. No text, no symbols above its head, no labels. Only remove that floating question mark; leave all eight character sprites intact."
+      }
+    },
+    {
+      "n": 15,
+      "name": "golpes_efectos.png",
+      "kind": "props",
+      "reference": null,
+      "style": "arte\\proyectiles.png",
+      "destination": "arte\\golpes_efectos.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout8 columns x4 rows of128x128 cells, each prop on16x16 logical grid, centered, max6 flat colors PER ITEM. Match combat sheets pixel style. FRAMES in exact reading order: Row1 cells1-8: small punch impact star, medium impact star, big impact star, kick swoosh arc, wide tail swoosh arc, upward uppercut swoosh, bite snap marks, headbutt bonk ring. Row2 cells9-16: blue dragon scale chip, teal serpent scale chip, chipped gold horn piece, chipped pink coral piece, sweat drop, cartoon head bump, bandage, tooth chip. Row3 cells17-24: orbiting dizzy stars animation frames1,2,3,4 with distinct orbital positions; small smoke wisp, steam wisp, landing dust, sliding dust trail. Row4 cells25-32: block shield flash, parry spark, grab flash ring, power struggle spark, small rock, rock shard, wood splinter, leaf. ALL32 cells occupied, no blank. Match the existing proyectiles.png asset's coarse pixel weight and flat outline style. Use a clean sparse 16x16 logical drawing per cell, with distinct simple silhouettes.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-d0d434fa-9917-4bfc-adff-f58b14ec7b0e.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 16,
+      "name": "objetos_pesados.png",
+      "kind": "heavy",
+      "reference": null,
+      "style": "arte\\carrera.png",
+      "destination": "arte\\objetos_pesados.png",
+      "prompt": "Use case: stylized-concept. Asset type: production 16-bit pixel art game sprite sheet. Generate exactly one PNG sheet 1024x512, true transparent background, zero opaque backdrop/checkerboard. Crisp coarse square pixels, strict logical 128x64 canvas enlarged nearest-neighbor8x. Every art pixel is exactly8x8 output pixels, NO antialiasing NO blur NO gradients NO lighting glow. Outline #1B1426 exactly one logical pixel thick. No text, numbers, labels, borders, cell dividers, watermark. Keep clear margins in every cell, no clipping or overlap between cells. Layout4 columns x2 rows of256x256 cells, each object on32x32 logical grid, centered. Flat limited rock gray, wood brown, leaf green or icy cyan colors; max12 colors per item. Match game combat pixel style. FRAMES in exact reading order: Cells1-8 in reading order: big boulder; cracked boulder same rock design with deep cracks; that boulder breaking into separated pieces; thick horizontal tree log; same log snapping in half two pieces; uprooted small tree with visible root clump; rock pillar; giant ice blue crystal chunk. Use the viewed carrera.png rock and tree/log palette as supporting style reference only. Keep boulder identity coherent across cells1,2,3 and log identity across cells4,5. Each object fits completely within its cell with transparent margins.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-698ae8ec-9909-4989-b9aa-401d0f52577a.png",
+      "generator": "built-in image_gen"
+    }
+  ],
+  "verification": [
+    {
+      "file": "arte\\brasa_3_dracoryx_punos.png",
+      "checks_passed": true,
+      "bytes": 7530,
+      "sha256": "83edf5276ae9a63361342373a94b9797c8221e515082c8b565a549b983d1fd41",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\brasa_3_dracoryx.png"
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_patadas.png",
+      "checks_passed": true,
+      "bytes": 7345,
+      "sha256": "c9f8a985de1e44cbbc1fc724acf863423b0c39fc37db6992f983a18f8f335c5b",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\brasa_3_dracoryx.png"
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_agarre.png",
+      "checks_passed": true,
+      "bytes": 7467,
+      "sha256": "f20b46267fc2451c793427ddab631e3aae652891526ead16ca241ee90a520f31",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\brasa_3_dracoryx.png"
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_recibir.png",
+      "checks_passed": true,
+      "bytes": 7399,
+      "sha256": "e4d402537f8f94a0cf5b0a9c0dc507021b3277c7110df531792be7f853316cf0",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\brasa_3_dracoryx.png"
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_danio.png",
+      "checks_passed": true,
+      "bytes": 7264,
+      "sha256": "7eb4223113a8334bc89f511ca8d0187cdd4bc5c93368bfeac83ab1ea275214d4",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\brasa_3_dracoryx.png"
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_defensa.png",
+      "checks_passed": true,
+      "bytes": 7312,
+      "sha256": "a0468e02dd6250456266d990bf111ba9b870f7251e0af34e55410df2b5c90710",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\brasa_3_dracoryx.png"
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_remate.png",
+      "checks_passed": true,
+      "bytes": 7229,
+      "sha256": "ff7c81fdd8d9dcbd7656d9f7b13c6db888d3bb974d2c8094d1b9b8969cbc114c",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\brasa_3_dracoryx.png"
+    },
+    {
+      "file": "arte\\marea_3_coralix_punos.png",
+      "checks_passed": true,
+      "bytes": 7260,
+      "sha256": "50f5c1d70545a03b6e5c1ee95eb00e4e8da155b5cd56f69663f06b5629482756",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\marea_3_coralix.png"
+    },
+    {
+      "file": "arte\\marea_3_coralix_patadas.png",
+      "checks_passed": true,
+      "bytes": 7070,
+      "sha256": "de105faf89e4167a97dc42e4e5d4ee3fcd812b7cf960c69468b3e7210367c689",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\marea_3_coralix.png"
+    },
+    {
+      "file": "arte\\marea_3_coralix_agarre.png",
+      "checks_passed": true,
+      "bytes": 7566,
+      "sha256": "eb76bdd0997a831fabfd67ebb8b81ddb2afa2a7e236b9c22ab6d3ee70b4b3ab3",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\marea_3_coralix.png"
+    },
+    {
+      "file": "arte\\marea_3_coralix_recibir.png",
+      "checks_passed": true,
+      "bytes": 7272,
+      "sha256": "ca78303f411a71e2edffe0285ed0fe4b4a4d40a83558619a6d5c279445e69f4e",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\marea_3_coralix.png"
+    },
+    {
+      "file": "arte\\marea_3_coralix_danio.png",
+      "checks_passed": true,
+      "bytes": 7021,
+      "sha256": "cb983643969155a9008938dc52f9826fb48240b03bbc543cac926ac77b847a1e",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\marea_3_coralix.png"
+    },
+    {
+      "file": "arte\\marea_3_coralix_defensa.png",
+      "checks_passed": true,
+      "bytes": 7386,
+      "sha256": "2334b322ca1cd96942802b4acd97a31adcc3626b9fb373c40b2267e1b8b019cf",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\marea_3_coralix.png"
+    },
+    {
+      "file": "arte\\marea_3_coralix_remate.png",
+      "checks_passed": true,
+      "bytes": 7149,
+      "sha256": "c37b4a5a25071eb25ec8b156a7651ca63c92e1ac046407cfabdb0db587a1424e",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": "arte\\marea_3_coralix.png"
+    },
+    {
+      "file": "arte\\golpes_efectos.png",
+      "checks_passed": true,
+      "bytes": 8808,
+      "sha256": "6e11edc749afbf53e2670ccd4b94ba8145448b2ceae6bd85588787b3275230ac",
+      "cells": 32,
+      "grid": 16,
+      "palette_source": null
+    },
+    {
+      "file": "arte\\objetos_pesados.png",
+      "checks_passed": true,
+      "bytes": 8315,
+      "sha256": "ce0841bdc5ba1a61193c6d9246cc01f3ccbbf932c5fbf6df622969d829c247cc",
+      "cells": 8,
+      "grid": 32,
+      "palette_source": null
+    }
+  ]
+}

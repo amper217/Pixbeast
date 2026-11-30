@@ -1,0 +1,287 @@
+{
+  "generator": "built-in image_gen",
+  "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-6ed87091-2f55-40eb-bafa-c4d076bc5be4.png",
+  "corrected_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-97d6a6e7-f95c-4e46-867c-238fa790265c.png",
+  "destination": "arte\\objetos.png",
+  "prompts": [
+    "Use case: stylized-concept.\nCreate a production 16-bit pixel-art game PROP / EMOTE ATLAS, exactly 1024x512 PNG with true transparent background.\nEXACT LAYOUT: 8 columns x 4 rows, 32 equal cells, each 128x128 pixels. One prop centered inside each cell, last cell completely empty/transparent. No visible grid, frames, labels, separators or text captions. Do not accidentally use a 4-column layout.\nPixel contract: each cell is a strict 16x16 logical pixel canvas enlarged by exactly 8 using NEAREST NEIGHBOR; every art pixel is an aligned 8x8 square. Coarse mid-1990s SNES creature-game icon style, simple readable silhouettes. A ONE logical pixel dark outline #1B1426. At most SIX flat opaque colors per prop, excluding transparency. Crisp stair-step edges, simple flat two-tone shading from top-left. No anti-aliasing, gradients, blur, texture, dithering, subpixel detail, soft light or shadows on background. Leave at least one logical pixel of clear margin within each cell; all props wholly inside their own cells.\nFor glowing firefly use SOLID bright yellow pixels only, no actual glow gradient. Requested '?'/'!' bubble symbols and the three Z-shaped sleep marks are graphical game emotes, not captions; those are the only permitted letter/punctuation shapes.\n\nPlace EXACTLY these props left-to-right, top-to-bottom:\nROW 1, cells 1-8:\n1 red toy ball, round, with a small cream seam/highlight so rotation is readable;\n2 SAME red ball rotated 45 degrees, seam/highlight rotated, same size/colors;\n3 SAME red ball squashed wide on bounce;\n4 small ivory bone toy;\n5 food bowl FULL of brown kibble;\n6 SAME food bowl EMPTY, same size/color/shape;\n7 red apple with short stem and tiny green leaf;\n8 round golden cookie with a few dark chocolate chips.\nROW 2, cells 9-16:\n1 small butterfly with colorful wings OPEN;\n2 SAME butterfly with wings CLOSED, narrow side-view profile;\n3 firefly with bright solid yellow lit abdomen and tiny wing pixels;\n4 SAME firefly DIM, same scale and anatomy, darker abdomen;\n5 falling green leaf tilted one way;\n6 SAME falling leaf FLIPPED, tilted opposite way;\n7 pale ice-blue six-branched snowflake;\n8 blue raindrop.\nROW 3, cells 17-24:\n1 single music note;\n2 double linked music note;\n3 small red heart;\n4 broken red heart, two halves with jagged gap;\n5 red comic anger mark, four-pronged curved cross;\n6 pale-blue sweat drop;\n7 small pale speech bubble containing ONE dark question-mark-shaped game symbol;\n8 matching speech bubble containing ONE red exclamation-mark-shaped game symbol.\nROW 4, cells 25-32:\n1 SMALL dust puff, pale warm gray, simple solid cloud shape;\n2 BIG dust puff of same design and colors, noticeably larger;\n3 SMALL four-point sparkle, yellow/ivory core;\n4 BIG four-point sparkle, same design and colors, noticeably larger;\n5 THREE separate ascending Z-shaped sleep marks together in this SINGLE cell, dark-outlined pale-blue shapes; no bubble;\n6 small gold five-point star;\n7 landing impact lines: short dark-outlined pale-yellow angular burst rays flaring left and right from a central low point, no character or ground;\n8 completely EMPTY TRANSPARENT cell, absolutely nothing drawn.\nNo characters, ground, watermark, extra decorative props, words or cell numbering.",
+    "Precise edit to attached prop atlas. Change ONLY top row, second cell (red ball rotated 45 degrees). The first red ball's cream seam runs diagonally upward from lower-left toward upper-right. In the SECOND ball rotate the entire same ball design CLOCKWISE by 45 degrees about its center: the cream curved seam should now run approximately HORIZONTALLY from LEFT TO RIGHT, visibly distinct from the first cell's diagonal seam. Rotate its highlight/shading consistently. Keep the same circular silhouette, size and exact red/cream/dark palette, centered in that existing second cell.\nDo not alter any other cell, prop, blank space, arrangement, colors or canvas. Preserve the other 30 props and empty final cell exactly. Preserve 8 columns x 4 rows, 1024x512 canvas, 128x128 cells. Strict 16x16 logical pixel art for each cell, 8x nearest-neighbor square blocks, 1-pixel outline #1B1426, maximum 6 flat colors per prop, real transparent background, no antialiasing/blur/gradients. No labels or grid lines."
+  ],
+  "verification": {
+    "size": [
+      1024,
+      512
+    ],
+    "layout": [
+      8,
+      4
+    ],
+    "cell_size": [
+      128,
+      128
+    ],
+    "logical_cell_size": [
+      16,
+      16
+    ],
+    "pixel_block": [
+      8,
+      8
+    ],
+    "binary_alpha": true,
+    "populated_cells": 31,
+    "last_cell_empty": true,
+    "maximum_colors_per_prop": 6,
+    "props": [
+      {
+        "cell": 1,
+        "colors": 6,
+        "logical_bounds": [
+          11,
+          12
+        ]
+      },
+      {
+        "cell": 2,
+        "colors": 6,
+        "logical_bounds": [
+          11,
+          12
+        ]
+      },
+      {
+        "cell": 3,
+        "colors": 6,
+        "logical_bounds": [
+          12,
+          7
+        ]
+      },
+      {
+        "cell": 4,
+        "colors": 6,
+        "logical_bounds": [
+          12,
+          8
+        ]
+      },
+      {
+        "cell": 5,
+        "colors": 6,
+        "logical_bounds": [
+          14,
+          11
+        ]
+      },
+      {
+        "cell": 6,
+        "colors": 6,
+        "logical_bounds": [
+          14,
+          9
+        ]
+      },
+      {
+        "cell": 7,
+        "colors": 6,
+        "logical_bounds": [
+          10,
+          12
+        ]
+      },
+      {
+        "cell": 8,
+        "colors": 6,
+        "logical_bounds": [
+          12,
+          11
+        ]
+      },
+      {
+        "cell": 9,
+        "colors": 6,
+        "logical_bounds": [
+          14,
+          11
+        ]
+      },
+      {
+        "cell": 10,
+        "colors": 6,
+        "logical_bounds": [
+          12,
+          10
+        ]
+      },
+      {
+        "cell": 11,
+        "colors": 6,
+        "logical_bounds": [
+          12,
+          10
+        ]
+      },
+      {
+        "cell": 12,
+        "colors": 6,
+        "logical_bounds": [
+          12,
+          10
+        ]
+      },
+      {
+        "cell": 13,
+        "colors": 6,
+        "logical_bounds": [
+          11,
+          10
+        ]
+      },
+      {
+        "cell": 14,
+        "colors": 6,
+        "logical_bounds": [
+          11,
+          10
+        ]
+      },
+      {
+        "cell": 15,
+        "colors": 6,
+        "logical_bounds": [
+          12,
+          13
+        ]
+      },
+      {
+        "cell": 16,
+        "colors": 6,
+        "logical_bounds": [
+          8,
+          11
+        ]
+      },
+      {
+        "cell": 17,
+        "colors": 6,
+        "logical_bounds": [
+          9,
+          10
+        ]
+      },
+      {
+        "cell": 18,
+        "colors": 6,
+        "logical_bounds": [
+          12,
+          11
+        ]
+      },
+      {
+        "cell": 19,
+        "colors": 6,
+        "logical_bounds": [
+          10,
+          8
+        ]
+      },
+      {
+        "cell": 20,
+        "colors": 6,
+        "logical_bounds": [
+          13,
+          9
+        ]
+      },
+      {
+        "cell": 21,
+        "colors": 6,
+        "logical_bounds": [
+          11,
+          10
+        ]
+      },
+      {
+        "cell": 22,
+        "colors": 6,
+        "logical_bounds": [
+          6,
+          9
+        ]
+      },
+      {
+        "cell": 23,
+        "colors": 6,
+        "logical_bounds": [
+          13,
+          11
+        ]
+      },
+      {
+        "cell": 24,
+        "colors": 6,
+        "logical_bounds": [
+          13,
+          11
+        ]
+      },
+      {
+        "cell": 25,
+        "colors": 6,
+        "logical_bounds": [
+          9,
+          8
+        ]
+      },
+      {
+        "cell": 26,
+        "colors": 6,
+        "logical_bounds": [
+          14,
+          12
+        ]
+      },
+      {
+        "cell": 27,
+        "colors": 6,
+        "logical_bounds": [
+          7,
+          7
+        ]
+      },
+      {
+        "cell": 28,
+        "colors": 6,
+        "logical_bounds": [
+          13,
+          13
+        ]
+      },
+      {
+        "cell": 29,
+        "colors": 6,
+        "logical_bounds": [
+          13,
+          11
+        ]
+      },
+      {
+        "cell": 30,
+        "colors": 6,
+        "logical_bounds": [
+          10,
+          10
+        ]
+      },
+      {
+        "cell": 31,
+        "colors": 6,
+        "logical_bounds": [
+          14,
+          7
+        ]
+      }
+    ],
+    "composition": "Original generated atlas with only corrected cell 2 substituted, then nearest-neighbor pixel-grid and palette normalization."
+  }
+}

@@ -1,0 +1,25 @@
+# Partidas y registro: son tuyos, no código
+mascota.txt
+mascota.txt.bak
+reserva/
+*.tmp
+log.txt
+prueba_equipo.txt
+
+# Se generan al compilar
+*.exe
+vista/
+vista_*.png
+prueba_reposo.txt
+ajustes.txt
+prueba_pelea.txt
+pelea_sola.txt
+prueba_carrera.txt
+prueba_muelle.txt
+herramientas/medir_*/
+
+# Registros sueltos de herramientas (pueden traer rutas de tu PC)
+*.log
+
+# El zip del Release (lo arma empaquetar.ps1)
+dist/

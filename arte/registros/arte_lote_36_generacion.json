@@ -1,0 +1,3579 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "n": 1,
+      "name": "brasa_0_huevo",
+      "reference": "arte\\brasa_0_huevo.png",
+      "destination": "arte\\brasa_0_huevo_reposo.png",
+      "egg": true,
+      "part": "A",
+      "prompt": "Use case: identity-preserve. Make one new resting-pose sprite sheet using the attached approved MASTER CHARACTER as the exact visual contract.\nDo NOT redesign or add detail. Same creature, same palette, proportions, original facial structure, eye size, anatomy, outline #1B1426 and coarse pixel size. Copy the head silhouette faithfully, except the requested expression changes. An intact warm amber egg, irregular dark charcoal speckles, pale-yellow upper-left highlight. Use the intact design in the reference's first cells. Keep shell intact in all rest poses: no hatching, cracks or shell halves, no face or limbs.\nReference first idle frame visible bounds: 18 logical pixels wide, 21 high within a 32x32 cell. Keep this character scale, all 8 poses one consistent scale; pose changes only. ONLY approved palette: #1B1426, #4F1605, #57443C, #853000, #B1612D, #C3A05B, #DFC29B, #F35602, #FA9223, #FDED59, #FFD00D, #FFF8A6. At most 12 flat colors including dark outline, excluding transparency.\nEXACT OUTPUT: 1024x512 transparent PNG, 4 columns x 2 rows of 256x256 cells. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8: every art pixel an aligned 8x8 square. One sprite centered in each cell. Keep same RIGHT-facing side view as reference; no mirroring. Feet or lowest resting body pixels share local baseline y=232; airborne egg frames may float above it. Leave transparent margins, never cross cell edges. ONE logical pixel outline #1B1426, simple two-tone flat shading, no antialiasing, blur, gradients, dithering, noise, subpixel details or soft glows. True transparent alpha background.\nEXACT FRAME ORDER:\nTOP ROW: 1 tilted LEFT; 2 tilted RIGHT; 3 small hop in the AIR; 4 spinning, seen at an angle, shell markings follow rotation.\nBOTTOM ROW: 5 happy wiggle with ONE small sparkle using existing palette; 6 wiggle the other way; 7 dangling in AIR, no holder; 8 squashed FLAT after landing, intact recognizable egg with compressed speckles. No cracks, hatching, shell halves or faces.\nNo captions, labels, letters, numbers, grid lines, borders, watermark, visible ground, holder, extra objects, extra creatures or anatomy.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b9c8ec5a-a101-483f-98b6-262cbe1266c2.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 2,
+      "name": "brasa_1_pixi",
+      "reference": "arte\\brasa_1_pixi.png",
+      "destination": "arte\\brasa_1_pixi_reposo.png",
+      "egg": false,
+      "part": "A",
+      "prompt": "Use case: identity-preserve. Make one new resting-pose sprite sheet using the attached approved MASTER CHARACTER as the exact visual contract.\nDo NOT redesign or add detail. Same creature, same palette, proportions, original facial structure, eye size, anatomy, outline #1B1426 and coarse pixel size. Copy the head silhouette faithfully, except the requested expression changes. A TINY mint-green round blob with two small pointed ear nubs, tiny feet, shiny dark eyes with white pixels and pink cheek blush. Preserve its compact round silhouette and original face layout. Reference idle is only about 12x11 logical pixels; keep it tiny, maximum 14 logical pixels tall including raised nubs. Do not turn it into a cat, redesign its face, or add full arms; adapt gestures to existing nubs/feet and blob body.\nReference first idle frame visible bounds: 12 logical pixels wide, 11 high within a 32x32 cell. Keep this character scale, all 8 poses one consistent scale; pose changes only. ONLY approved palette: #1B1426, #2D8D63, #4A6357, #4BC187, #639371, #76DB97, #99FDAF, #B7B2BB, #CFFCD6, #EC9893, #ED5579, #FFFFFF. At most 12 flat colors including dark outline, excluding transparency.\nEXACT OUTPUT: 1024x512 transparent PNG, 4 columns x 2 rows of 256x256 cells. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8: every art pixel an aligned 8x8 square. One sprite centered in each cell. Keep same RIGHT-facing side view as reference; no mirroring. Feet or lowest resting body pixels share local baseline y=232; airborne egg frames may float above it. Leave transparent margins, never cross cell edges. ONE logical pixel outline #1B1426, simple two-tone flat shading, no antialiasing, blur, gradients, dithering, noise, subpixel details or soft glows. True transparent alpha background.\nEXACT FRAME ORDER:\nTOP ROW, left to right:\n1 sitting down relaxed (or curled resting posture appropriate to its actual anatomy);\n2 same sitting pose with subtle breathing squash, ONE logical pixel shorter/wider;\n3 BIG YAWN with eyes CLOSED and visibly open mouth;\n4 stretching UPWARD with original arms/forelegs/wings/nubs raised clearly above shoulder level, while preserving limb lengths and anatomy.\nBOTTOM ROW:\n5 happy dance pose A, one original limb up/body leaning;\n6 happy dance pose B, opposite limb up/body leaning the other way, still facing RIGHT, do not mirror the creature;\n7 dangling in the air as if lifted at the scruff or upper body, no hand or holder drawn, existing limbs/pseudopods hanging loosely, surprised eyes and small open mouth;\n8 body squashed FLAT after landing from fall, recognizable markings and clearly readable coarse-pixel SWIRLY EYES. No added impact text/ground.\nNo captions, labels, letters, numbers, grid lines, borders, watermark, visible ground, holder, extra objects, extra creatures or anatomy.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-aba4cebe-b7d8-4e3a-a612-397b705540a3.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 3,
+      "name": "brasa_3_dracoryx",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "destination": "arte\\brasa_3_dracoryx_reposo.png",
+      "egg": false,
+      "part": "A",
+      "prompt": "Use case: identity-preserve. Make one new resting-pose sprite sheet using the attached approved MASTER CHARACTER as the exact visual contract.\nDo NOT redesign or add detail. Same creature, same palette, proportions, original facial structure, eye size, anatomy, outline #1B1426 and coarse pixel size. Copy the head silhouette faithfully, except the requested expression changes. Royal-blue bipedal young dragon with pale-blue segmented chest, small folded navy bat wings, two short golden backward horns, short arms, clawed feet and tail. Preserve EXACT head proportions, horn shapes, wing size, chest plates and original scale. No new armor, mane, flame, weapons or ornaments.\nReference first idle frame visible bounds: 23 logical pixels wide, 27 high within a 32x32 cell. Keep this character scale, all 8 poses one consistent scale; pose changes only. ONLY approved palette: #17319F, #1B1426, #2391EC, #585064, #75F7FD, #821D29, #8D94C0, #9B770E, #AC4F69, #CEC8D1, #F2B110, #FFFFFF. At most 12 flat colors including dark outline, excluding transparency.\nEXACT OUTPUT: 1024x512 transparent PNG, 4 columns x 2 rows of 256x256 cells. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8: every art pixel an aligned 8x8 square. One sprite centered in each cell. Keep same RIGHT-facing side view as reference; no mirroring. Feet or lowest resting body pixels share local baseline y=232; airborne egg frames may float above it. Leave transparent margins, never cross cell edges. ONE logical pixel outline #1B1426, simple two-tone flat shading, no antialiasing, blur, gradients, dithering, noise, subpixel details or soft glows. True transparent alpha background.\nEXACT FRAME ORDER:\nTOP ROW, left to right:\n1 sitting down relaxed (or curled resting posture appropriate to its actual anatomy);\n2 same sitting pose with subtle breathing squash, ONE logical pixel shorter/wider;\n3 BIG YAWN with eyes CLOSED and visibly open mouth;\n4 stretching UPWARD with original arms/forelegs/wings/nubs raised clearly above shoulder level, while preserving limb lengths and anatomy.\nBOTTOM ROW:\n5 happy dance pose A, one original limb up/body leaning;\n6 happy dance pose B, opposite limb up/body leaning the other way, still facing RIGHT, do not mirror the creature;\n7 dangling in the air as if lifted at the scruff or upper body, no hand or holder drawn, existing limbs/pseudopods hanging loosely, surprised eyes and small open mouth;\n8 body squashed FLAT after landing from fall, recognizable markings and clearly readable coarse-pixel SWIRLY EYES. No added impact text/ground.\nNo captions, labels, letters, numbers, grid lines, borders, watermark, visible ground, holder, extra objects, extra creatures or anatomy.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-c804a9b0-0658-48e1-b7aa-c1d38ec5f6d5.png",
+      "generator": "built-in image_gen",
+      "original_source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-671aeeed-b019-40d4-a182-b3796eae4f7b.png",
+      "correction_prompt": "Use case: background-extraction.\nRemove the ENTIRE painted white/light-gray checkerboard background and ALL soft drop shadows from this sprite atlas. Return only the EIGHT dragon sprites on a REAL transparent alpha background, every pixel outside each outlined dragon must have alpha ZERO.\nDo NOT draw a checkerboard pattern to suggest transparency. Do not draw any replacement background at all. No floor, no shadow, no haze, no white box behind any sprite.\nKeep ALL eight existing dragon poses, their exact positions, sizes, shape, blue scales, gold horns, folded wings, pale chest plates, face details, coarse pixel blocks and existing outline completely unchanged. Remove only the non-character background and shadow pixels. Preserve all opaque white eye, claw and chest details INSIDE the creature outlines.\nSame 4x2 sheet, same aspect ratio, intended output 1024x512, true PNG alpha. Crisp 32x32 logical sprites enlarged nearest neighbor 8x, no blur/antialiasing, no labels."
+    },
+    {
+      "n": 4,
+      "name": "brasa_3_grumbo",
+      "reference": "arte\\brasa_3_grumbo.png",
+      "destination": "arte\\brasa_3_grumbo_reposo.png",
+      "egg": false,
+      "part": "A",
+      "prompt": "Use case: identity-preserve. Make one new resting-pose sprite sheet using the attached approved MASTER CHARACTER as the exact visual contract.\nDo NOT redesign or add detail. Same creature, same palette, proportions, original facial structure, eye size, anatomy, outline #1B1426 and coarse pixel size. Copy the head silhouette faithfully, except the requested expression changes. Grumpy PURPLE SLIME with drooping irregular body, lazy half-closed pale eyes, wide pinkish downturned mouth and drool, circular bubble marks in body. Preserve droopy face and bubbly slime silhouette. Adapt poses by curling, stretching or lifting existing slime pseudopods. No new separate arms/legs or humanoid anatomy.\nReference first idle frame visible bounds: 25 logical pixels wide, 21 high within a 32x32 cell. Keep this character scale, all 8 poses one consistent scale; pose changes only. ONLY approved palette: #1B1426, #5A3A87, #622740, #82777A, #945CB9, #994F69, #B5AAA5, #B699E3, #CF5F78, #DED9CC, #E8C3FB, #FFFFF7. At most 12 flat colors including dark outline, excluding transparency.\nEXACT OUTPUT: 1024x512 transparent PNG, 4 columns x 2 rows of 256x256 cells. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8: every art pixel an aligned 8x8 square. One sprite centered in each cell. Keep same RIGHT-facing side view as reference; no mirroring. Feet or lowest resting body pixels share local baseline y=232; airborne egg frames may float above it. Leave transparent margins, never cross cell edges. ONE logical pixel outline #1B1426, simple two-tone flat shading, no antialiasing, blur, gradients, dithering, noise, subpixel details or soft glows. True transparent alpha background.\nEXACT FRAME ORDER:\nTOP ROW, left to right:\n1 sitting down relaxed (or curled resting posture appropriate to its actual anatomy);\n2 same sitting pose with subtle breathing squash, ONE logical pixel shorter/wider;\n3 BIG YAWN with eyes CLOSED and visibly open mouth;\n4 stretching UPWARD with original arms/forelegs/wings/nubs raised clearly above shoulder level, while preserving limb lengths and anatomy.\nBOTTOM ROW:\n5 happy dance pose A, one original limb up/body leaning;\n6 happy dance pose B, opposite limb up/body leaning the other way, still facing RIGHT, do not mirror the creature;\n7 dangling in the air as if lifted at the scruff or upper body, no hand or holder drawn, existing limbs/pseudopods hanging loosely, surprised eyes and small open mouth;\n8 body squashed FLAT after landing from fall, recognizable markings and clearly readable coarse-pixel SWIRLY EYES. No added impact text/ground.\nNo captions, labels, letters, numbers, grid lines, borders, watermark, visible ground, holder, extra objects, extra creatures or anatomy.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-0f98c35d-b085-4d8b-82c7-f27a822e6524.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 5,
+      "name": "brasa_4_aurodrake",
+      "reference": "arte\\brasa_4_aurodrake.png",
+      "destination": "arte\\brasa_4_aurodrake_reposo.png",
+      "egg": false,
+      "part": "A",
+      "prompt": "Use case: identity-preserve. Make one new resting-pose sprite sheet using the attached approved MASTER CHARACTER as the exact visual contract.\nDo NOT redesign or add detail. Same creature, same palette, proportions, original facial structure, eye size, anatomy, outline #1B1426 and coarse pixel size. Copy the head silhouette faithfully, except the requested expression changes. Majestic gold armored dragon with cream chest, large CRIMSON bat wings, CYAN crystal crown horns, small sun chest emblem and heavy feet. Match the reference's actual quadrupedal dragon anatomy and armor precisely. Sit on haunches; raise forelegs/wings to stretch; prance with alternate forelegs to dance. No added equipment or new design details.\nReference first idle frame visible bounds: 26 logical pixels wide, 23 high within a 32x32 cell. Keep this character scale, all 8 poses one consistent scale; pose changes only. ONLY approved palette: #00F3FF, #0A8599, #1B1426, #807261, #91D36C, #946D09, #AC1D36, #C6944B, #E4C491, #E89000, #FCF8D8, #FFF031. At most 12 flat colors including dark outline, excluding transparency.\nEXACT OUTPUT: 1024x512 transparent PNG, 4 columns x 2 rows of 256x256 cells. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8: every art pixel an aligned 8x8 square. One sprite centered in each cell. Keep same RIGHT-facing side view as reference; no mirroring. Feet or lowest resting body pixels share local baseline y=232; airborne egg frames may float above it. Leave transparent margins, never cross cell edges. ONE logical pixel outline #1B1426, simple two-tone flat shading, no antialiasing, blur, gradients, dithering, noise, subpixel details or soft glows. True transparent alpha background.\nEXACT FRAME ORDER:\nTOP ROW, left to right:\n1 sitting down relaxed (or curled resting posture appropriate to its actual anatomy);\n2 same sitting pose with subtle breathing squash, ONE logical pixel shorter/wider;\n3 BIG YAWN with eyes CLOSED and visibly open mouth;\n4 stretching UPWARD with original arms/forelegs/wings/nubs raised clearly above shoulder level, while preserving limb lengths and anatomy.\nBOTTOM ROW:\n5 happy dance pose A, one original limb up/body leaning;\n6 happy dance pose B, opposite limb up/body leaning the other way, still facing RIGHT, do not mirror the creature;\n7 dangling in the air as if lifted at the scruff or upper body, no hand or holder drawn, existing limbs/pseudopods hanging loosely, surprised eyes and small open mouth;\n8 body squashed FLAT after landing from fall, recognizable markings and clearly readable coarse-pixel SWIRLY EYES. No added impact text/ground.\nNo captions, labels, letters, numbers, grid lines, borders, watermark, visible ground, holder, extra objects, extra creatures or anatomy.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b1a7459a-f6bb-41e9-8ed7-6dccb6654ca9.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 6,
+      "name": "brasa_4_espectro",
+      "reference": "arte\\brasa_4_espectro.png",
+      "destination": "arte\\brasa_4_espectro_reposo.png",
+      "egg": false,
+      "part": "A",
+      "prompt": "Use case: identity-preserve. Make one new resting-pose sprite sheet using the attached approved MASTER CHARACTER as the exact visual contract.\nDo NOT redesign or add detail. Same creature, same palette, proportions, original facial structure, eye size, anatomy, outline #1B1426 and coarse pixel size. Copy the head silhouette faithfully, except the requested expression changes. Blue-grey floating spectral beast with ragged wavy lower body, empty white eyes, wide white toothy grin and separate cyan wisps. Keep exactly this wraith-beast outline, eyes, grin and wisp design. It has no feet: curl lower body to rest, lift existing spectral arms to stretch/dance, lower arms and tattered body hang when dangling. Do not add legs, feet, hood, horns, clothing or extra features.\nReference first idle frame visible bounds: 23 logical pixels wide, 22 high within a 32x32 cell. Keep this character scale, all 8 poses one consistent scale; pose changes only. ONLY approved palette: #03D0D6, #094E5F, #0E737E, #1B1426, #20A4B1, #2EFFFF, #373A56, #656273, #697BA4, #9996A2, #CBCBD2, #FFFFFF. At most 12 flat colors including dark outline, excluding transparency.\nEXACT OUTPUT: 1024x512 transparent PNG, 4 columns x 2 rows of 256x256 cells. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8: every art pixel an aligned 8x8 square. One sprite centered in each cell. Keep same RIGHT-facing side view as reference; no mirroring. Feet or lowest resting body pixels share local baseline y=208; airborne egg frames may float above it. Leave transparent margins, never cross cell edges. ONE logical pixel outline #1B1426, simple two-tone flat shading, no antialiasing, blur, gradients, dithering, noise, subpixel details or soft glows. True transparent alpha background.\nEXACT FRAME ORDER:\nTOP ROW, left to right:\n1 sitting down relaxed (or curled resting posture appropriate to its actual anatomy);\n2 same sitting pose with subtle breathing squash, ONE logical pixel shorter/wider;\n3 BIG YAWN with eyes CLOSED and visibly open mouth;\n4 stretching UPWARD with original arms/forelegs/wings/nubs raised clearly above shoulder level, while preserving limb lengths and anatomy.\nBOTTOM ROW:\n5 happy dance pose A, one original limb up/body leaning;\n6 happy dance pose B, opposite limb up/body leaning the other way, still facing RIGHT, do not mirror the creature;\n7 dangling in the air as if lifted at the scruff or upper body, no hand or holder drawn, existing limbs/pseudopods hanging loosely, surprised eyes and small open mouth;\n8 body squashed FLAT after landing from fall, recognizable markings and clearly readable coarse-pixel SWIRLY EYES. No added impact text/ground.\nNo captions, labels, letters, numbers, grid lines, borders, watermark, visible ground, holder, extra objects, extra creatures or anatomy.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-4076234c-31b4-40a7-a59d-1d836caf7553.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 7,
+      "name": "brasa_5_solarion",
+      "reference": "arte\\brasa_5_solarion.png",
+      "destination": "arte\\brasa_5_solarion_reposo.png",
+      "egg": false,
+      "part": "A",
+      "prompt": "Use case: identity-preserve. Make one new resting-pose sprite sheet using the attached approved MASTER CHARACTER as the exact visual contract.\nDo NOT redesign or add detail. Same creature, same palette, proportions, original facial structure, eye size, anatomy, outline #1B1426 and coarse pixel size. Copy the head silhouette faithfully, except the requested expression changes. Sun-knight DRAGON BEAST in white and gold armor with orange/yellow solid flame mane, floating gold sun-shard halo and blade-like tail. Match the reference's beast proportions and four-legged silhouette exactly. Preserve every major armor section, the mane shape, amber eye, tail blade and halo design. Sit on haunches, raise forelegs to stretch, prance with alternating forelegs. No human knight, sword, extra weapon or extra wings.\nReference first idle frame visible bounds: 25 logical pixels wide, 26 high within a 32x32 cell. Keep this character scale, all 8 poses one consistent scale; pose changes only. ONLY approved palette: #1B1426, #64210A, #6D5A41, #9A949A, #A6770C, #C72417, #D5CCC3, #EA743D, #ECBE46, #F1BF01, #FBED79, #FFFFFF. At most 12 flat colors including dark outline, excluding transparency.\nEXACT OUTPUT: 1024x512 transparent PNG, 4 columns x 2 rows of 256x256 cells. Each cell is a strict 32x32 logical pixel grid enlarged nearest-neighbor by 8: every art pixel an aligned 8x8 square. One sprite centered in each cell. Keep same RIGHT-facing side view as reference; no mirroring. Feet or lowest resting body pixels share local baseline y=232; airborne egg frames may float above it. Leave transparent margins, never cross cell edges. ONE logical pixel outline #1B1426, simple two-tone flat shading, no antialiasing, blur, gradients, dithering, noise, subpixel details or soft glows. True transparent alpha background.\nEXACT FRAME ORDER:\nTOP ROW, left to right:\n1 sitting down relaxed (or curled resting posture appropriate to its actual anatomy);\n2 same sitting pose with subtle breathing squash, ONE logical pixel shorter/wider;\n3 BIG YAWN with eyes CLOSED and visibly open mouth;\n4 stretching UPWARD with original arms/forelegs/wings/nubs raised clearly above shoulder level, while preserving limb lengths and anatomy.\nBOTTOM ROW:\n5 happy dance pose A, one original limb up/body leaning;\n6 happy dance pose B, opposite limb up/body leaning the other way, still facing RIGHT, do not mirror the creature;\n7 dangling in the air as if lifted at the scruff or upper body, no hand or holder drawn, existing limbs/pseudopods hanging loosely, surprised eyes and small open mouth;\n8 body squashed FLAT after landing from fall, recognizable markings and clearly readable coarse-pixel SWIRLY EYES. No added impact text/ground.\nNo captions, labels, letters, numbers, grid lines, borders, watermark, visible ground, holder, extra objects, extra creatures or anatomy.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-58762428-3b13-43ef-a76f-9d49e7be65eb.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 8,
+      "name": "brasa_1_pixi",
+      "part": "B",
+      "reference": "arte\\brasa_1_pixi.png",
+      "destination": "arte\\brasa_1_pixi_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Tiny mint-green round blob, two pointed ear nubs, sparkly dark eyes with white highlights, pink blush, tiny feet. Keep it tiny (idle about 12x11 logical pixels, max 14 high including gesture), same compact face; no new cat anatomy or full arms.\nFirst reference idle sprite visible size 12 x 11 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #2D8D63, #4A6357, #4BC187, #639371, #76DB97, #99FDAF, #B7B2BB, #CFFCD6, #EC9893, #ED5579, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-55485eca-0dcd-4a13-9957-ca6e73a4570a.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 9,
+      "name": "brasa_2_brasito",
+      "part": "B",
+      "reference": "arte\\brasa_2_brasito.png",
+      "destination": "arte\\brasa_2_brasito_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Small orange upright ember salamander, round right-facing head, cream jaw and belly, yellow cheek vent, charcoal-purple head/back plates, short stubby tail WITHOUT flame, original short limbs.\nFirst reference idle sprite visible size 22 x 24 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #514151, #9C401F, #A29DA2, #C27709, #C38A4B, #E93701, #FA6D30, #FDA102, #FDDE89, #FDFDFD, #FFEE0B. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-4b83d331-4812-406c-9eb5-42eec29a0fb3.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 10,
+      "name": "brasa_3_dracoryx",
+      "part": "B",
+      "reference": "arte\\brasa_3_dracoryx.png",
+      "destination": "arte\\brasa_3_dracoryx_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Royal-blue bipedal dragon, pale-blue chest plates, folded navy bat wings, two short golden backward horns, small arms and clawed feet. Exact reference head and wing shapes.\nFirst reference idle sprite visible size 23 x 27 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #17319F, #1B1426, #2391EC, #585064, #75F7FD, #821D29, #8D94C0, #9B770E, #AC4F69, #CEC8D1, #F2B110, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-4c08f8e2-40ef-4361-bbfe-3afc38d364cb.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 11,
+      "name": "brasa_3_grumbo",
+      "part": "B",
+      "reference": "arte\\brasa_3_grumbo.png",
+      "destination": "arte\\brasa_3_grumbo_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Droopy grumpy purple slime, lazy half-closed pale eyes, wide frown/drool, circular bubble marks. Use existing slime pseudopods to eat, pounce, wave and stomp; do not invent separate human limbs.\nFirst reference idle sprite visible size 25 x 21 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #5A3A87, #622740, #82777A, #945CB9, #994F69, #B5AAA5, #B699E3, #CF5F78, #DED9CC, #E8C3FB, #FFFFF7. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-8f671432-62bc-47fc-ae0e-7b4eb8d102e4.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 12,
+      "name": "brasa_4_aurodrake",
+      "part": "B",
+      "reference": "arte\\brasa_4_aurodrake.png",
+      "destination": "arte\\brasa_4_aurodrake_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Golden armored dragon with cream chest, crimson wings, cyan crystal crown horns, sun chest emblem. Preserve actual reference quadrupedal anatomy; foreleg can wave, body can crouch and pounce.\nFirst reference idle sprite visible size 26 x 23 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #00F3FF, #0A8599, #1B1426, #807261, #91D36C, #946D09, #AC1D36, #C6944B, #E4C491, #E89000, #FCF8D8, #FFF031. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b4519248-6ac0-400a-96a2-b52490950fd3.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 13,
+      "name": "brasa_4_espectro",
+      "part": "B",
+      "reference": "arte\\brasa_4_espectro.png",
+      "destination": "arte\\brasa_4_espectro_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Blue-grey spectral beast with ragged wavy lower body, empty white eyes, toothy grin, cyan wisps. Keep no feet or new legs: lower body curls to crouch, spectral arms wave; hovering lunge for pounce.\nFirst reference idle sprite visible size 23 x 22 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #03D0D6, #094E5F, #0E737E, #1B1426, #20A4B1, #2EFFFF, #373A56, #656273, #697BA4, #9996A2, #CBCBD2, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=208 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-e939296a-ae1d-4e45-9121-db41eb05138d.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 14,
+      "name": "brasa_5_solarion",
+      "part": "B",
+      "reference": "arte\\brasa_5_solarion.png",
+      "destination": "arte\\brasa_5_solarion_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. White-and-gold armored sun-knight dragon BEAST, orange/yellow flame mane, floating golden sun shards and blade-tail. Preserve reference's four-legged beast anatomy; no human knight, sword, new wings or equipment.\nFirst reference idle sprite visible size 25 x 26 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #64210A, #6D5A41, #9A949A, #A6770C, #C72417, #D5CCC3, #EA743D, #ECBE46, #F1BF01, #FBED79, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-866065c6-e960-49a3-a9cf-c3d1c0a366d0.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 15,
+      "name": "marea_1_gotin",
+      "part": "B",
+      "reference": "arte\\marea_1_gotin.png",
+      "destination": "arte\\marea_1_gotin_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Tiny light-blue teardrop baby, curled tip, white shine, small dark eyes, tiny feet and happy mouth. Preserve reference face layout, no large new limbs.\nFirst reference idle sprite visible size 16 x 21 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #22425F, #2B5E8D, #3D77AF, #3E9CF8, #57627A, #6ABDFB, #7AA5BA, #92E8FB, #CAECFC, #F46989, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-11778a52-f274-4205-a44c-f9cfdf892d52.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 16,
+      "name": "marea_2_aletin",
+      "part": "B",
+      "reference": "arte\\marea_2_aletin.png",
+      "destination": "arte\\marea_2_aletin_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Teal upright river newt-fish with cream belly, frilly pale head-to-tail fin crest, big eye and short fan tail. Preserve exact fins and short limbs.\nFirst reference idle sprite visible size 22 x 21 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #208172, #26AFED, #52494A, #609BAC, #878165, #98F2FF, #993A42, #A0C4A4, #C6656A, #F2DDA8, #FCF9F0. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-99b6264e-c528-4ee9-af30-c36d1b4fa169.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 17,
+      "name": "marea_3_coralix",
+      "part": "B",
+      "reference": "arte\\marea_3_coralix.png",
+      "destination": "arte\\marea_3_coralix_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. S-shaped deep-teal sea serpent, pale belly, pink coral antlers and fan tail. Keep serpentine anatomy: head/neck eats and sneezes, coil for crouch, uncoil forward for leap, lift tail/fin in wave. No new arms.\nFirst reference idle sprite visible size 25 x 25 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #015DAB, #064B56, #0BACE5, #1B1426, #268F62, #4AA8A6, #5FDBF5, #803E4B, #8FD2AD, #B5E1EF, #E75970, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-013baa0e-335b-4ffe-a8c6-a41a17864a41.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 18,
+      "name": "marea_3_lodazal",
+      "part": "B",
+      "reference": "arte\\marea_3_lodazal.png",
+      "destination": "arte\\marea_3_lodazal_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Squat mossy olive/brown swamp toad, yellow heavy-lidded eye, cream throat sac, reeds on back, four short limbs. Preserve broad low toad silhouette.\nFirst reference idle sprite visible size 24 x 23 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #656F29, #663A21, #879B14, #8A620C, #8E7650, #A7B523, #B5976C, #C69615, #E2C698, #E6AF53, #FFDA1F. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-d1f6dfcd-c143-4544-a8a0-a0addde7a05b.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 19,
+      "name": "marea_4_abisaurio",
+      "part": "B",
+      "reference": "arte\\marea_4_abisaurio.png",
+      "destination": "arte\\marea_4_abisaurio_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Short broad navy deep-sea armored four-legged leviathan with cyan spots, arched lure, plated pale jaw. Preserve heavy jaw, lure and armor.\nFirst reference idle sprite visible size 25 x 19 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #00D2D8, #027887, #07A6B3, #093952, #1B1426, #28FAFC, #333D6A, #647491, #78FBFB, #88A0C3, #BCFCFD, #FFFDFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-7161051a-6beb-4ae1-8200-ccdb19d7a5df.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 20,
+      "name": "marea_4_neblina",
+      "part": "B",
+      "reference": "arte\\marea_4_neblina.png",
+      "destination": "arte\\marea_4_neblina_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Floating lavender mist jellyfish, sleepy eyes inside bell, tiny pale stars, thick ribbon tentacles. No new arms/feet. Bell dips/puffs to eat, tentacles coil to crouch and extend for leap, one tentacle waves/stomps.\nFirst reference idle sprite visible size 21 x 24 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #28448D, #3D3951, #6B6681, #7B6CC3, #92A2F5, #9D94AD, #BFADF8, #C3DBFC, #C8B9C2, #F1E4C6, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=208 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-809dbd76-507d-46d2-ac40-f8688401093b.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 21,
+      "name": "marea_5_marenova",
+      "part": "B",
+      "reference": "arte\\marea_5_marenova.png",
+      "destination": "arte\\marea_5_marenova_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Regal sapphire/white dragon-whale, curling wave crown, cape fins, gold-rimmed pearl chest ornament, pale toes. Match exact reference body, head and ornaments.\nFirst reference idle sprite visible size 27 x 26 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #063AAC, #1B1426, #2B8AF9, #5B85B8, #64606F, #6EBBFF, #A3AEC2, #B1977B, #B4DBFD, #CEA235, #F8E48A, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-0a57f48d-0d15-4e26-9c25-a886d25c11d5.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 22,
+      "name": "bosque_1_brotin",
+      "part": "B",
+      "reference": "arte\\bosque_1_brotin.png",
+      "destination": "arte\\bosque_1_brotin_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Tiny round light-brown seed, shell seam, single green leaf, tiny feet and sleepy smile. No invented full arms; wave with existing leaf or tiny nub, body/feet crouch and pounce.\nFirst reference idle sprite visible size 17 x 22 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #457824, #5D342D, #7A7B39, #90C40E, #953D58, #9C7E69, #C3EC4B, #DA995A, #E2C907, #F8BF7D, #FFDCAC. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-6e1f6196-8b41-4a13-9a13-1be230d0978a.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 23,
+      "name": "bosque_2_hojito",
+      "part": "B",
+      "reference": "arte\\bosque_2_hojito.png",
+      "destination": "arte\\bosque_2_hojito_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Small cream mushroom imp with red-orange white-spotted cap, green leaf scarf and short limbs. Preserve cap outline, spots, scarf and face proportions.\nFirst reference idle sprite visible size 22 x 25 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #455834, #61A840, #8A2F1E, #96685F, #998B8E, #BEB8AC, #D7421E, #E39D7D, #EB5B61, #EEE4C3, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-205437b7-0de7-4399-a6de-ea85a82540ae.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 24,
+      "name": "bosque_3_silvacorn",
+      "part": "B",
+      "reference": "arte\\bosque_3_silvacorn.png",
+      "destination": "arte\\bosque_3_silvacorn_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Moss-green four-legged forest stag, white chest tuft, living branch antlers with flowers/leaves. Preserve deer anatomy and antlers. One foreleg waves, crouching/leaping stay deer-like.\nFirst reference idle sprite visible size 21 x 25 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #548711, #605A53, #899083, #8D1B2C, #A3C631, #A64E52, #BFC371, #DF7773, #F9F9F8, #FDC28C, #FDD405. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b529e072-22d7-4d94-b1a6-992ccca00f5b.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 25,
+      "name": "bosque_3_espinoso",
+      "part": "B",
+      "reference": "arte\\bosque_3_espinoso.png",
+      "destination": "arte\\bosque_3_espinoso_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Hunched dark-green/purple knotted bramble-vine beast with pale thorns, red eyes, one wilted flower. Existing vine limbs gesture; preserve knotted silhouette.\nFirst reference idle sprite visible size 24 x 21 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #44633C, #55315C, #775D3B, #791C25, #7D4E82, #84786A, #A48546, #AD282A, #B5A189, #E6CFA2, #E7282C. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-3d926797-1887-4333-a933-0a14dc9ab3fe.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 26,
+      "name": "bosque_4_arboreo",
+      "part": "B",
+      "reference": "arte\\bosque_4_arboreo.png",
+      "destination": "arte\\bosque_4_arboreo_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Bulky walking tree golem, bark body, carved face/green eyes, branch arms/root feet, leafy canopy with nest. Keep canopy, nest and stump proportions.\nFirst reference idle sprite visible size 23 x 28 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #3E772E, #603332, #738E33, #85C024, #957561, #B8E03B, #D0B99E, #E5FC63, #E7C803, #F8DCB0, #FFFFDA. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-25dd490a-c7e4-403d-8287-1e940ec8d155.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 27,
+      "name": "bosque_4_marchito",
+      "part": "B",
+      "reference": "arte\\bosque_4_marchito.png",
+      "destination": "arte\\bosque_4_marchito_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Orange/brown dry-leaf scarecrow spirit, gourd head with carved grin, crow-feather shoulders. Preserve gourd shape, leaf cape and feather placement.\nFirst reference idle sprite visible size 20 x 27 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #4B1F13, #5D3A2C, #7B2F15, #855D3C, #A14116, #A77849, #AA6823, #C9581B, #D08A45, #D4841A, #DEA563. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-918c99d6-1f70-4cfb-babd-fd5640cece64.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 28,
+      "name": "bosque_5_gaialith",
+      "part": "B",
+      "reference": "arte\\bosque_5_gaialith.png",
+      "destination": "arte\\bosque_5_gaialith_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. White stone guardian with green moss veins/eyes, large hands/feet, flower crown and floating crystal leaves. Preserve exact stone sections, limb sizes, crown and foliage.\nFirst reference idle sprite visible size 28 x 27 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #37961A, #475127, #62576B, #94AB63, #9AEF17, #BBB3BD, #CE4F7C, #F8CB1B, #FD9E69, #FFFA77, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-fe319467-7a0e-4b93-90a6-53d4c8f5f6ea.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 29,
+      "name": "tormenta_1_chispi",
+      "part": "B",
+      "reference": "arte\\tormenta_1_chispi.png",
+      "destination": "arte\\tormenta_1_chispi_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Tiny hovering pale-yellow fuzzy static ball, curved spark-tip antenna, pale wing nubs, happy eyes. No new feet/full arms: wing waves, body dips/puffs/crouches, hover-pounce, wing/body stomp equivalent.\nFirst reference idle sprite visible size 18 x 21 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #4B5567, #866A13, #8C92A3, #BBAB52, #C3CCC4, #EEB501, #F3FFFF, #F55A62, #FCBB85, #FFFD02, #FFFF76. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=208 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-21db4315-91d5-4015-b372-f29da98f6373.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 30,
+      "name": "tormenta_2_voltin",
+      "part": "B",
+      "reference": "arte\\tormenta_2_voltin.png",
+      "destination": "arte\\tormenta_2_voltin_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Purple storm owlet with huge gold-rimmed eyes, lightning ear tufts, yellow zigzag chest, short wings and feet. Wave with one wing, preserve original owl proportions.\nFirst reference idle sprite visible size 18 x 23 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #513810, #5D356C, #856712, #88695E, #9B60B0, #C8966B, #CFCAD1, #ECBD05, #F6E289, #FCDF45, #FFFFFD. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-4005dcc8-cf22-4fcc-8a3a-bb7688c894e5.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 31,
+      "name": "tormenta_3_truenox",
+      "part": "B",
+      "reference": "arte\\tormenta_3_truenox.png",
+      "destination": "arte\\tormenta_3_truenox_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Indigo thunder griffin on hind legs with gold beak/feet, gold lightning crest, broad yellow-tipped wings. Preserve head, wings and original limbs.\nFirst reference idle sprite visible size 26 x 29 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #151F89, #1B1426, #52401F, #5A516E, #635AC6, #866E36, #881529, #92929C, #BBBACE, #C6A63E, #FBB700, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f53b2bed-148b-46ad-9512-60a37ccf7949.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 32,
+      "name": "tormenta_3_estatico",
+      "part": "B",
+      "reference": "arte\\tormenta_3_estatico.png",
+      "destination": "arte\\tormenta_3_estatico_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Grey TV-static box creature with dark screen/pale pixel eyes, red/cyan/lime solid edge bands, colored cable legs. Screen mouth animates eating/sneeze, existing cable waves and stomps; keep same box and band shapes.\nFirst reference idle sprite visible size 23 x 24 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #0AE1E6, #0B6569, #1B1426, #4D742C, #706D7E, #8CF94E, #8DB274, #98CADC, #A62A24, #CD9499, #FF4F5A, #FFFFFF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-0f7081fd-6f49-48dd-b075-6416e8f13932.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 33,
+      "name": "tormenta_4_tempestad",
+      "part": "B",
+      "reference": "arte\\tormenta_4_tempestad.png",
+      "destination": "arte\\tormenta_4_tempestad_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Charcoal-blue solid storm-cloud dragon, cloud-curl body, yellow eyes, yellow lightning dorsal spines and four legs. Preserve cloud silhouette and reference scale.\nFirst reference idle sprite visible size 27 x 22 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #434763, #4F431F, #6F7A9D, #856624, #8C94B3, #A6AFCC, #B59C27, #E5E5EC, #EFCD19, #FCED79, #FFEB3E. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-1a4ef23b-f2e9-446f-9ca7-4fcbbebde9e0.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 34,
+      "name": "tormenta_4_vacio",
+      "part": "B",
+      "reference": "arte\\tormenta_4_vacio.png",
+      "destination": "arte\\tormenta_4_vacio_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Purple/black hooded void wraith, pointed hood, magenta eyes, stars inside ragged cloak, shadow claws. Curl cloak to crouch, hover-lunge, existing claw waves/stomps; no new legs/feet.\nFirst reference idle sprite visible size 25 x 25 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #3B025E, #634A83, #77037D, #8F2FC4, #A05CC9, #A081A8, #A100A9, #CCABE6, #D002EB, #F5F4F7, #FC00FF. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-7e12cc20-0ce5-40c1-a585-c096943e8670.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 35,
+      "name": "tormenta_5_zenitron",
+      "part": "B",
+      "reference": "arte\\tormenta_5_zenitron.png",
+      "destination": "arte\\tormenta_5_zenitron_acciones.png",
+      "prompt": "Use case: identity-preserve. Create a new eight-pose ACTION sprite sheet of the exact creature in the attached MASTER reference.\nThe reference is an immutable identity/scale contract. Do NOT redesign, enlarge eyes, change head silhouette, add details or alter anatomy. Copy the creature's existing proportions, markings, palette, original facial structure and pixel size. Silver/royal-purple armored celestial thunder BEAST, yellow core, golden floating electric halos, lightning wings, gold toes. Preserve exact reference beast anatomy, armor, halos and wings.\nFirst reference idle sprite visible size 25 x 26 logical pixels. Same character scale in every frame; changes only in pose/expression. Use ONLY these exact reference palette colors: #1B1426, #521C92, #615D5D, #7B5C09, #8788A2, #B57E50, #BEC0D4, #C0B487, #D7B003, #FDF16B, #FFF418, #FFFFEA. Max 12 colors total excluding transparency, including outline #1B1426.\nOUTPUT: exactly 1024x512 transparent PNG, invisible 4-column x 2-row layout, 256x256 cells. Each sprite on a strict 32x32 logical grid enlarged 8x nearest-neighbor, every art pixel an aligned 8x8 square. One sprite centered per cell; leave margin and keep every part entirely inside its cell. Right-facing SIDE VIEW except slight camera turn expressly requested in frame 6. Common foot/resting-body baseline y=232 within each cell, matching reference. Floating creatures stay floating at their reference level. ONE logical-pixel dark outline #1B1426, flat two-tone shading. No antialiasing, blur, gradients, dithering, noise, subpixel detail or soft glows.\nEXACT ACTION ORDER, left to right:\nTOP ROW\n1 EATING: head down, mouth OPEN, chewing an EMPTY mouth. No food, bowl or other object.\n2 EATING: head up, cheeks visibly PUFFED, happy satisfied expression. No food.\n3 PLAYING: crouched low, hindquarters ready, about to POUNCE, focused playful eyes.\n4 PLAYING: mid-POUNCE LEAP forward to the RIGHT, body stretched forward, original limbs lifted/spread in flight, different from crouch.\nBOTTOM ROW\n5 SNEEZING: eyes squeezed SHUT, head jerked forward/down, mouth open. Pose only: no spray, droplets, smoke or props.\n6 WAVING: torso/head turned SLIGHTLY toward viewer, still generally toward right; ONE existing limb/wing/tentacle/claw/leaf raised, BIG SMILE. Keep original anatomy.\n7 ANGRY STOMP: frowning, body puffed, one existing foot/limb slamming down (floating equivalent for wraith/jellyfish), ONE SMALL anger mark drawn in reference palette near head.\n8 SCARED: shrinking/recoiling BACKWARD, shoulders/tentacles tucked, small trembling lean, WIDE eyes and frightened expression.\nOnly this creature's pose, plus the small anger mark in cell 7. NO OBJECTS: no food, ball, bowl, toy, weapon, furniture, holder or ground. No particles, sneeze effects, unrelated symbols, words, captions, numbers, grid lines, borders or watermark. True transparent background.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-ae7743b3-5a94-4ee6-90e2-6b1749a41e79.png",
+      "generator": "built-in image_gen"
+    },
+    {
+      "n": 36,
+      "name": "objetos2",
+      "part": "C",
+      "reference": "arte\\objetos.png",
+      "destination": "arte\\objetos2.png",
+      "prompt": "Use case: stylized-concept. Create a SECOND game prop atlas matching the attached objetos.png exactly in visual style, coarse pixel density, outline, simple flat shading and brightness. Reference is STYLE ONLY: draw the NEW ordered contents below, do not copy the old prop list.\n1024x512 transparent PNG. EXACT 8 columns x 4 rows of 128x128 cells, 32 distinct props, no empty cell. Each cell is a strict 16x16 logical pixel grid enlarged 8x by nearest-neighbor: each art pixel an aligned 8x8 square. One centered prop fully inside its cell with one logical pixel clear margin. ONE logical pixel dark outline #1B1426. Max SIX flat colors PER PROP excluding transparency. Solid two-tone fills, no antialiasing, blur, gradients, dithering, glow gradients, texture, noise, subpixel details or background shadows. No text, labels, letters, cell numbers, grid lines, borders or watermark.\nEXACT ORDER left to right:\nROW 1: (1) SMALL soap bubble, pale cyan circular ring with clear transparent center and tiny solid white highlight; (2) BIG soap bubble of same design, clearly larger; (3) same soap bubble POPPING, broken ring and a few angular fragments; (4) broom SWEEP A tilted down-left, bristles touching low point; (5) SAME broom SWEEP B tilted down-right, clearly different pose; (6) small yellow sponge with simple pore dots; (7) blue WATER SPLASH, angular upward droplets; (8) clean four-point sparkle, white/cyan.\nROW 2: (1) medicine capsule PILL, two colored halves; (2) small SYRINGE with tiny needle and plunger, no person; (3) GREEN adhesive BANDAGE, rounded strip with central pad; (4) THERMOMETER, white/blue with red column, no numbers; (5) healing PLUS SIGN, green with pale core; (6) small red HEART with tiny green PLUS; (7) STEAM PUFF, pale rising curls of solid pixels; (8) sick GREEN SWIRL, spiraling small green cloud emblem.\nROW 3: (1) tiny pale-blue PILLOW; (2) folded small blue/purple BLANKET, soft rectangular silhouette but pixel crisp; (3) golden CRESCENT MOON; (4) small golden SUN with short rays; (5) blue/purple NIGHT CAP, droopy pointed sleeping hat with small pompom; (6) ALARM CLOCK with twin bells, clock hands but no digits; (7) small CANDLE LIT with solid yellow/orange flame; (8) SAME candle DIM, no flame, dark wick and faint solid gray wisp, same size/colors.\nROW 4: (1) red/gold GIFT BOX CLOSED with ribbon/bow; (2) SAME gift box OPEN with lid lifted just above opening, same size and ribbon; (3) gold TROPHY with handles; (4) gold MEDAL on red ribbon; (5) CONFETTI A, a small organized burst of colorful rectangular pixels; (6) CONFETTI B, same palette but shifted/rotated pieces for alternate animation; (7) LEVEL-UP ARROW, bold upward gold/green arrow with short ascending accent bars, NO letters or numbers; (8) GLOWING EVOLUTION ORB, pale cyan/white round core and angular solid-colored rays, glow represented ONLY by discrete flat pixel rings/rays, NO gradient.\n32 contents, exactly the listed cell order. No characters, no extra props.",
+      "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-ad5d0b4a-4d22-4a4d-8085-7917b35c617b.png",
+      "generator": "built-in image_gen"
+    }
+  ],
+  "verification": [
+    {
+      "file": "arte\\brasa_0_huevo_reposo.png",
+      "part": "A",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 5756,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_0_huevo_reposo.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b9c8ec5a-a101-483f-98b6-262cbe1266c2.png",
+        "reference": "arte\\brasa_0_huevo.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 10,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "2486a941132f1d8904cfcb2228af47376a3eaf76076e18db384cdaa493649501",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            6,
+            8,
+            19,
+            21,
+            29
+          ],
+          [
+            6,
+            7,
+            19,
+            22,
+            29
+          ],
+          [
+            7,
+            4,
+            18,
+            22,
+            26
+          ],
+          [
+            6,
+            7,
+            19,
+            22,
+            29
+          ],
+          [
+            5,
+            7,
+            21,
+            22,
+            29
+          ],
+          [
+            7,
+            7,
+            18,
+            22,
+            29
+          ],
+          [
+            7,
+            4,
+            18,
+            22,
+            26
+          ],
+          [
+            5,
+            16,
+            21,
+            13,
+            29
+          ]
+        ],
+        "bytes": 5756
+      }
+    },
+    {
+      "file": "arte\\brasa_1_pixi_reposo.png",
+      "part": "A",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 3909,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_1_pixi_reposo.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-aba4cebe-b7d8-4e3a-a612-397b705540a3.png",
+        "reference": "arte\\brasa_1_pixi.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 11,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "55cb3182ba95c17b4a386882f7b81f55a94b9d747a96f30ca6dfa1d12421c862",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            10,
+            19,
+            12,
+            10,
+            29
+          ],
+          [
+            9,
+            20,
+            14,
+            9,
+            29
+          ],
+          [
+            10,
+            19,
+            12,
+            10,
+            29
+          ],
+          [
+            10,
+            18,
+            12,
+            11,
+            29
+          ],
+          [
+            10,
+            18,
+            12,
+            11,
+            29
+          ],
+          [
+            10,
+            17,
+            12,
+            12,
+            29
+          ],
+          [
+            10,
+            18,
+            12,
+            11,
+            29
+          ],
+          [
+            9,
+            21,
+            14,
+            8,
+            29
+          ]
+        ],
+        "bytes": 3909
+      }
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_reposo.png",
+      "part": "A",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6393,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_3_dracoryx_reposo.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-c804a9b0-0658-48e1-b7aa-c1d38ec5f6d5.png",
+        "reference": "arte\\brasa_3_dracoryx.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 11,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "31da98614d0d5951347cfac49221106d226c8ac76a70e85635e2f9041f52cf7b",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            6,
+            6,
+            19,
+            23,
+            29
+          ],
+          [
+            6,
+            8,
+            20,
+            21,
+            29
+          ],
+          [
+            6,
+            6,
+            19,
+            23,
+            29
+          ],
+          [
+            7,
+            5,
+            18,
+            24,
+            29
+          ],
+          [
+            6,
+            5,
+            19,
+            24,
+            29
+          ],
+          [
+            6,
+            6,
+            20,
+            23,
+            29
+          ],
+          [
+            8,
+            6,
+            16,
+            23,
+            29
+          ],
+          [
+            4,
+            16,
+            23,
+            13,
+            29
+          ]
+        ],
+        "bytes": 6393
+      }
+    },
+    {
+      "file": "arte\\brasa_3_grumbo_reposo.png",
+      "part": "A",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6947,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_3_grumbo_reposo.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-0f98c35d-b085-4d8b-82c7-f27a822e6524.png",
+        "reference": "arte\\brasa_3_grumbo.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "3619ae2bb6dcad60642e68ae76d87a763f98f68482afbe5353a618a6ced7856d",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            4,
+            9,
+            24,
+            20,
+            29
+          ],
+          [
+            3,
+            12,
+            26,
+            17,
+            29
+          ],
+          [
+            3,
+            8,
+            25,
+            21,
+            29
+          ],
+          [
+            3,
+            7,
+            25,
+            22,
+            29
+          ],
+          [
+            4,
+            7,
+            23,
+            22,
+            29
+          ],
+          [
+            4,
+            10,
+            24,
+            19,
+            29
+          ],
+          [
+            6,
+            9,
+            19,
+            20,
+            29
+          ],
+          [
+            3,
+            16,
+            25,
+            13,
+            29
+          ]
+        ],
+        "bytes": 6947
+      }
+    },
+    {
+      "file": "arte\\brasa_4_aurodrake_reposo.png",
+      "part": "A",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7331,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_4_aurodrake_reposo.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b1a7459a-f6bb-41e9-8ed7-6dccb6654ca9.png",
+        "reference": "arte\\brasa_4_aurodrake.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 11,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "59ef848a16ae6a8fcaba02ac1b58f18576afe2e1acb8e15a5564fb34b3c2bd98",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            4,
+            8,
+            24,
+            21,
+            29
+          ],
+          [
+            4,
+            10,
+            24,
+            19,
+            29
+          ],
+          [
+            4,
+            6,
+            23,
+            23,
+            29
+          ],
+          [
+            3,
+            6,
+            26,
+            23,
+            29
+          ],
+          [
+            4,
+            7,
+            24,
+            22,
+            29
+          ],
+          [
+            4,
+            6,
+            23,
+            23,
+            29
+          ],
+          [
+            4,
+            8,
+            23,
+            21,
+            29
+          ],
+          [
+            1,
+            14,
+            29,
+            15,
+            29
+          ]
+        ],
+        "bytes": 7331
+      }
+    },
+    {
+      "file": "arte\\brasa_4_espectro_reposo.png",
+      "part": "A",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6378,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_4_espectro_reposo.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-4076234c-31b4-40a7-a59d-1d836caf7553.png",
+        "reference": "arte\\brasa_4_espectro.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "2ffc82ffdc3908b24ffaafb768e8c4cca8f79335d8d23e77f535c7fa66b17d02",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 26,
+        "frame_bounds_logical": [
+          [
+            6,
+            7,
+            20,
+            19,
+            26
+          ],
+          [
+            6,
+            10,
+            20,
+            16,
+            26
+          ],
+          [
+            5,
+            6,
+            21,
+            20,
+            26
+          ],
+          [
+            5,
+            4,
+            21,
+            22,
+            26
+          ],
+          [
+            5,
+            4,
+            22,
+            22,
+            26
+          ],
+          [
+            5,
+            4,
+            22,
+            22,
+            26
+          ],
+          [
+            7,
+            4,
+            18,
+            22,
+            26
+          ],
+          [
+            3,
+            9,
+            26,
+            17,
+            26
+          ]
+        ],
+        "bytes": 6378
+      }
+    },
+    {
+      "file": "arte\\brasa_5_solarion_reposo.png",
+      "part": "A",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 8696,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_5_solarion_reposo.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-58762428-3b13-43ef-a76f-9d49e7be65eb.png",
+        "reference": "arte\\brasa_5_solarion.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "f835eb9e3b48abedcb77eb8804198b34be7f13c9bb0e8f63c9da12cc22a2e7c2",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            5,
+            6,
+            21,
+            23,
+            29
+          ],
+          [
+            5,
+            7,
+            21,
+            22,
+            29
+          ],
+          [
+            5,
+            6,
+            21,
+            23,
+            29
+          ],
+          [
+            4,
+            4,
+            24,
+            25,
+            29
+          ],
+          [
+            4,
+            4,
+            23,
+            25,
+            29
+          ],
+          [
+            5,
+            5,
+            22,
+            24,
+            29
+          ],
+          [
+            5,
+            6,
+            21,
+            23,
+            29
+          ],
+          [
+            2,
+            13,
+            27,
+            16,
+            29
+          ]
+        ],
+        "bytes": 8696
+      }
+    },
+    {
+      "file": "arte\\brasa_1_pixi_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 4539,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_1_pixi_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-55485eca-0dcd-4a13-9957-ca6e73a4570a.png",
+        "reference": "arte\\brasa_1_pixi.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "55cb3182ba95c17b4a386882f7b81f55a94b9d747a96f30ca6dfa1d12421c862",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            9,
+            19,
+            13,
+            10,
+            29
+          ],
+          [
+            9,
+            19,
+            14,
+            10,
+            29
+          ],
+          [
+            9,
+            19,
+            14,
+            10,
+            29
+          ],
+          [
+            9,
+            18,
+            14,
+            11,
+            29
+          ],
+          [
+            9,
+            18,
+            13,
+            11,
+            29
+          ],
+          [
+            9,
+            17,
+            14,
+            12,
+            29
+          ],
+          [
+            9,
+            16,
+            14,
+            13,
+            29
+          ],
+          [
+            9,
+            18,
+            13,
+            11,
+            29
+          ]
+        ],
+        "bytes": 4539
+      }
+    },
+    {
+      "file": "arte\\brasa_2_brasito_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6533,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_2_brasito_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-4b83d331-4812-406c-9eb5-42eec29a0fb3.png",
+        "reference": "arte\\brasa_2_brasito.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "457b60d75837802c66072ec0cce43abc0387f89f86cbed92a42120e47c1cca86",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            4,
+            10,
+            23,
+            19,
+            29
+          ],
+          [
+            5,
+            8,
+            21,
+            21,
+            29
+          ],
+          [
+            3,
+            13,
+            25,
+            16,
+            29
+          ],
+          [
+            4,
+            9,
+            24,
+            20,
+            29
+          ],
+          [
+            5,
+            10,
+            22,
+            19,
+            29
+          ],
+          [
+            6,
+            8,
+            20,
+            21,
+            29
+          ],
+          [
+            4,
+            6,
+            24,
+            23,
+            29
+          ],
+          [
+            6,
+            9,
+            20,
+            20,
+            29
+          ]
+        ],
+        "bytes": 6533
+      }
+    },
+    {
+      "file": "arte\\brasa_3_dracoryx_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6911,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_3_dracoryx_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-4c08f8e2-40ef-4361-bbfe-3afc38d364cb.png",
+        "reference": "arte\\brasa_3_dracoryx.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 11,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "31da98614d0d5951347cfac49221106d226c8ac76a70e85635e2f9041f52cf7b",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            4,
+            6,
+            23,
+            23,
+            29
+          ],
+          [
+            5,
+            4,
+            21,
+            25,
+            29
+          ],
+          [
+            4,
+            12,
+            24,
+            17,
+            29
+          ],
+          [
+            4,
+            7,
+            23,
+            22,
+            29
+          ],
+          [
+            5,
+            7,
+            22,
+            22,
+            29
+          ],
+          [
+            5,
+            5,
+            21,
+            24,
+            29
+          ],
+          [
+            4,
+            5,
+            24,
+            24,
+            29
+          ],
+          [
+            6,
+            6,
+            20,
+            23,
+            29
+          ]
+        ],
+        "bytes": 6911
+      }
+    },
+    {
+      "file": "arte\\brasa_3_grumbo_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6987,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_3_grumbo_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-8f671432-62bc-47fc-ae0e-7b4eb8d102e4.png",
+        "reference": "arte\\brasa_3_grumbo.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "3619ae2bb6dcad60642e68ae76d87a763f98f68482afbe5353a618a6ced7856d",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            4,
+            13,
+            24,
+            16,
+            29
+          ],
+          [
+            4,
+            11,
+            23,
+            18,
+            29
+          ],
+          [
+            4,
+            14,
+            24,
+            15,
+            29
+          ],
+          [
+            3,
+            11,
+            26,
+            18,
+            29
+          ],
+          [
+            4,
+            13,
+            24,
+            16,
+            29
+          ],
+          [
+            4,
+            10,
+            23,
+            19,
+            29
+          ],
+          [
+            3,
+            6,
+            25,
+            23,
+            29
+          ],
+          [
+            4,
+            11,
+            23,
+            18,
+            29
+          ]
+        ],
+        "bytes": 6987
+      }
+    },
+    {
+      "file": "arte\\brasa_4_aurodrake_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7564,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_4_aurodrake_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b4519248-6ac0-400a-96a2-b52490950fd3.png",
+        "reference": "arte\\brasa_4_aurodrake.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 11,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "59ef848a16ae6a8fcaba02ac1b58f18576afe2e1acb8e15a5564fb34b3c2bd98",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            2,
+            10,
+            28,
+            19,
+            29
+          ],
+          [
+            3,
+            7,
+            26,
+            22,
+            29
+          ],
+          [
+            2,
+            13,
+            27,
+            16,
+            29
+          ],
+          [
+            2,
+            9,
+            28,
+            20,
+            29
+          ],
+          [
+            3,
+            9,
+            26,
+            20,
+            29
+          ],
+          [
+            3,
+            8,
+            26,
+            21,
+            29
+          ],
+          [
+            2,
+            8,
+            27,
+            21,
+            29
+          ],
+          [
+            3,
+            10,
+            26,
+            19,
+            29
+          ]
+        ],
+        "bytes": 7564
+      }
+    },
+    {
+      "file": "arte\\brasa_4_espectro_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6713,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_4_espectro_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-e939296a-ae1d-4e45-9121-db41eb05138d.png",
+        "reference": "arte\\brasa_4_espectro.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "2ffc82ffdc3908b24ffaafb768e8c4cca8f79335d8d23e77f535c7fa66b17d02",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 26,
+        "frame_bounds_logical": [
+          [
+            5,
+            7,
+            22,
+            19,
+            26
+          ],
+          [
+            5,
+            4,
+            22,
+            22,
+            26
+          ],
+          [
+            5,
+            8,
+            22,
+            18,
+            26
+          ],
+          [
+            3,
+            6,
+            26,
+            20,
+            26
+          ],
+          [
+            5,
+            5,
+            21,
+            21,
+            26
+          ],
+          [
+            5,
+            4,
+            22,
+            22,
+            26
+          ],
+          [
+            5,
+            4,
+            22,
+            22,
+            26
+          ],
+          [
+            6,
+            7,
+            20,
+            19,
+            26
+          ]
+        ],
+        "bytes": 6713
+      }
+    },
+    {
+      "file": "arte\\brasa_5_solarion_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 9346,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\brasa_5_solarion_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-866065c6-e960-49a3-a9cf-c3d1c0a366d0.png",
+        "reference": "arte\\brasa_5_solarion.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "f835eb9e3b48abedcb77eb8804198b34be7f13c9bb0e8f63c9da12cc22a2e7c2",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            3,
+            6,
+            26,
+            23,
+            29
+          ],
+          [
+            4,
+            4,
+            23,
+            25,
+            29
+          ],
+          [
+            4,
+            10,
+            24,
+            19,
+            29
+          ],
+          [
+            2,
+            6,
+            27,
+            23,
+            29
+          ],
+          [
+            4,
+            6,
+            24,
+            23,
+            29
+          ],
+          [
+            4,
+            5,
+            23,
+            24,
+            29
+          ],
+          [
+            3,
+            6,
+            26,
+            23,
+            29
+          ],
+          [
+            6,
+            8,
+            20,
+            21,
+            29
+          ]
+        ],
+        "bytes": 9346
+      }
+    },
+    {
+      "file": "arte\\marea_1_gotin_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 5042,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\marea_1_gotin_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-11778a52-f274-4205-a44c-f9cfdf892d52.png",
+        "reference": "arte\\marea_1_gotin.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "676bcd424a9b037b0cfe2503e7d14caedbba1b54117d0c3e46741176742ceec1",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            8,
+            11,
+            15,
+            18,
+            29
+          ],
+          [
+            8,
+            9,
+            15,
+            20,
+            29
+          ],
+          [
+            8,
+            12,
+            16,
+            17,
+            29
+          ],
+          [
+            7,
+            12,
+            17,
+            17,
+            29
+          ],
+          [
+            8,
+            11,
+            16,
+            18,
+            29
+          ],
+          [
+            7,
+            10,
+            18,
+            19,
+            29
+          ],
+          [
+            6,
+            10,
+            19,
+            19,
+            29
+          ],
+          [
+            7,
+            12,
+            17,
+            17,
+            29
+          ]
+        ],
+        "bytes": 5042
+      }
+    },
+    {
+      "file": "arte\\marea_2_aletin_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6604,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\marea_2_aletin_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-99b6264e-c528-4ee9-af30-c36d1b4fa169.png",
+        "reference": "arte\\marea_2_aletin.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 11,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "13b5df93cd9c6acc7f5849079571d708879e1e2fd2463e70a48e51e615497dc1",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            5,
+            9,
+            22,
+            20,
+            29
+          ],
+          [
+            5,
+            8,
+            21,
+            21,
+            29
+          ],
+          [
+            4,
+            13,
+            24,
+            16,
+            29
+          ],
+          [
+            4,
+            11,
+            24,
+            18,
+            29
+          ],
+          [
+            5,
+            9,
+            21,
+            20,
+            29
+          ],
+          [
+            6,
+            8,
+            20,
+            21,
+            29
+          ],
+          [
+            5,
+            8,
+            22,
+            21,
+            29
+          ],
+          [
+            6,
+            9,
+            20,
+            20,
+            29
+          ]
+        ],
+        "bytes": 6604
+      }
+    },
+    {
+      "file": "arte\\marea_3_coralix_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6943,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\marea_3_coralix_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-013baa0e-335b-4ffe-a8c6-a41a17864a41.png",
+        "reference": "arte\\marea_3_coralix.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 9,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "5bbdade5838fc290850a75a7e65126622dd7ab8bbcac1068f25d0568f8230a6d",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            3,
+            11,
+            25,
+            18,
+            29
+          ],
+          [
+            3,
+            6,
+            25,
+            23,
+            29
+          ],
+          [
+            3,
+            12,
+            26,
+            17,
+            29
+          ],
+          [
+            2,
+            11,
+            27,
+            18,
+            29
+          ],
+          [
+            3,
+            9,
+            25,
+            20,
+            29
+          ],
+          [
+            5,
+            7,
+            21,
+            22,
+            29
+          ],
+          [
+            2,
+            7,
+            27,
+            22,
+            29
+          ],
+          [
+            4,
+            9,
+            23,
+            20,
+            29
+          ]
+        ],
+        "bytes": 6943
+      }
+    },
+    {
+      "file": "arte\\marea_3_lodazal_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7062,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\marea_3_lodazal_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-d1f6dfcd-c143-4544-a8a0-a0addde7a05b.png",
+        "reference": "arte\\marea_3_lodazal.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 11,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "cfd1237a95ac00bfcbd7ce964827e9dbcb13656fab4f618e10876c22ee3193d5",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            4,
+            8,
+            23,
+            21,
+            29
+          ],
+          [
+            5,
+            8,
+            22,
+            21,
+            29
+          ],
+          [
+            3,
+            10,
+            26,
+            19,
+            29
+          ],
+          [
+            2,
+            9,
+            28,
+            20,
+            29
+          ],
+          [
+            4,
+            9,
+            24,
+            20,
+            29
+          ],
+          [
+            3,
+            8,
+            25,
+            21,
+            29
+          ],
+          [
+            4,
+            9,
+            24,
+            20,
+            29
+          ],
+          [
+            5,
+            9,
+            21,
+            20,
+            29
+          ]
+        ],
+        "bytes": 7062
+      }
+    },
+    {
+      "file": "arte\\marea_4_abisaurio_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6387,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\marea_4_abisaurio_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-7161051a-6beb-4ae1-8200-ccdb19d7a5df.png",
+        "reference": "arte\\marea_4_abisaurio.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 9,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "2f0dfb4359c6faa8e691b2fd8e8eeee9dade3fcc866fbf96e54a31ed962e001c",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            2,
+            12,
+            27,
+            17,
+            29
+          ],
+          [
+            4,
+            9,
+            24,
+            20,
+            29
+          ],
+          [
+            3,
+            13,
+            25,
+            16,
+            29
+          ],
+          [
+            2,
+            11,
+            27,
+            18,
+            29
+          ],
+          [
+            3,
+            12,
+            25,
+            17,
+            29
+          ],
+          [
+            4,
+            8,
+            23,
+            21,
+            29
+          ],
+          [
+            3,
+            8,
+            26,
+            21,
+            29
+          ],
+          [
+            4,
+            13,
+            23,
+            16,
+            29
+          ]
+        ],
+        "bytes": 6387
+      }
+    },
+    {
+      "file": "arte\\marea_4_neblina_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7422,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\marea_4_neblina_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-809dbd76-507d-46d2-ac40-f8688401093b.png",
+        "reference": "arte\\marea_4_neblina.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 11,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "4d48f2f4defdf4d555517251e172466b3f5a1a3f51c1ae12cc96609e309d4d79",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 26,
+        "frame_bounds_logical": [
+          [
+            5,
+            5,
+            21,
+            21,
+            26
+          ],
+          [
+            6,
+            5,
+            20,
+            21,
+            26
+          ],
+          [
+            4,
+            9,
+            23,
+            17,
+            26
+          ],
+          [
+            3,
+            4,
+            26,
+            22,
+            26
+          ],
+          [
+            4,
+            5,
+            23,
+            21,
+            26
+          ],
+          [
+            5,
+            5,
+            22,
+            21,
+            26
+          ],
+          [
+            4,
+            4,
+            24,
+            22,
+            26
+          ],
+          [
+            5,
+            7,
+            21,
+            19,
+            26
+          ]
+        ],
+        "bytes": 7422
+      }
+    },
+    {
+      "file": "arte\\marea_5_marenova_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 9238,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\marea_5_marenova_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-0a57f48d-0d15-4e26-9c25-a886d25c11d5.png",
+        "reference": "arte\\marea_5_marenova.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "a53b0b1249f19d2000097a5f48542a3a8e8f6f81c03d72a711a9ce405ac9d1ae",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            3,
+            7,
+            26,
+            22,
+            29
+          ],
+          [
+            3,
+            4,
+            26,
+            25,
+            29
+          ],
+          [
+            1,
+            12,
+            29,
+            17,
+            29
+          ],
+          [
+            2,
+            7,
+            28,
+            22,
+            29
+          ],
+          [
+            3,
+            6,
+            26,
+            23,
+            29
+          ],
+          [
+            3,
+            4,
+            26,
+            25,
+            29
+          ],
+          [
+            2,
+            5,
+            28,
+            24,
+            29
+          ],
+          [
+            4,
+            7,
+            24,
+            22,
+            29
+          ]
+        ],
+        "bytes": 9238
+      }
+    },
+    {
+      "file": "arte\\bosque_1_brotin_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 5565,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\bosque_1_brotin_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-6e1f6196-8b41-4a13-9a13-1be230d0978a.png",
+        "reference": "arte\\bosque_1_brotin.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "62747474399bc51b4f720ff26f6e0f2f880a3377a368cd36c1a75243c45aebe1",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            8,
+            9,
+            15,
+            20,
+            29
+          ],
+          [
+            8,
+            9,
+            16,
+            20,
+            29
+          ],
+          [
+            8,
+            12,
+            16,
+            17,
+            29
+          ],
+          [
+            8,
+            10,
+            15,
+            19,
+            29
+          ],
+          [
+            8,
+            10,
+            16,
+            19,
+            29
+          ],
+          [
+            8,
+            9,
+            16,
+            20,
+            29
+          ],
+          [
+            7,
+            7,
+            18,
+            22,
+            29
+          ],
+          [
+            7,
+            13,
+            17,
+            16,
+            29
+          ]
+        ],
+        "bytes": 5565
+      }
+    },
+    {
+      "file": "arte\\bosque_2_hojito_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7191,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\bosque_2_hojito_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-205437b7-0de7-4399-a6de-ea85a82540ae.png",
+        "reference": "arte\\bosque_2_hojito.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "a91b7ca98c00e7c394be042cb5f47ec413986b6042593a69e71059ad4d6fc3ed",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            5,
+            7,
+            22,
+            22,
+            29
+          ],
+          [
+            5,
+            6,
+            21,
+            23,
+            29
+          ],
+          [
+            5,
+            10,
+            22,
+            19,
+            29
+          ],
+          [
+            5,
+            7,
+            22,
+            22,
+            29
+          ],
+          [
+            4,
+            7,
+            23,
+            22,
+            29
+          ],
+          [
+            6,
+            7,
+            20,
+            22,
+            29
+          ],
+          [
+            3,
+            5,
+            25,
+            24,
+            29
+          ],
+          [
+            5,
+            6,
+            22,
+            23,
+            29
+          ]
+        ],
+        "bytes": 7191
+      }
+    },
+    {
+      "file": "arte\\bosque_3_silvacorn_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 8191,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\bosque_3_silvacorn_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-b529e072-22d7-4d94-b1a6-992ccca00f5b.png",
+        "reference": "arte\\bosque_3_silvacorn.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "e18fa0c6177bc78f3b0065be036c9277ac8ef9f069ad9a9e7f9ee0f20107a3ad",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            3,
+            9,
+            25,
+            20,
+            29
+          ],
+          [
+            5,
+            4,
+            22,
+            25,
+            29
+          ],
+          [
+            4,
+            10,
+            24,
+            19,
+            29
+          ],
+          [
+            3,
+            4,
+            25,
+            25,
+            29
+          ],
+          [
+            4,
+            7,
+            24,
+            22,
+            29
+          ],
+          [
+            5,
+            4,
+            22,
+            25,
+            29
+          ],
+          [
+            3,
+            4,
+            25,
+            25,
+            29
+          ],
+          [
+            5,
+            6,
+            22,
+            23,
+            29
+          ]
+        ],
+        "bytes": 8191
+      }
+    },
+    {
+      "file": "arte\\bosque_3_espinoso_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6759,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\bosque_3_espinoso_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-3d926797-1887-4333-a933-0a14dc9ab3fe.png",
+        "reference": "arte\\bosque_3_espinoso.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "28f0a5462965786928f663ad75a064703bbd7dcb32810e8ace36ea3059762113",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            4,
+            12,
+            24,
+            17,
+            29
+          ],
+          [
+            4,
+            9,
+            23,
+            20,
+            29
+          ],
+          [
+            3,
+            14,
+            25,
+            15,
+            29
+          ],
+          [
+            3,
+            11,
+            25,
+            18,
+            29
+          ],
+          [
+            4,
+            12,
+            23,
+            17,
+            29
+          ],
+          [
+            4,
+            11,
+            23,
+            18,
+            29
+          ],
+          [
+            3,
+            9,
+            25,
+            20,
+            29
+          ],
+          [
+            6,
+            12,
+            19,
+            17,
+            29
+          ]
+        ],
+        "bytes": 6759
+      }
+    },
+    {
+      "file": "arte\\bosque_4_arboreo_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 9208,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\bosque_4_arboreo_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-25dd490a-c7e4-403d-8287-1e940ec8d155.png",
+        "reference": "arte\\bosque_4_arboreo.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "7db0fece78ee31b12fe5a1a5c4b52e02f4534e55ede205e7157b9bb9b2acc174",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            4,
+            4,
+            23,
+            25,
+            29
+          ],
+          [
+            4,
+            2,
+            24,
+            27,
+            29
+          ],
+          [
+            3,
+            8,
+            25,
+            21,
+            29
+          ],
+          [
+            2,
+            4,
+            28,
+            25,
+            29
+          ],
+          [
+            4,
+            5,
+            23,
+            24,
+            29
+          ],
+          [
+            3,
+            2,
+            25,
+            27,
+            29
+          ],
+          [
+            3,
+            2,
+            25,
+            27,
+            29
+          ],
+          [
+            4,
+            2,
+            24,
+            27,
+            29
+          ]
+        ],
+        "bytes": 9208
+      }
+    },
+    {
+      "file": "arte\\bosque_4_marchito_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7742,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\bosque_4_marchito_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-918c99d6-1f70-4cfb-babd-fd5640cece64.png",
+        "reference": "arte\\bosque_4_marchito.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "83639dca020ff161d9c5b0550e8fa70272ae9f1c1d4f6e0c41295a515345294c",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            5,
+            4,
+            21,
+            25,
+            29
+          ],
+          [
+            6,
+            3,
+            20,
+            26,
+            29
+          ],
+          [
+            5,
+            9,
+            22,
+            20,
+            29
+          ],
+          [
+            3,
+            7,
+            25,
+            22,
+            29
+          ],
+          [
+            5,
+            6,
+            22,
+            23,
+            29
+          ],
+          [
+            5,
+            4,
+            21,
+            25,
+            29
+          ],
+          [
+            5,
+            5,
+            21,
+            24,
+            29
+          ],
+          [
+            7,
+            5,
+            18,
+            24,
+            29
+          ]
+        ],
+        "bytes": 7742
+      }
+    },
+    {
+      "file": "arte\\bosque_5_gaialith_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 10665,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\bosque_5_gaialith_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-fe319467-7a0e-4b93-90a6-53d4c8f5f6ea.png",
+        "reference": "arte\\bosque_5_gaialith.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "ba78c7befd895b65f79ede4714c4dff75304957f1d629cb2ad5f3026602c68a1",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            2,
+            5,
+            28,
+            24,
+            29
+          ],
+          [
+            3,
+            4,
+            25,
+            25,
+            29
+          ],
+          [
+            2,
+            9,
+            28,
+            20,
+            29
+          ],
+          [
+            1,
+            8,
+            29,
+            21,
+            29
+          ],
+          [
+            2,
+            6,
+            27,
+            23,
+            29
+          ],
+          [
+            3,
+            3,
+            25,
+            26,
+            29
+          ],
+          [
+            2,
+            5,
+            28,
+            24,
+            29
+          ],
+          [
+            4,
+            6,
+            24,
+            23,
+            29
+          ]
+        ],
+        "bytes": 10665
+      }
+    },
+    {
+      "file": "arte\\tormenta_1_chispi_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 4956,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\tormenta_1_chispi_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-21db4315-91d5-4015-b372-f29da98f6373.png",
+        "reference": "arte\\tormenta_1_chispi.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "164a620f486335fdc24591b28869999c2d2f7e28b6a3b2d2cae1b170796b59c5",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 26,
+        "frame_bounds_logical": [
+          [
+            8,
+            8,
+            16,
+            18,
+            26
+          ],
+          [
+            8,
+            8,
+            16,
+            18,
+            26
+          ],
+          [
+            8,
+            10,
+            16,
+            16,
+            26
+          ],
+          [
+            7,
+            8,
+            17,
+            18,
+            26
+          ],
+          [
+            7,
+            10,
+            17,
+            16,
+            26
+          ],
+          [
+            7,
+            9,
+            17,
+            17,
+            26
+          ],
+          [
+            7,
+            9,
+            18,
+            17,
+            26
+          ],
+          [
+            8,
+            10,
+            15,
+            16,
+            26
+          ]
+        ],
+        "bytes": 4956
+      }
+    },
+    {
+      "file": "arte\\tormenta_2_voltin_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 7181,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\tormenta_2_voltin_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-4005dcc8-cf22-4fcc-8a3a-bb7688c894e5.png",
+        "reference": "arte\\tormenta_2_voltin.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "7caf52dbeedb81f46efa9c263784102b048e9f9de79d97bf935cf9f3aadec3aa",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            6,
+            9,
+            19,
+            20,
+            29
+          ],
+          [
+            6,
+            7,
+            19,
+            22,
+            29
+          ],
+          [
+            5,
+            11,
+            21,
+            18,
+            29
+          ],
+          [
+            5,
+            10,
+            22,
+            19,
+            29
+          ],
+          [
+            6,
+            9,
+            20,
+            20,
+            29
+          ],
+          [
+            6,
+            7,
+            20,
+            22,
+            29
+          ],
+          [
+            5,
+            6,
+            22,
+            23,
+            29
+          ],
+          [
+            7,
+            9,
+            17,
+            20,
+            29
+          ]
+        ],
+        "bytes": 7181
+      }
+    },
+    {
+      "file": "arte\\tormenta_3_truenox_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 9442,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\tormenta_3_truenox_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-f53b2bed-148b-46ad-9512-60a37ccf7949.png",
+        "reference": "arte\\tormenta_3_truenox.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "39f665b49d7174abaf72499344fc91c81ffb866d7a3aa886d1248ac1174ee4b3",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            3,
+            6,
+            26,
+            23,
+            29
+          ],
+          [
+            3,
+            2,
+            25,
+            27,
+            29
+          ],
+          [
+            2,
+            10,
+            28,
+            19,
+            29
+          ],
+          [
+            1,
+            7,
+            29,
+            22,
+            29
+          ],
+          [
+            3,
+            7,
+            25,
+            22,
+            29
+          ],
+          [
+            3,
+            3,
+            26,
+            26,
+            29
+          ],
+          [
+            2,
+            3,
+            28,
+            26,
+            29
+          ],
+          [
+            3,
+            5,
+            26,
+            24,
+            29
+          ]
+        ],
+        "bytes": 9442
+      }
+    },
+    {
+      "file": "arte\\tormenta_3_estatico_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6946,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\tormenta_3_estatico_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-0f7081fd-6f49-48dd-b075-6416e8f13932.png",
+        "reference": "arte\\tormenta_3_estatico.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "9952b23f3e784341423e31acb08608e7a1b71ed520993ddfd88319961a89cb43",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            5,
+            9,
+            22,
+            20,
+            29
+          ],
+          [
+            5,
+            7,
+            22,
+            22,
+            29
+          ],
+          [
+            5,
+            12,
+            22,
+            17,
+            29
+          ],
+          [
+            4,
+            9,
+            24,
+            20,
+            29
+          ],
+          [
+            6,
+            9,
+            20,
+            20,
+            29
+          ],
+          [
+            4,
+            7,
+            24,
+            22,
+            29
+          ],
+          [
+            4,
+            6,
+            24,
+            23,
+            29
+          ],
+          [
+            4,
+            10,
+            23,
+            19,
+            29
+          ]
+        ],
+        "bytes": 6946
+      }
+    },
+    {
+      "file": "arte\\tormenta_4_tempestad_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6256,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\tormenta_4_tempestad_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-1a4ef23b-f2e9-446f-9ca7-4fcbbebde9e0.png",
+        "reference": "arte\\tormenta_4_tempestad.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 10,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "4d7cd0d5a9b596c54dbc8d910c23a798759af816756a240a0887073c98033d97",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            3,
+            12,
+            26,
+            17,
+            29
+          ],
+          [
+            3,
+            9,
+            26,
+            20,
+            29
+          ],
+          [
+            2,
+            13,
+            27,
+            16,
+            29
+          ],
+          [
+            2,
+            11,
+            28,
+            18,
+            29
+          ],
+          [
+            4,
+            12,
+            24,
+            17,
+            29
+          ],
+          [
+            4,
+            8,
+            24,
+            21,
+            29
+          ],
+          [
+            2,
+            8,
+            27,
+            21,
+            29
+          ],
+          [
+            5,
+            10,
+            21,
+            19,
+            29
+          ]
+        ],
+        "bytes": 6256
+      }
+    },
+    {
+      "file": "arte\\tormenta_4_vacio_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 6133,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\tormenta_4_vacio_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-7e12cc20-0ce5-40c1-a585-c096943e8670.png",
+        "reference": "arte\\tormenta_4_vacio.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 10,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "30cd65e30be07d4fab590564a9db574a9db0cf04a2bb723da702ab49f43bae4a",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            4,
+            9,
+            24,
+            20,
+            29
+          ],
+          [
+            4,
+            7,
+            23,
+            22,
+            29
+          ],
+          [
+            4,
+            12,
+            24,
+            17,
+            29
+          ],
+          [
+            2,
+            10,
+            27,
+            19,
+            29
+          ],
+          [
+            4,
+            8,
+            23,
+            21,
+            29
+          ],
+          [
+            4,
+            6,
+            24,
+            23,
+            29
+          ],
+          [
+            3,
+            7,
+            25,
+            22,
+            29
+          ],
+          [
+            5,
+            9,
+            21,
+            20,
+            29
+          ]
+        ],
+        "bytes": 6133
+      }
+    },
+    {
+      "file": "arte\\tormenta_5_zenitron_acciones.png",
+      "part": "B",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 9150,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\tormenta_5_zenitron_acciones.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-ae7743b3-5a94-4ee6-90e2-6b1749a41e79.png",
+        "reference": "arte\\tormenta_5_zenitron.png",
+        "size": [
+          1024,
+          512
+        ],
+        "colors": 12,
+        "reference_palette_only": true,
+        "reference_unchanged_sha256": "40a1293382af9944ebfc476e695f106cef3e446e68d7e0abdf231b006450e8ed",
+        "binary_alpha": true,
+        "pixel_block": [
+          8,
+          8
+        ],
+        "baseline_logical": 29,
+        "frame_bounds_logical": [
+          [
+            3,
+            10,
+            26,
+            19,
+            29
+          ],
+          [
+            4,
+            6,
+            23,
+            23,
+            29
+          ],
+          [
+            3,
+            12,
+            25,
+            17,
+            29
+          ],
+          [
+            3,
+            8,
+            26,
+            21,
+            29
+          ],
+          [
+            4,
+            8,
+            23,
+            21,
+            29
+          ],
+          [
+            4,
+            6,
+            23,
+            23,
+            29
+          ],
+          [
+            2,
+            7,
+            27,
+            22,
+            29
+          ],
+          [
+            5,
+            10,
+            22,
+            19,
+            29
+          ]
+        ],
+        "bytes": 9150
+      }
+    },
+    {
+      "file": "arte\\objetos2.png",
+      "part": "C",
+      "size": [
+        1024,
+        512
+      ],
+      "bytes": 10076,
+      "technical_checks_passed": true,
+      "details": {
+        "file": "arte\\objetos2.png",
+        "source": "~\\.codex\\generated_images\\01a20eea-d4b3-7d23-9c4d-c7497f7ee06b\\exec-ad5d0b4a-4d22-4a4d-8085-7917b35c617b.png",
+        "reference": "arte\\objetos.png",
+        "size": [
+          1024,
+          512
+        ],
+        "pixel_block": [
+          8,
+          8
+        ],
+        "binary_alpha": true,
+        "populated_cells": 32,
+        "max_colors_per_prop": 6,
+        "props": [
+          {
+            "cell": 1,
+            "colors": 6
+          },
+          {
+            "cell": 2,
+            "colors": 6
+          },
+          {
+            "cell": 3,
+            "colors": 6
+          },
+          {
+            "cell": 4,
+            "colors": 6
+          },
+          {
+            "cell": 5,
+            "colors": 6
+          },
+          {
+            "cell": 6,
+            "colors": 6
+          },
+          {
+            "cell": 7,
+            "colors": 6
+          },
+          {
+            "cell": 8,
+            "colors": 6
+          },
+          {
+            "cell": 9,
+            "colors": 6
+          },
+          {
+            "cell": 10,
+            "colors": 6
+          },
+          {
+            "cell": 11,
+            "colors": 6
+          },
+          {
+            "cell": 12,
+            "colors": 6
+          },
+          {
+            "cell": 13,
+            "colors": 6
+          },
+          {
+            "cell": 14,
+            "colors": 6
+          },
+          {
+            "cell": 15,
+            "colors": 6
+          },
+          {
+            "cell": 16,
+            "colors": 6
+          },
+          {
+            "cell": 17,
+            "colors": 6
+          },
+          {
+            "cell": 18,
+            "colors": 6
+          },
+          {
+            "cell": 19,
+            "colors": 6
+          },
+          {
+            "cell": 20,
+            "colors": 6
+          },
+          {
+            "cell": 21,
+            "colors": 6
+          },
+          {
+            "cell": 22,
+            "colors": 6
+          },
+          {
+            "cell": 23,
+            "colors": 6
+          },
+          {
+            "cell": 24,
+            "colors": 6
+          },
+          {
+            "cell": 25,
+            "colors": 6
+          },
+          {
+            "cell": 26,
+            "colors": 6
+          },
+          {
+            "cell": 27,
+            "colors": 6
+          },
+          {
+            "cell": 28,
+            "colors": 6
+          },
+          {
+            "cell": 29,
+            "colors": 6
+          },
+          {
+            "cell": 30,
+            "colors": 6
+          },
+          {
+            "cell": 31,
+            "colors": 6
+          },
+          {
+            "cell": 32,
+            "colors": 6
+          }
+        ],
+        "bytes": 10076
+      }
+    }
+  ],
+  "notes": "Generated sequentially. Reference palettes remapped exactly; logical pixel grids enlarged with nearest-neighbor. Dracoryx rest sheet received a targeted transparency correction."
+}

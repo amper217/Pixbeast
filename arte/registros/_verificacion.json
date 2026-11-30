@@ -1,0 +1,495 @@
+[
+  {
+    "file": "brasa_0_huevo.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 6290
+  },
+  {
+    "file": "brasa_1_pixi.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 4252
+  },
+  {
+    "file": "brasa_2_brasito.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 6934
+  },
+  {
+    "file": "brasa_3_dracoryx.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7873
+  },
+  {
+    "file": "brasa_3_grumbo.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7384
+  },
+  {
+    "file": "brasa_4_aurodrake.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 8259
+  },
+  {
+    "file": "brasa_4_espectro.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7161
+  },
+  {
+    "file": "brasa_5_solarion.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 10833
+  },
+  {
+    "file": "marea_0_huevo.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7610
+  },
+  {
+    "file": "marea_1_gotin.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 5315
+  },
+  {
+    "file": "marea_2_aletin.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 6429
+  },
+  {
+    "file": "marea_3_coralix.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 8797
+  },
+  {
+    "file": "marea_3_lodazal.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7445
+  },
+  {
+    "file": "marea_4_abisaurio.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7236
+  },
+  {
+    "file": "marea_4_neblina.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 8603
+  },
+  {
+    "file": "marea_5_marenova.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 10592
+  },
+  {
+    "file": "bosque_0_huevo.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 8163
+  },
+  {
+    "file": "bosque_1_brotin.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 6275
+  },
+  {
+    "file": "bosque_2_hojito.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7704
+  },
+  {
+    "file": "bosque_3_silvacorn.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 8591
+  },
+  {
+    "file": "bosque_3_espinoso.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 6981
+  },
+  {
+    "file": "bosque_4_arboreo.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 9718
+  },
+  {
+    "file": "bosque_4_marchito.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7863
+  },
+  {
+    "file": "bosque_5_gaialith.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 13738
+  },
+  {
+    "file": "tormenta_0_huevo.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 6968
+  },
+  {
+    "file": "tormenta_1_chispi.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 6053
+  },
+  {
+    "file": "tormenta_2_voltin.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7474
+  },
+  {
+    "file": "tormenta_3_truenox.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 10156
+  },
+  {
+    "file": "tormenta_3_estatico.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7893
+  },
+  {
+    "file": "tormenta_4_tempestad.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 7286
+  },
+  {
+    "file": "tormenta_4_vacio.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 6947
+  },
+  {
+    "file": "tormenta_5_zenitron.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 12,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 10357
+  },
+  {
+    "file": "efectos_brasa.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "colors": 5,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 8147
+  },
+  {
+    "file": "efectos_marea.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "colors": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 8599
+  },
+  {
+    "file": "efectos_bosque.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "colors": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 11491
+  },
+  {
+    "file": "efectos_tormenta.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "colors": 6,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 11218
+  },
+  {
+    "file": "arenas.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "colors": 64,
+    "alpha": [
+      255
+    ],
+    "bytes": 60513
+  },
+  {
+    "file": "iconos.png",
+    "size": [
+      1024,
+      512
+    ],
+    "colors": 32,
+    "alpha": [
+      0,
+      255
+    ],
+    "bytes": 9965
+  }
+]

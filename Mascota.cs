@@ -1,0 +1,4973 @@
+﻿// Mascota: criatura pixel art de 16 bits que vive sobre el muelle.
+// Nace de un huevo (4 líneas al azar), evoluciona según cómo la cuides y pelea batallas por turnos.
+// Sprites en sprites\ (los genera preparar_arte.py a partir de arte\). Estado en mascota.txt.
+// "Mascota.exe --vista" dibuja vista_menu.png y vista_batalla.png para revisar sin abrir nada.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using System.Reflection;
+
+[assembly: AssemblyTitle("Pixbeast")]
+[assembly: AssemblyProduct("Pixbeast")]
+[assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
+[assembly: AssemblyVersion("4.11.0.0")]
+[assembly: AssemblyFileVersion("4.11.0.0")]
+
+// ======================================================================= ARTE
+static class Arte
+{
+    public static readonly Color K = Color.FromRgb(0x1B, 0x14, 0x26);
+    public static double Dpi = 1;                 // píxeles físicos por DIP
+    public static double Px(double fisicos) { return fisicos / Dpi; }
+
+    static readonly Dictionary<string, BitmapSource> hojas = new Dictionary<string, BitmapSource>();
+    // Recortes por hoja, con la clave en un número (x, y, ancho, alto, variante): buscarlos no crea basura.
+    static readonly Dictionary<string, Dictionary<long, BitmapSource>> recortes = new Dictionary<string, Dictionary<long, BitmapSource>>();
+
+    public static BitmapSource Hoja(string nombre)
+    {
+        BitmapSource b;
+        if (hojas.TryGetValue(nombre, out b)) return b;
+        try
+        {
+            var bi = new BitmapImage();
+            bi.BeginInit();
+            bi.UriSource = new Uri(Path.Combine(Mascota.Dir, "sprites", nombre + ".png"));
+            bi.CacheOption = BitmapCacheOption.OnLoad;
+            bi.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+            bi.EndInit();
+            var c = new FormatConvertedBitmap(bi, PixelFormats.Bgra32, null, 0);
+            var px = new int[c.PixelWidth * c.PixelHeight];
+            c.CopyPixels(px, c.PixelWidth * 4, 0);
+            b = BitmapSource.Create(c.PixelWidth, c.PixelHeight, 96, 96, PixelFormats.Bgra32, null, px, c.PixelWidth * 4);
+        }
+        catch { b = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new int[1], 4); }
+        b.Freeze();
+        hojas[nombre] = b;
+        return b;
+    }
+
+    // variante: 0 normal, 2 enfermo (verdoso), 3 silueta blanca (evolución)
+    public static BitmapSource Recorte(string hoja, int x, int y, int w, int h, int variante)
+    {
+        long clave = (long)(uint)x | ((long)(uint)y << 16) | ((long)(uint)w << 32) | ((long)(uint)h << 42) | ((long)(uint)variante << 52);
+        Dictionary<long, BitmapSource> deHoja;
+        if (!recortes.TryGetValue(hoja, out deHoja)) recortes[hoja] = deHoja = new Dictionary<long, BitmapSource>();
+        BitmapSource b;
+        if (deHoja.TryGetValue(clave, out b)) return b;
+        var src = Hoja(hoja);
+        var px = new int[w * h];
+        if (x + w <= src.PixelWidth && y + h <= src.PixelHeight) src.CopyPixels(new Int32Rect(x, y, w, h), px, w * 4, 0);
+        if (variante != 0)
+            for (int i = 0; i < px.Length; i++)
+            {
+                int p = px[i];
+                if (((p >> 24) & 0xFF) == 0) continue;
+                int r = (p >> 16) & 0xFF, g = (p >> 8) & 0xFF, bl = p & 0xFF;
+                if (variante == 3) { r = 255; g = 255; bl = 255; }
+                else if (variante == 4) { r = 0x2A; g = 0x2E; bl = 0x48; }   // silueta oscura (no descubierta)
+                else if (variante == 2) { r = (int)(r * 0.55 + 0x7C * 0.45); g = (int)(g * 0.55 + 0xC4 * 0.45); bl = (int)(bl * 0.55 + 0x5A * 0.45); }
+                px[i] = (255 << 24) | (r << 16) | (g << 8) | bl;
+            }
+        b = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
+        b.Freeze();
+        deHoja[clave] = b;
+        return b;
+    }
+
+    public static BitmapSource Cuadro(string especie, int cuadro, int variante) { return Recorte(especie, cuadro * 32, 0, 32, 32, variante); }
+    public static BitmapSource Icono(int i) { return Recorte("iconos", (i % 8) * 16, (i / 8) * 16, 16, 16, 0); }
+    public static BitmapSource Efecto(string linea, int fila, int cuadro) { return Recorte("efectos_" + linea, cuadro * 32, fila * 32, 32, 32, 0); }
+    // Objetos de objetos.png (16x16, 8 por fila): pelota, plato, mariposa, luciérnaga, notas, polvo...
+    // 0-31 = objetos.png, 32-63 = objetos2.png
+    public static string HojaObjeto(int i) { return i < 32 ? "objetos" : "objetos2"; }
+    public static BitmapSource Objeto(int i) { int j = i % 32; return Recorte(HojaObjeto(i), (j % 8) * 16, (j / 8) * 16, 16, 16, 0); }
+    public const int OBurbuja = 32, OBurbujaGrande = 33, OEscoba = 35, OLimpio = 39, OPastilla = 40, OCruz = 44, OCorazonMas = 45,
+        OTermometro = 43, ORemolinoEnfermo = 47, OLuna = 50, OSol = 51, OReloj = 53, OTrofeo = 58, OMedalla = 59,
+        OConfeti = 60, OFlechaNivel = 62, OOrbe = 63;
+    public const int OPelota = 0, OPelotaPlana = 2, OPlato = 4, OPlatoVacio = 5, OManzana = 6, OGalleta = 7,
+        OMariposa = 8, OLuciernaga = 10, ONota = 16, ONotas = 17, OCorazon = 18, OEnojo = 20, OSudor = 21,
+        OPolvo = 24, OPolvoGrande = 25, OBrillo = 26, OZz = 28, OEstrellita = 29;
+
+    // ¿Hay hoja para esto? Las de reposo y acciones pueden faltar: entonces usa los cuadros de siempre.
+    static readonly Dictionary<string, bool> existe = new Dictionary<string, bool>();
+    public static bool Tiene(string nombre)
+    {
+        bool b;
+        if (!existe.TryGetValue(nombre, out b)) existe[nombre] = b = File.Exists(Path.Combine(Mascota.Dir, "sprites", nombre + ".png"));
+        return b;
+    }
+
+    // Suelta todo lo que no sea de lo que se está usando (la memoria queda en lo mínimo).
+    // Conservar "brasa_2_brasito" también conserva brasa_2_brasito_reposo y _acciones.
+    public static void Olvidar(params string[] conservar)
+    {
+        Func<string, bool> sirve = k => { foreach (var c in conservar) if (k == c || k.StartsWith(c + "_")) return true; return k == "iconos" || k.StartsWith("objetos"); };
+        foreach (var k in new List<string>(hojas.Keys)) if (!sirve(k)) hojas.Remove(k);
+        foreach (var k in new List<string>(recortes.Keys)) if (!sirve(k)) recortes.Remove(k);
+        Carrera.OlvidarContornos();
+    }
+
+    // Imagen con escala entera en píxeles físicos (nítida a cualquier escala de Windows).
+    public static Image Imagen(BitmapSource bmp, int fisicosPorPixel)
+    {
+        var i = new Image { Source = bmp, Width = Px(bmp.PixelWidth * fisicosPorPixel), Height = Px(bmp.PixelHeight * fisicosPorPixel), Stretch = Stretch.Fill };
+        RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.NearestNeighbor);
+        return i;
+    }
+
+    // Íconos de iconos.png
+    public const int ICarne = 0, IGolosina = 1, IPelota = 2, IEspada = 3, IEscoba = 4, IMedicina = 5, ILuna = 6, ISol = 7,
+        ICorazon = 8, ICorazonVacio = 9, IRayo = 10, IEstrella = 11, ICaca = 12, IEnfermo = 13, IZz = 14, IAlerta = 15,
+        ITrofeo = 16, IBascula = 17, IReloj = 18, ITriste = 19, IFeliz = 20, IEnojado = 21, INota = 22, IBrillo = 23;
+    public static int Insignia(string linea) { return linea == "brasa" ? 24 : linea == "marea" ? 25 : linea == "bosque" ? 26 : 27; }
+
+    // ---------------------------------------------------------------- texto y cajas 16-bit
+    public static readonly FontFamily Fuente = new FontFamily("Consolas");
+
+    public static TextBlock Texto(string t, double tam, Color col)
+    {
+        var tb = new TextBlock { Text = t, FontFamily = Fuente, FontSize = tam, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(col) };
+        TextOptions.SetTextRenderingMode(tb, TextRenderingMode.Aliased);
+        TextOptions.SetTextFormattingMode(tb, TextFormattingMode.Display);
+        return tb;
+    }
+
+    public static Color Hex(string h)
+    {
+        return Color.FromRgb(Convert.ToByte(h.Substring(0, 2), 16), Convert.ToByte(h.Substring(2, 2), 16), Convert.ToByte(h.Substring(4, 2), 16));
+    }
+
+    // Ventana de diálogo de consola de 16 bits: borde oscuro, marco blanco, fondo azul degradado.
+    public static Border Caja(UIElement contenido)
+    {
+        var interior = new Border { Background = new LinearGradientBrush(Hex("2E44B8"), Hex("101848"), 90), Padding = new Thickness(12, 10, 12, 10), Child = contenido, CornerRadius = new CornerRadius(2) };
+        var marco = new Border { BorderBrush = new SolidColorBrush(Hex("E8ECFF")), BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(5), Child = interior };
+        return new Border { BorderBrush = new SolidColorBrush(K), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(7), Background = new SolidColorBrush(K), Child = marco };
+    }
+
+    public static UIElement Corazones(double valor)
+    {
+        var sp = new StackPanel { Orientation = Orientation.Horizontal };
+        int llenos = (int)Math.Round(Math.Max(0, Math.Min(100, valor)) / 20.0);
+        for (int i = 0; i < 5; i++)
+        {
+            var img = Imagen(Icono(i < llenos ? ICorazon : ICorazonVacio), 1);
+            img.Margin = new Thickness(0, 0, 2, 0);
+            sp.Children.Add(img);
+        }
+        return sp;
+    }
+
+    public static Border Barra(double frac, double ancho, Color col)
+    {
+        frac = Math.Max(0, Math.Min(1, frac));
+        var lleno = new Border { Width = Math.Max(0, (ancho - 4) * frac), HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush(col) };
+        return new Border { Width = ancho, Height = 10, Background = new SolidColorBrush(Hex("2A2238")), BorderBrush = new SolidColorBrush(K), BorderThickness = new Thickness(2), Child = lleno };
+    }
+}
+
+// ======================================================================= ESPECIES
+class Especie
+{
+    public string Id, Nombre, Linea, Rama;   // Rama: "", "bueno", "malo"
+    public int Etapa;                         // 0 huevo, 1 bebé, 2 niño, 3 adulto, 4 perfecto, 5 definitivo
+
+    public static readonly Dictionary<string, Especie> Todas = new Dictionary<string, Especie>();
+    public static readonly List<Especie> Orden = new List<Especie>();   // por línea: huevo, bebé, niño, adultos, perfectos, definitivo
+    public static readonly string[] Lineas = { "brasa", "marea", "bosque", "tormenta" };
+    public static readonly string[] Etapas = { "Huevo", "Bebé", "Niño", "Adulto", "Perfecto", "Definitivo" };
+
+    static void Agregar(string linea, params string[] e)
+    {
+        // orden: huevo, bebé, niño, adulto bueno, adulto malo, perfecto bueno, perfecto malo, definitivo
+        int[] etapa = { 0, 1, 2, 3, 3, 4, 4, 5 };
+        string[] rama = { "", "", "", "bueno", "malo", "bueno", "malo", "bueno" };
+        for (int i = 0; i < 8; i++)
+        {
+            var p = e[i].Split('|');
+            Todas[p[0]] = new Especie { Id = p[0], Nombre = p[1], Linea = linea, Etapa = etapa[i], Rama = rama[i] };
+            Orden.Add(Todas[p[0]]);
+        }
+    }
+
+    static Especie()
+    {
+        Agregar("brasa", "brasa_0_huevo|Huevo Brasa", "brasa_1_pixi|Pixi", "brasa_2_brasito|Brasito", "brasa_3_dracoryx|Dracoryx", "brasa_3_grumbo|Grumbo",
+              "brasa_4_aurodrake|Aurodrake", "brasa_4_espectro|Espectro", "brasa_5_solarion|Solarion");
+        Agregar("marea", "marea_0_huevo|Huevo Marea", "marea_1_gotin|Gotín", "marea_2_aletin|Aletín", "marea_3_coralix|Corálix", "marea_3_lodazal|Lodazal",
+              "marea_4_abisaurio|Abisaurio", "marea_4_neblina|Neblina", "marea_5_marenova|Marenova");
+        Agregar("bosque", "bosque_0_huevo|Huevo Bosque", "bosque_1_brotin|Brotín", "bosque_2_hojito|Hojito", "bosque_3_silvacorn|Silvacorn", "bosque_3_espinoso|Espinoso",
+              "bosque_4_arboreo|Arbóreo", "bosque_4_marchito|Marchito", "bosque_5_gaialith|Gaialith");
+        Agregar("tormenta", "tormenta_0_huevo|Huevo Tormenta", "tormenta_1_chispi|Chispi", "tormenta_2_voltin|Voltín", "tormenta_3_truenox|Truenox", "tormenta_3_estatico|Estático",
+              "tormenta_4_tempestad|Tempestad", "tormenta_4_vacio|Vacío", "tormenta_5_zenitron|Zenitron");
+    }
+
+    public static Especie Buscar(string linea, int etapa, string rama)
+    {
+        foreach (var e in Todas.Values)
+            if (e.Linea == linea && e.Etapa == etapa && (rama == null || e.Rama == rama || e.Rama == "")) return e;
+        return null;
+    }
+
+    // Ataques por línea: fila 0..3 de efectos_<linea>.png
+    static readonly Dictionary<string, string[]> ataques = new Dictionary<string, string[]> {
+        { "brasa", new[] { "Ascua", "Aliento ígneo", "Rayo solar", "Tajo de luz" } },
+        { "marea", new[] { "Chorro", "Remolino", "Bomba de lodo", "Maremoto" } },
+        { "bosque", new[] { "Espora", "Hojas filo", "Látigo espina", "Raíz furiosa" } },
+        { "tormenta", new[] { "Chispazo", "Anillo eléctrico", "Relámpago", "Agujero negro" } } };
+
+    public int FilaEspecial { get { return Etapa <= 2 ? 1 : Etapa == 3 ? (Rama == "malo" ? 2 : 1) : Etapa == 4 ? 2 : 3; } }
+    public string Ataque(int fila) { return ataques[Linea][fila]; }
+    public static string NombreAtaque(string linea, int fila) { return ataques[linea][fila]; }
+    public static readonly Dictionary<string, string> Elemento = new Dictionary<string, string> {
+        { "brasa", "Fuego" }, { "marea", "Agua" }, { "bosque", "Planta" }, { "tormenta", "Tormenta" } };
+
+    // La primera forma (en orden de etapa) que desbloquea ese ataque.
+    public static Especie QuienDesbloquea(string linea, int fila)
+    {
+        Especie mejor = null;
+        foreach (var e in Todas.Values)
+            if (e.Linea == linea && e.Etapa >= 1 && (fila == 0 || e.FilaEspecial == fila) && (mejor == null || e.Etapa < mejor.Etapa)) mejor = e;
+        return mejor;
+    }
+
+    // brasa > bosque > tormenta > marea > brasa
+    public static bool Ventaja(string a, string b)
+    {
+        return (a == "brasa" && b == "bosque") || (a == "bosque" && b == "tormenta") || (a == "tormenta" && b == "marea") || (a == "marea" && b == "brasa");
+    }
+
+    public static Especie Rival(Especie yo, Random rnd)
+    {
+        var lista = new List<Especie>();
+        int min = Math.Max(1, yo.Etapa - 1), max = Math.Max(1, yo.Etapa);
+        foreach (var e in Todas.Values) if (e.Etapa >= min && e.Etapa <= max && e.Id != yo.Id) lista.Add(e);
+        return lista[rnd.Next(lista.Count)];
+    }
+}
+
+// ======================================================================= MOVIMIENTOS
+// Un ataque = línea (elemento) + fila de su hoja de efectos. Más fuerte, más caro y menos preciso.
+class Movimiento
+{
+    public string Linea; public int Fila;
+    static readonly double[] poder = { 1.0, 1.4, 1.8, 2.3 }, precision = { 1.0, 0.95, 0.85, 0.75 };
+    static readonly int[] costo = { 0, 8, 15, 25 };
+    public double Poder { get { return poder[Fila]; } }
+    public double Precision { get { return precision[Fila]; } }
+    public int Costo { get { return costo[Fila]; } }
+    public string Nombre { get { return Especie.NombreAtaque(Linea, Fila); } }
+    public string Clave { get { return Linea + ":" + Fila; } }
+
+    public static Movimiento De(string clave)
+    {
+        var p = clave.Split(':');
+        int f;
+        if (p.Length != 2 || !Especie.Elemento.ContainsKey(p[0]) || !int.TryParse(p[1], out f) || f < 0 || f > 3) return null;
+        return new Movimiento { Linea = p[0], Fila = f };
+    }
+
+    public static IEnumerable<Movimiento> Todos()
+    {
+        foreach (var l in Especie.Lineas) for (int f = 0; f < 4; f++) yield return new Movimiento { Linea = l, Fila = f };
+    }
+}
+
+// ======================================================================= DATOS
+class Datos
+{
+    public List<string> Set = new List<string>();     // ataques elegidos ("linea:fila"), máx 4
+
+    // Cada forma conseguida desbloquea el ataque básico de su línea y su especial.
+    public HashSet<string> Desbloqueados()
+    {
+        var h = new HashSet<string>();
+        foreach (var id in Album)
+        {
+            Especie e;
+            if (!Especie.Todas.TryGetValue(id, out e) || e.Etapa < 1) continue;
+            h.Add(e.Linea + ":0"); h.Add(e.Linea + ":" + e.FilaEspecial);
+        }
+        return h;
+    }
+
+    // El set que usa en batalla: el que armaste, o si no armaste ninguno, los dos de su forma actual.
+    public List<Movimiento> SetActivo()
+    {
+        var des = Desbloqueados();
+        var r = new List<Movimiento>();
+        foreach (var c in Set) { var m = Movimiento.De(c); if (m != null && des.Contains(c) && r.Count < 4 && !r.Exists(x => x.Clave == c)) r.Add(m); }
+        if (r.Count == 0 && Esp.Etapa > 0)
+        {
+            r.Add(new Movimiento { Linea = Esp.Linea, Fila = 0 });
+            r.Add(new Movimiento { Linea = Esp.Linea, Fila = Esp.FilaEspecial });
+        }
+        return r;
+    }
+
+    public string Id;
+    public DateTime Nacio = DateTime.Now, UltimaEvo = DateTime.Now, Guardado = DateTime.Now, DespiertoHasta = DateTime.MinValue, OcultoHasta = DateTime.MinValue;
+    public double Hambre = 80, Animo = 80, Energia = 100;
+    public int Peso = 5, Errores = 0, Victorias = 0, Derrotas = 0, Nivel = 1, Xp = 0, Generacion = 1;
+    public bool Enfermo = false, Durmiendo = false, AvisoHambre = false, AvisoAnimo = false;
+    public double MinEnfermo = 0, MinCacaSucia = 0;
+    public List<double> Cacas = new List<double>();
+
+    static readonly CultureInfo C = CultureInfo.InvariantCulture;
+
+    public List<string> Album = new List<string>();   // especies que ya tuvo (colección)
+    public void Anotar(string id) { if (!Album.Contains(id)) Album.Add(id); }
+
+    public static Datos NuevoHuevo(int generacion) { return NuevoHuevo(generacion, Especie.Lineas[new Random().Next(4)]); }
+
+    public static Datos NuevoHuevo(int generacion, string linea)
+    {
+        var d = new Datos { Id = Especie.Buscar(linea, 0, null).Id, Generacion = generacion };
+        d.Anotar(d.Id);
+        return d;
+    }
+
+    // 3 líneas distintas al azar para elegir huevo.
+    public static string[] TresLineas()
+    {
+        var l = new List<string>(Especie.Lineas);
+        l.RemoveAt(new Random().Next(l.Count));
+        return l.ToArray();
+    }
+
+    public static Datos LeerArchivo(string ruta) { return Leer(ruta); }
+
+    // Si mascota.txt no existe: huevo nuevo. Si existe pero está dañado: usa el respaldo (.bak).
+    public static Datos Cargar(string ruta, out string origen)
+    {
+        Datos d;
+        if (!File.Exists(ruta)) { origen = "nuevo"; return NuevoHuevo(1); }
+        d = Leer(ruta);
+        if (d != null) { origen = "principal"; return d; }
+        d = Leer(ruta + ".bak");
+        if (d != null) { origen = "respaldo"; return d; }
+        origen = "dañado"; return NuevoHuevo(1);
+    }
+
+    static Datos Leer(string ruta)
+    {
+        if (!File.Exists(ruta)) return null;
+        var d = new Datos();
+        string[] lineas;
+        try { lineas = File.ReadAllLines(ruta); } catch { return null; }
+        foreach (var linea in lineas)
+            {
+                int i = linea.IndexOf('=');
+                if (i < 0) continue;
+                string k = linea.Substring(0, i), v = linea.Substring(i + 1);
+                try
+                {
+                    switch (k)
+                    {
+                        case "especie": d.Id = v; break;
+                        case "nacio": d.Nacio = DateTime.Parse(v, C); break;
+                        case "ultimaEvo": d.UltimaEvo = DateTime.Parse(v, C); break;
+                        case "guardado": d.Guardado = DateTime.Parse(v, C); break;
+                        case "despiertoHasta": d.DespiertoHasta = DateTime.Parse(v, C); break;
+                        case "ocultoHasta": d.OcultoHasta = DateTime.Parse(v, C); break;
+                        case "hambre": d.Hambre = double.Parse(v, C); break;
+                        case "animo": d.Animo = double.Parse(v, C); break;
+                        case "energia": d.Energia = double.Parse(v, C); break;
+                        case "peso": d.Peso = int.Parse(v); break;
+                        case "errores": d.Errores = int.Parse(v); break;
+                        case "victorias": d.Victorias = int.Parse(v); break;
+                        case "derrotas": d.Derrotas = int.Parse(v); break;
+                        case "nivel": d.Nivel = int.Parse(v); break;
+                        case "xp": d.Xp = int.Parse(v); break;
+                        case "generacion": d.Generacion = int.Parse(v); break;
+                        case "enfermo": d.Enfermo = v == "1"; break;
+                        case "durmiendo": d.Durmiendo = v == "1"; break;
+                        case "avisoHambre": d.AvisoHambre = v == "1"; break;
+                        case "avisoAnimo": d.AvisoAnimo = v == "1"; break;
+                        case "minEnfermo": d.MinEnfermo = double.Parse(v, C); break;
+                        case "minCacaSucia": d.MinCacaSucia = double.Parse(v, C); break;
+                        case "cacas": foreach (var p in v.Split(';')) if (p.Length > 0) d.Cacas.Add(double.Parse(p, C)); break;
+                        case "album": foreach (var p in v.Split(';')) if (p.Length > 0) d.Album.Add(p); break;
+                        case "set": foreach (var p in v.Split(';')) if (p.Length > 0) d.Set.Add(p); break;
+                    }
+                }
+                catch { }
+            }
+        // Mascotas de la primera versión: todas eran de la línea Brasa.
+        if (d.Id != null && !Especie.Todas.ContainsKey(d.Id))
+            foreach (var e in Especie.Todas.Values)
+                if (e.Linea == "brasa" && (e.Id.EndsWith("_" + d.Id) || (d.Id == "huevo" && e.Etapa == 0))) { d.Id = e.Id; break; }
+        if (d.Id == null || !Especie.Todas.ContainsKey(d.Id)) return null;
+        d.Album.RemoveAll(a => !Especie.Todas.ContainsKey(a));
+        d.Anotar(d.Id);
+        if (d.Peso > 99) d.Peso = 99;
+        return d;
+    }
+
+    public int PesoBase { get { return 5 + Esp.Etapa * 4; } }
+
+    public void Guardar(string ruta)
+    {
+        Guardado = DateTime.Now;
+        var cacas = new List<string>();
+        foreach (var c in Cacas) cacas.Add(c.ToString("0", C));
+        var l = new[] {
+            "# Estado de la mascota. Para un huevo nuevo usa la opción del menú (o borra este archivo y mascota.txt.bak).",
+            "especie=" + Id, "nacio=" + Nacio.ToString("s", C), "ultimaEvo=" + UltimaEvo.ToString("s", C),
+            "guardado=" + Guardado.ToString("s", C), "despiertoHasta=" + DespiertoHasta.ToString("s", C), "ocultoHasta=" + OcultoHasta.ToString("s", C),
+            "hambre=" + Hambre.ToString("0.##", C), "animo=" + Animo.ToString("0.##", C), "energia=" + Energia.ToString("0.##", C),
+            "peso=" + Peso, "errores=" + Errores, "victorias=" + Victorias, "derrotas=" + Derrotas, "nivel=" + Nivel, "xp=" + Xp, "generacion=" + Generacion,
+            "enfermo=" + (Enfermo ? "1" : "0"), "durmiendo=" + (Durmiendo ? "1" : "0"),
+            "avisoHambre=" + (AvisoHambre ? "1" : "0"), "avisoAnimo=" + (AvisoAnimo ? "1" : "0"),
+            "minEnfermo=" + MinEnfermo.ToString("0.#", C), "minCacaSucia=" + MinCacaSucia.ToString("0.#", C),
+            "cacas=" + string.Join(";", cacas.ToArray()), "album=" + string.Join(";", Album.ToArray()), "set=" + string.Join(";", Set.ToArray()) };
+        var tmp = ruta + ".tmp";
+        File.WriteAllLines(tmp, l);
+        if (File.Exists(ruta)) File.Replace(tmp, ruta, null); else File.Move(tmp, ruta);
+    }
+
+    public Especie Esp { get { return Especie.Todas[Id]; } }
+    public int XpParaSubir { get { return Nivel * 15; } }
+
+    public static string Duracion(TimeSpan t)
+    {
+        if (t.TotalDays >= 1) return string.Format("{0}d {1}h", (int)t.TotalDays, t.Hours);
+        if (t.TotalHours >= 1) return string.Format("{0}h {1}m", (int)t.TotalHours, t.Minutes);
+        return string.Format("{0}m", Math.Max(1, (int)Math.Ceiling(t.TotalMinutes)));
+    }
+    public string Edad { get { return Duracion(DateTime.Now - Nacio); } }
+
+    // Qué falta para la siguiente evolución (null = ya está lista o no hay más).
+    public static readonly double[] HorasEtapa = { 1 / 60.0, 1, 12, 48, 72 };
+    public static readonly int[] VictoriasEtapa = { 0, 0, 0, 10, 25 };
+    public string Falta()
+    {
+        var e = Esp;
+        if (e.Etapa >= 5 || (e.Etapa == 4 && e.Rama == "malo")) return "Forma final";
+        var resta = UltimaEvo.AddHours(HorasEtapa[e.Etapa]) - DateTime.Now;
+        int v = VictoriasEtapa[e.Etapa] - Victorias;
+        var partes = new List<string>();
+        if (resta.TotalMinutes > 0) partes.Add(Duracion(resta));
+        if (v > 0) partes.Add(v + (v == 1 ? " victoria" : " victorias"));
+        return partes.Count == 0 ? "¡Ya casi evoluciona!" : "Evoluciona en " + string.Join(" + ", partes.ToArray());
+    }
+
+    public static double Lim(double v) { return Math.Max(0, Math.Min(100, v)); }
+}
+
+// ======================================================================= MASCOTA
+class Mascota : Window
+{
+    [STAThread]
+    static void Main(string[] args)
+    {
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;   // sin GPU: el driver pesaría cientos de MB
+        try { Arte.Dpi = Win.GetDpiForSystem() / 96.0; } catch { }
+        if (args.Length > 0 && args[0] == "--vista") { Vista.Generar(); return; }
+        if (args.Length > 0 && args[0] == "--prueba") { Vista.ProbarBatalla(); return; }
+        if (args.Length > 0 && args[0] == "--prueba-equipo") { ProbarEquipo(); return; }
+        if (args.Length > 0 && args[0] == "--prueba-reposo") { Arte.Dpi = 1; ProbarReposo(); return; }
+        if (args.Length > 0 && args[0] == "--prueba-pelea") { Arte.Dpi = 1; ProbarPelea(args.Length > 1 ? args[1] : null); return; }
+        if (args.Length > 0 && args[0] == "--pelea-sola") { PeleaSola(args); return; }
+        if (args.Length > 0 && args[0] == "--prueba-muelle") { Arte.Dpi = 1; ProbarMuelle(args.Length > 1 ? args[1] : null); return; }
+        if (args.Length > 0 && args[0] == "--prueba-carrera") { Arte.Dpi = 1; ProbarCarrera(args.Length > 1 ? args[1] : null); return; }
+        // --medir <segundos> [sin-recoger] [sin-bandeja]: corre una copia casi invisible (en otra carpeta, con su propia
+        // partida) para medir la memoria, y se cierra sola. No choca con la Pixbeast que tengas abierta.
+        Mutex unico = null;
+        if (args.Length > 0 && args[0] == "--medir")
+        {
+            int seg; MedirSegundos = args.Length > 1 && int.TryParse(args[1], out seg) ? seg : 120;
+            foreach (var a in args)
+            {
+                if (a == "sin-recoger") Win.SinRecoger = true;
+                if (a == "sin-bandeja") MedirSinBandeja = true;
+                if (a == "tierra") MedirCarrera = 0;          // corre en el muelle una y otra vez
+                if (a == "aire") MedirCarrera = 1;            // vuela en las nubes una y otra vez
+                if (a == "tamanos") MedirTamanos = true;      // cambia de tamaño cada 5 s y anota cómo queda
+            }
+        }
+        else
+        {
+            bool nuevo;
+            unico = new Mutex(true, "Local\\MascotaPixel", out nuevo);
+            // Abrirla otra vez mientras ya corre = "¡aparece!" (sirve si estaba oculta).
+            Senal = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\MascotaPixelMostrar");
+            if (!nuevo) { Senal.Set(); return; }
+        }
+        var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
+        // Un error raro no debe matarla en silencio: se anota y sigue viva.
+        app.DispatcherUnhandledException += (s, e) => { Log("error: " + e.Exception.GetType().Name + ": " + e.Exception.Message + " @ " + e.Exception.StackTrace); e.Handled = true; };
+        AppDomain.CurrentDomain.UnhandledException += (s, e) => Log("error fatal: " + e.ExceptionObject);
+        var ventana = new Mascota();
+        app.SessionEnding += (s, e) => ventana.Guardar();   // apagar o cerrar sesión
+        app.Run(ventana);
+        GC.KeepAlive(unico);
+    }
+
+    public static EventWaitHandle Senal;
+    static int errores;
+    IntPtr hwnd;                             // para moverla en un solo paso (Win.Mover)
+    static int MedirSegundos;                // > 0: modo --medir
+    static bool MedirSinBandeja;
+    static int MedirCarrera = -1;
+    static bool MedirTamanos;
+
+    // log.txt nunca pasa de ~64 KB y no se llena si un error se repite.
+    public static void Log(string texto)
+    {
+        try
+        {
+            if (texto.StartsWith("error") && ++errores > 30) return;
+            var ruta = Path.Combine(Dir, "log.txt");
+            var fi = new FileInfo(ruta);
+            if (fi.Exists && fi.Length > 64 * 1024)
+            {
+                var l = File.ReadAllLines(ruta);
+                File.WriteAllLines(ruta, l.Length > 150 ? new List<string>(l).GetRange(l.Length - 150, 150).ToArray() : l);
+            }
+            File.AppendAllText(ruta, string.Format("{0:s} {1}\r\n", DateTime.Now, texto));
+        }
+        catch { }
+    }
+
+    public static readonly string Dir = AppDomain.CurrentDomain.BaseDirectory;
+    public static readonly string RutaDatos = Path.Combine(Dir, "mascota.txt");
+    public Datos D;
+    readonly Random rnd = new Random();
+
+    static int Fisicos = Ajustes.Tamano;     // cada píxel del sprite = 2, 3, 4 o 6 píxeles de pantalla (Chica, Normal, Grande, Gigante)
+    Bandeja bandeja;
+    static double Ancho = 160, Alto = 150;   // la ventana crece con el tamaño (ver AjustarMedidas)
+    readonly Canvas lienzo = new Canvas();
+    readonly Image img = new Image { Stretch = Stretch.Fill };
+    readonly ScaleTransform voltear = new ScaleTransform(1, 1);
+    readonly Border burbuja = new Border();
+    readonly DispatcherTimer anim = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(70) };
+    readonly DispatcherTimer vida = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
+    readonly DispatcherTimer vigia = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+    readonly List<Window> ventanasCaca = new List<Window>();
+
+    enum Estado { Quieto, Caminando, Comiendo, Saltando, Evolucionando, Eclosion,
+        Sentado, Bostezando, Bailando, Persiguiendo, Jugando, Colgando, Cayendo, Aplastado, Pose, Limpiando, Corriendo }
+    Estado estado = Estado.Quieto;
+    double x;
+    int dir = 1, pasos, t, tEstado, burbujaHasta, minutosVivo;
+    double salto;
+
+    // Reposo y juegos: arrastrarla con el mouse, caer, sentarse, bailar, la mariposa, la pelota...
+    double altura, vy;                     // altura sobre el muelle mientras la cargas o cae
+    bool apretado, arrastrando, golosina, caidaFuerte;
+    Point apretadoEn;
+    double cursorAntes;
+    int duracion, truco, trucoHasta, ultimoMimo = -999;
+    string poseHoja; int poseCuadro; bool poseTiembla;
+    readonly Image accesorio = new Image { Stretch = Stretch.Fill, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+    class Particula { public Image I; public double X, Y, Vx, Vy; public int Vida, Max, A, B; }
+    // Corre sola en el muelle: los obstáculos llegan desde la izquierda y ella los brinca (o los vuela).
+    class ObsMuelle { public Bala W; public int Tipo, Px = 32, Carril; public bool Alto, Paso, Tropieza, Choco, Salto; public Int32Rect C; }
+    readonly List<Bala> nubesMuelle = new List<Bala>();
+    bool aereo; int faseAire, carrilObj, proxNube;
+    public readonly List<string> DetalleChoques = new List<string>();
+    readonly List<ObsMuelle> obsMuelle = new List<ObsMuelle>();
+    int faltanObs, proxObs, tropiezaHasta;
+    double corrVy, corrG;
+    bool volando, sinVentanas;
+    public int ChoquesMuelle, SaltosMuelle;
+    readonly List<Particula> particulas = new List<Particula>();
+    Especie evoDestino;
+    public bool MenuAbierto, EnBatalla;
+    bool oculta;
+
+    bool peleando;                     // está peleando en el escritorio (su ventana se esconde: pelea su luchador)
+    public double CentroX { get { return x + Ancho / 2; } }
+    bool siesta;                       // dormida porque no estás en la PC
+    bool eligiendo;                    // primera vez: escondida hasta que elijas huevo
+    public const int MaxReserva = 8;
+    public static readonly string DirReserva = Path.Combine(Dir, "reserva");
+    DateTime ultimoRespaldo = DateTime.MinValue;
+    string origen;
+
+    Mascota()
+    {
+        D = Datos.Cargar(RutaDatos, out origen);
+        if (origen == "principal") ultimoRespaldo = DateTime.MinValue;   // se respalda en el primer guardado
+        else ultimoRespaldo = DateTime.Now;                              // no pisar el respaldo con algo dudoso
+        D.OcultoHasta = DateTime.MinValue;                               // al arrancar siempre se ve
+        PonerseAlDia();
+
+        Title = "Pixbeast";
+        WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
+        ShowInTaskbar = false; Topmost = true; ResizeMode = ResizeMode.NoResize;
+        Opacity = Ajustes.Alfa;
+        AjustarMedidas();
+
+        RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+        img.RenderTransformOrigin = new Point(0.5, 0.5);
+        img.RenderTransform = voltear;
+        img.Cursor = Cursors.Hand;
+        // Clic = menú. Apretar y mover = la cargas del pellejo; al soltarla cae y se aplasta.
+        img.MouseLeftButtonDown += (s, e) =>
+        {
+            if (estado == Estado.Evolucionando || estado == Estado.Eclosion || EnBatalla) return;
+            apretado = true; apretadoEn = Win.Cursor(); cursorAntes = apretadoEn.X; img.CaptureMouse(); e.Handled = true;
+        };
+        img.MouseMove += (s, e) =>
+        {
+            if (!apretado || arrastrando || MenuAbierto) return;
+            var c = Win.Cursor();
+            if (Math.Abs(c.X - apretadoEn.X) + Math.Abs(c.Y - apretadoEn.Y) < 6) return;
+            arrastrando = true; estado = Estado.Colgando; tEstado = 0;
+            burbuja.Visibility = Visibility.Collapsed;
+        };
+        img.MouseLeftButtonUp += (s, e) => { bool clic = apretado && !arrastrando; Soltar(); if (clic) AbrirMenu(); };
+        img.LostMouseCapture += (s, e) => { if (arrastrando) Soltar(); apretado = false; };
+        // Pasarle el mouse por encima = cariño.
+        img.MouseEnter += (s, e) =>
+        {
+            if (apretado || D.Durmiendo || D.Esp.Etapa == 0 || t - ultimoMimo < 60 || estado != Estado.Quieto && estado != Estado.Sentado) return;
+            ultimoMimo = t;
+            Brotar(Arte.OCorazon, -1, Ancho / 2 + dir * 10, Alto - img.Height - 4, dir * 0.3, -1.2, 26);
+        };
+        lienzo.Children.Add(img);
+        RenderOptions.SetBitmapScalingMode(accesorio, BitmapScalingMode.NearestNeighbor);
+        accesorio.Width = accesorio.Height = Arte.Px(32);
+        lienzo.Children.Add(accesorio);
+
+        burbuja.Background = Brushes.White;
+        burbuja.BorderBrush = new SolidColorBrush(Arte.K);
+        burbuja.BorderThickness = new Thickness(2);
+        burbuja.CornerRadius = new CornerRadius(4);
+        burbuja.Padding = new Thickness(5, 3, 5, 3);
+        burbuja.Visibility = Visibility.Collapsed;
+        burbuja.IsHitTestVisible = false;
+        lienzo.Children.Add(burbuja);
+        Content = lienzo;
+
+        var wa = SystemParameters.WorkArea;
+        x = wa.Left + wa.Width * 0.25 + rnd.Next((int)(wa.Width * 0.5));
+        Colocar();
+
+        SourceInitialized += (s, e) => { Win.SinFoco(this); hwnd = new WindowInteropHelper(this).Handle; };
+        Loaded += (s, e) =>
+        {
+            foreach (var cx in D.Cacas) CrearCaca(cx);
+            Animar();
+            if (origen == "nuevo") { D.Album.Clear(); eligiendo = true; Vigilar(); PedirHuevo(false); }
+            else if (D.Esp.Etapa == 0) Decir("¡Un huevo!", 60);
+            Log(string.Format("inicio {0} nivel {1} (datos: {2})", D.Id, D.Nivel, origen));
+            if (!MedirSinBandeja) try { bandeja = new Bandeja(this); } catch (Exception ex) { Log("error: sin ícono en la bandeja: " + ex.Message); }
+            if (MedirSegundos > 0)
+            {
+                // En la prueba de tamaños se ve (para capturar la pantalla); las demás mediciones van casi invisibles.
+                Opacity = MedirTamanos ? 1 : 0.03; Despues(MedirSegundos * 1000, Close);
+                if (MedirTamanos) { var zona0 = SystemParameters.WorkArea; x = zona0.Left + zona0.Width / 2 - Ancho / 2; estado = Estado.Sentado; duracion = 99999; }
+                // Comprueba que WPF sigue sabiendo dónde está la ventana después de moverla con Win.Mover.
+                Despues(20000, () => { var zona = SystemParameters.WorkArea; Log(string.Format("medir: Left {0} (esperado {1}), Top {2} (esperado {3})", Left, Math.Round(x), Top, Math.Round(zona.Bottom - Alto + 4 - altura))); });
+                if (MedirTamanos)
+                {
+                    int[] serie = { 2, 3, 4, 6, 4, 3 };
+                    int paso = 0;
+                    var cambio = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+                    cambio.Tick += (s2, e2) =>
+                    {
+                        if (paso >= serie.Length) { cambio.Stop(); return; }
+                        int tam = serie[paso++];
+                        CambiarTamano(tam);
+                        Despues(1200, () =>
+                        {
+                            Log(string.Format("tamaños: {0} -> WPF {1}x{2} en ({3:0.#},{4:0.#}); Windows {5}; sprite {6:0.#} en ({7:0.#},{8:0.#}); Ancho {9} Alto {10}; estado {11}",
+                                tam, ActualWidth, ActualHeight, Left, Top, Win.Rectangulo(hwnd), img.Width, Canvas.GetLeft(img), Canvas.GetTop(img), Ancho, Alto, estado));
+                            lienzo.Measure(new Size(Ancho, Alto)); lienzo.Arrange(new Rect(0, 0, Ancho, Alto));
+                            var rt = new RenderTargetBitmap((int)Ancho, (int)Alto, 96, 96, PixelFormats.Pbgra32);
+                            var fondo = new Border { Width = Ancho, Height = Alto, Background = new SolidColorBrush(Arte.Hex("2B3A55")) };
+                            fondo.Measure(new Size(Ancho, Alto)); fondo.Arrange(new Rect(0, 0, Ancho, Alto));
+                            rt.Render(fondo); rt.Render(lienzo);
+                            var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(rt));
+                            using (var fs = File.Create(Path.Combine(Dir, "vista_tam_" + paso + "_" + tam + ".png"))) enc.Save(fs);
+                        });
+                    };
+                    cambio.Start();
+                }
+                if (MedirCarrera >= 0)
+                {
+                    var otra = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                    otra.Tick += (s2, e2) => { D.Energia = 100; if (estado != Estado.Corriendo) CorrerEnMuelle(true, MedirCarrera); };
+                    otra.Start();
+                }
+            }
+            Despues(4000, Win.Adelgazar);
+        };
+        Closing += (s, e) =>
+        {
+            if (PeleaEscritorio.Actual != null) PeleaEscritorio.Actual.Terminar(true);
+            Guardar();
+            if (bandeja != null) bandeja.Quitar();
+        };
+        SystemParameters.StaticPropertyChanged += (s, e) => { if (e.PropertyName == "WorkArea") Dispatcher.BeginInvoke((Action)(() => { Colocar(); RecolocarCacas(); })); };
+
+        anim.Tick += (s, e) => Animar();
+        vida.Tick += (s, e) => Vivir(1);
+        vigia.Tick += (s, e) => Vigilar();
+        anim.Start(); vida.Start(); vigia.Start();
+    }
+
+    public static void Despues(int ms, Action a)
+    {
+        var tm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+        tm.Tick += (s, e) => { tm.Stop(); a(); };
+        tm.Start();
+    }
+
+    // Guarda cada minuto; cada 6 h deja una copia (.bak) por si el archivo se daña en un apagón.
+    public void Guardar()
+    {
+        try
+        {
+            D.Guardar(RutaDatos);
+            if ((DateTime.Now - ultimoRespaldo).TotalHours >= 6) { File.Copy(RutaDatos, RutaDatos + ".bak", true); ultimoRespaldo = DateTime.Now; }
+        }
+        catch (Exception ex) { Log("error: no pude guardar: " + ex.Message); }
+    }
+
+    // Con la PC apagada el tiempo pasa más lento y no la lastima: nunca baja de 15.
+    void PonerseAlDia()
+    {
+        double min = Math.Min((DateTime.Now - D.Guardado).TotalMinutes, 7 * 24 * 60);
+        if (min < 2) return;
+        D.Hambre = Math.Max(Math.Min(D.Hambre, 15), D.Hambre - min * 0.12);
+        D.Animo = Math.Max(Math.Min(D.Animo, 15), D.Animo - min * 0.08);
+        D.Energia = Datos.Lim(D.Energia + min * 0.5);
+        D.Durmiendo = false;
+    }
+
+    // ------------------------------------------------------------ vida (cada minuto)
+    void Vivir(double min)
+    {
+        if (++minutosVivo % 5 == 0 && !MenuAbierto && !EnBatalla) Win.Adelgazar();
+        if (D.Esp.Etapa == 0) { RevisarEvolucion(); Guardar(); return; }
+        bool noche = EsDeNoche();
+        // Si llevas 15 min sin tocar la PC, se echa una siesta y casi no gasta: solo pide atención cuando estás.
+        bool ausente = Win.InactivoMs() > 15 * 60 * 1000 && !EnBatalla && !MenuAbierto;
+        if (ausente && !D.Durmiendo) { D.Durmiendo = true; siesta = true; Calmar(); }
+        if (noche && !D.Durmiendo && DateTime.Now > D.DespiertoHasta && !EnBatalla) { D.Durmiendo = true; Calmar(); }
+        if (!noche && !siesta && D.Durmiendo && D.Energia >= 95) D.Durmiendo = false;
+        if (!D.Durmiendo && D.Energia < 5 && !EnBatalla) { D.Durmiendo = true; DecirIcono(Arte.IZz, 40); }
+
+        double f = ausente ? 0.25 : D.Durmiendo ? 0.4 : 1;
+        double hambre = D.Hambre - 0.5 * f * min, animo = D.Animo - (D.Enfermo ? 0.7 : 0.35) * f * min;
+        D.Hambre = ausente ? Math.Max(Math.Min(D.Hambre, 15), hambre) : Datos.Lim(hambre);
+        D.Animo = ausente ? Math.Max(Math.Min(D.Animo, 15), animo) : Datos.Lim(animo);
+        // Dormida recupera 4 por minuto: de 0 a 100 en unos 25 min (antes 1.5, más de una hora).
+        D.Energia = Datos.Lim(D.Energia + (D.Durmiendo ? 4 : -0.25) * min);
+        // Baja de peso poco a poco si está pasado (camina, juega).
+        if (!D.Durmiendo && minutosVivo % 120 == 0 && D.Peso > D.PesoBase) D.Peso--;
+
+        // Errores de cuidado: deciden si evoluciona por la rama buena o la mala.
+        if (D.Hambre <= 0 && !D.AvisoHambre) { D.AvisoHambre = true; D.Errores++; }
+        if (D.Hambre > 30) D.AvisoHambre = false;
+        if (D.Animo <= 0 && !D.AvisoAnimo) { D.AvisoAnimo = true; D.Errores++; }
+        if (D.Animo > 30) D.AvisoAnimo = false;
+
+        if (!D.Durmiendo && D.Cacas.Count < 4 && rnd.NextDouble() < min / 90.0)
+        {
+            double cx = x + Ancho / 2 + (dir > 0 ? -45 : 20);
+            D.Cacas.Add(cx); CrearCaca(cx); DecirIcono(Arte.IAlerta, 25);
+        }
+        if (D.Cacas.Count == 0) D.MinCacaSucia = 0; else if (!ausente) D.MinCacaSucia += min;
+        if (!D.Enfermo && !ausente && ((D.MinCacaSucia > 60 && rnd.NextDouble() < 0.03 * min) || (D.Hambre <= 0 && rnd.NextDouble() < 0.01 * min)))
+        { D.Enfermo = true; D.MinEnfermo = 0; Decir("Me siento mal...", 60); }
+        if (D.Enfermo && !ausente) { D.MinEnfermo += min; if (D.MinEnfermo >= 120) { D.Errores++; D.MinEnfermo = 0; } }
+
+        if (!D.Durmiendo && t > burbujaHasta)
+        {
+            if (D.Enfermo) { DecirIcono(Arte.IEnfermo, 50); Brotar(rnd.Next(2) == 0 ? Arte.ORemolinoEnfermo : Arte.OTermometro, -1, Ancho / 2 - 50, Alto - img.Height, 0.1, -0.4, 40); }
+            else if (D.Hambre < 25) DecirIcono(Arte.ICarne, 50);
+            else if (D.Animo < 25)
+            {
+                DecirIcono(Arte.ITriste, 40);
+                // A veces hace berrinche: patalea con la marca de enojo.
+                if (estado == Estado.Quieto && rnd.Next(3) == 0 && Arte.Tiene(D.Id + "_acciones"))
+                { Pose(D.Id + "_acciones", 6, 30, true); Brotar(Arte.OEnojo, -1, Ancho / 2 + dir * 18, Alto - img.Height - 6, 0, -0.4, 30); }
+            }
+            else if (rnd.Next(12) == 0) DecirIcono(rnd.Next(2) == 0 ? Arte.INota : Arte.IFeliz, 30);
+        }
+        // Frases de ánimo: más o menos cada 20 minutos que estás en la PC. A los 90 minutos seguidos, te pide descansar.
+        if (ausente) minutosSeguidos = 0; else minutosSeguidos++;
+        bool puedeHablar = Ajustes.Frases && !ausente && !D.Durmiendo && t > burbujaHasta && !MenuAbierto && !EnBatalla && estado != Estado.Corriendo;
+        if (puedeHablar && minutosSeguidos >= 90) { minutosSeguidos = 0; Animarte(false, "Llevas un buen rato: estírate y toma agua"); }
+        else if (puedeHablar && rnd.NextDouble() < min / 20.0) Animarte(false, null);
+        // Más o menos una vez por hora (si estás en la PC y es de día) llega una Pixbeast salvaje y se arma la pelea.
+        if (Ajustes.Peleas && !ausente && !EsDeNoche() && rnd.NextDouble() < min / 60.0) EmpezarPelea(false);
+        RevisarEvolucion();
+        Guardar();
+    }
+
+    static bool EsDeNoche() { int h = DateTime.Now.Hour; return h >= 23 || h < 7; }
+
+    void RevisarEvolucion()
+    {
+        // Espera a que estés presente y la veas: no evoluciona oculta ni mientras no estás.
+        if (estado == Estado.Evolucionando || estado == Estado.Eclosion || EnBatalla || MenuAbierto || oculta || arrastrando || altura > 0 || Win.InactivoMs() > 5 * 60 * 1000) return;
+        var e = D.Esp;
+        if (e.Etapa >= 5 || (e.Etapa == 4 && e.Rama == "malo")) return;
+        if ((DateTime.Now - D.UltimaEvo).TotalHours < Datos.HorasEtapa[e.Etapa] || D.Victorias < Datos.VictoriasEtapa[e.Etapa]) return;
+        string rama = e.Etapa == 2 ? (D.Errores <= 3 ? "bueno" : "malo") : (e.Etapa >= 3 ? e.Rama : null);
+        evoDestino = Especie.Buscar(e.Linea, e.Etapa + 1, rama);
+        if (evoDestino == null) return;
+        D.Durmiendo = false;
+        estado = e.Etapa == 0 ? Estado.Eclosion : Estado.Evolucionando;
+        tEstado = 0;
+        if (e.Etapa == 0) Decir("¡Se mueve!", 30); else { DecirIcono(Arte.IBrillo, 40); Brotar(Arte.OOrbe, -1, Ancho / 2 - 14, Alto - img.Height - 30, 0, 0.3, 70); }
+    }
+
+    void TerminarEvolucion()
+    {
+        var antes = D.Esp;
+        D.Id = evoDestino.Id;
+        D.UltimaEvo = DateTime.Now;
+        if (evoDestino.Etapa <= 3) D.Errores = 0;
+        if (evoDestino.Etapa >= 3) D.Victorias = 0;   // cada salto desde adulto pide victorias nuevas
+        D.Animo = Datos.Lim(D.Animo + 20);
+        D.Anotar(D.Id);
+        Festejar(evoDestino.Etapa >= 5 ? Arte.OMedalla : -1);
+        siesta = false;
+        estado = Estado.Saltando; tEstado = 0;
+        Decir(antes.Etapa == 0 ? "¡Nació " + D.Esp.Nombre + "!" : "¡" + antes.Nombre + " evolucionó a " + D.Esp.Nombre + "!", 90);
+        Arte.Olvidar(D.Id);
+        Guardar();
+        Despues(3000, Win.Adelgazar);
+    }
+
+    // ------------------------------------------------------------ animación (cada 70 ms)
+    // Hoja normal:   0-1 reposo, 2-3 caminar, 4 preparar ataque, 5 golpe, 6 herido, 7 dormido.
+    // Huevo:         0-1 reposo, 2-3 se mece, 4-5 grietas, 6 se abre, 7 cáscaras.
+    // _reposo:       0-1 sentada, 2 bostezo, 3 estirarse, 4-5 baile, 6 colgando, 7 aplastada.
+    //   (huevo:      0-1 se inclina, 2 brinco, 3 gira, 4-5 se menea, 6 colgando, 7 aplastado)
+    // _acciones:     0-1 comer, 2 agazaparse, 3 salto, 4 estornudo, 5 saludo, 6 enojo, 7 susto.
+    // Si una hoja _reposo o _acciones no existe, usa los cuadros de la hoja normal.
+    void Animar()
+    {
+        t++; tEstado++;
+        if ((MenuAbierto || EnBatalla) && (estado == Estado.Caminando || estado == Estado.Persiguiendo || estado == Estado.Bailando || estado == Estado.Sentado || estado == Estado.Corriendo)) { estado = altura > 0 ? Estado.Cayendo : Estado.Quieto; vy = 0; }   // si iba en el aire, cae
+
+        Especie e = D.Esp;
+        bool huevo = e.Etapa == 0;
+        string reposo = HojaDe("reposo"), acciones = HojaDe("acciones"), hoja = null;
+        bool hayReposo = Arte.Tiene(reposo), hayAcciones = Arte.Tiene(acciones);
+        int cuadro = 0, variante = D.Enfermo ? 2 : 0;
+        double bob = 0, alza = 0;
+        bool conAccesorio = false;
+        var wa = SystemParameters.WorkArea;
+        double arriba = Alto - img.Height;       // dónde empieza el sprite dentro de la ventana
+
+        switch (estado)
+        {
+            case Estado.Quieto:
+                if (huevo)
+                {
+                    if (hayReposo && t < trucoHasta)
+                    {
+                        hoja = reposo;
+                        int k = 24 - (trucoHasta - t);
+                        if (truco == 0) cuadro = (t / 4) % 2;
+                        else if (truco == 1) { cuadro = 2; alza = Math.Sin(k / 24.0 * Math.PI) * 20; }
+                        else if (truco == 2) { cuadro = (t / 3) % 2 == 0 ? 3 : 0; dir = (t / 3) % 2 == 0 ? 1 : -1; }
+                        else cuadro = 4 + (t / 3) % 2;
+                    }
+                    else
+                    {
+                        cuadro = (t % 60 < 8) ? 2 + (t / 2) % 2 : (t / 10) % 2;
+                        if (hayReposo && !MenuAbierto && rnd.Next(110) == 0)
+                        {
+                            truco = rnd.Next(4); trucoHasta = t + 24;
+                            if (truco == 3) Brotar(Arte.OBrillo, Arte.OBrillo + 1, Ancho / 2 + 14, arriba + 6, 0.2, -0.6, 22);
+                        }
+                    }
+                    break;
+                }
+                if (D.Durmiendo)
+                {
+                    cuadro = 7; bob = (t / 14) % 2;
+                    if (t % 60 == 0) Brotar(Arte.OZz, -1, Ancho / 2 + dir * 14, arriba + 4, dir * 0.25, -0.5, 40);
+                    // De noche, luciérnagas alrededor.
+                    if (EsDeNoche() && rnd.Next(110) == 0)
+                        Brotar(Arte.OLuciernaga, Arte.OLuciernaga + 1, rnd.Next((int)Ancho - 30), 10 + rnd.Next((int)(arriba + 20)), (rnd.NextDouble() - 0.5) * 0.8, (rnd.NextDouble() - 0.5) * 0.4, 90);
+                    break;
+                }
+                cuadro = (t / 8) % 2;
+                MirarCursor();
+                if (!MenuAbierto && !EnBatalla && rnd.Next(D.Enfermo || D.Energia < 20 ? 140 : 45) == 0) Elegir(hayReposo, hayAcciones);
+                break;
+            case Estado.Caminando:
+                cuadro = 2 + (t / 3) % 2;
+                Avanzar(D.Animo < 25 || D.Hambre < 20 ? 1.2 : (e.Etapa >= 3 ? 2.6 : 2));
+                if (--pasos <= 0) estado = Estado.Quieto;
+                break;
+            case Estado.Sentado:
+                hoja = reposo; cuadro = (t / 12) % 2;
+                MirarCursor();
+                if (tEstado >= duracion) { if (D.Energia < 60 && rnd.Next(2) == 0) { estado = Estado.Bostezando; tEstado = 0; } else estado = Estado.Quieto; }
+                break;
+            case Estado.Bostezando:
+                hoja = reposo; cuadro = tEstado < 22 ? 2 : 3;
+                if (tEstado >= 38) estado = Estado.Quieto;
+                break;
+            case Estado.Bailando:
+                hoja = reposo; cuadro = 4 + (t / 5) % 2; bob = (t / 5) % 2;
+                if (tEstado % 14 == 1) Brotar(rnd.Next(2) == 0 ? Arte.ONota : Arte.ONotas, -1, Ancho / 2 + (rnd.Next(2) == 0 ? -40 : 20), arriba + 2, (rnd.NextDouble() - 0.5) * 0.8, -1.0, 30);
+                if (tEstado >= duracion) estado = Estado.Quieto;
+                break;
+            case Estado.Persiguiendo:
+                // Una mariposa revolotea delante y la sigue; al final salta a atraparla y se escapa.
+                cuadro = 2 + (t / 3) % 2;
+                if (rnd.Next(80) == 0) dir = -dir;
+                Avanzar(2.4);
+                conAccesorio = true;
+                accesorio.Source = Arte.Objeto(Arte.OMariposa + (t / 3) % 2);
+                Canvas.SetLeft(accesorio, Ancho / 2 + dir * 46 + Math.Sin(t / 6.0) * 8 - accesorio.Width / 2);
+                Canvas.SetTop(accesorio, arriba - 4 + Math.Sin(t / 4.0) * 10);
+                if (tEstado >= duracion)
+                {
+                    Brotar(Arte.OMariposa, Arte.OMariposa + 1, Ancho / 2 + dir * 46 - accesorio.Width / 2, arriba - 4, dir * 1.4, -2.2, 40);
+                    estado = Estado.Saltando; tEstado = 0;
+                }
+                break;
+            case Estado.Comiendo:
+                if (hayAcciones) { hoja = acciones; cuadro = (t / 4) % 2; }
+                else cuadro = (t / 2) % 2 == 0 ? 0 : 5;
+                conAccesorio = true;
+                accesorio.Source = Arte.Objeto(golosina ? (tEstado < 18 ? Arte.OGalleta : Arte.OManzana) : (tEstado < 20 ? Arte.OPlato : Arte.OPlatoVacio));
+                Canvas.SetLeft(accesorio, Ancho / 2 + dir * 44 - accesorio.Width / 2);
+                Canvas.SetTop(accesorio, Alto - accesorio.Height);
+                if (tEstado > 36) { estado = Estado.Quieto; Brotar(Arte.OCorazon, -1, Ancho / 2 + dir * 10, arriba, 0, -1, 24); }
+                break;
+            case Estado.Jugando:
+            {
+                // La pelota rebota delante; salta cuando baja.
+                double fase = tEstado / 7.0, h = Math.Abs(Math.Sin(fase)) * 46;
+                conAccesorio = true;
+                accesorio.Source = Arte.Objeto(h < 6 ? Arte.OPelotaPlana : Arte.OPelota + (t / 3) % 2);
+                Canvas.SetLeft(accesorio, Ancho / 2 + dir * (48 + Math.Sin(fase * 0.5) * 6) - accesorio.Width / 2);
+                Canvas.SetTop(accesorio, Alto - accesorio.Height - h);
+                bool brinca = h < 16;
+                if (hayAcciones) { hoja = acciones; cuadro = brinca ? 3 : 2; }
+                else cuadro = brinca ? 5 : 4;
+                if (brinca) alza = 10;
+                if (tEstado >= 56)
+                {
+                    estado = Estado.Saltando; tEstado = 0;
+                    Brotar(Arte.OCorazon, -1, Ancho / 2 - 30, arriba, -0.4, -1.1, 28);
+                    Brotar(Arte.OCorazon, -1, Ancho / 2 + 10, arriba - 6, 0.4, -1.3, 28);
+                }
+                break;
+            }
+            case Estado.Saltando:
+                if (hayAcciones && !huevo) { hoja = acciones; cuadro = (tEstado % 10) < 5 ? 2 : 3; }
+                else cuadro = (tEstado % 10) < 5 ? 4 : 5;
+                if (huevo) cuadro = (t / 2) % 2;
+                salto = Math.Sin((tEstado % 10) / 10.0 * Math.PI) * 22;
+                if (tEstado >= 30) { estado = Estado.Quieto; salto = 0; }
+                break;
+            case Estado.Colgando:
+            {
+                // Sigue al cursor, colgando del pellejo.
+                var c = Win.Cursor();
+                if (c.X - cursorAntes > 2) dir = 1; else if (c.X - cursorAntes < -2) dir = -1;
+                cursorAntes = c.X;
+                x = Math.Max(wa.Left - 30, Math.Min(wa.Right - Ancho + 30, c.X - Ancho / 2));
+                double suelo = wa.Bottom - Alto + 4;
+                altura = Math.Max(0, Math.Min(suelo - wa.Top + arriba, suelo - (c.Y - arriba - 6)));
+                hoja = hayReposo ? reposo : null; cuadro = hayReposo ? 6 : (huevo ? 2 + (t / 2) % 2 : 6);
+                break;
+            }
+            case Estado.Cayendo:
+                vy += 1.4; altura -= vy;
+                hoja = hayReposo ? reposo : null; cuadro = hayReposo ? 6 : (huevo ? 0 : 6);
+                if (altura <= 0)
+                {
+                    altura = 0;
+                    caidaFuerte = vy > 11;
+                    Brotar(caidaFuerte ? Arte.OPolvoGrande : Arte.OPolvo, -1, Ancho / 2 - 50, Alto - 26, -0.6, -0.3, 16);
+                    Brotar(caidaFuerte ? Arte.OPolvoGrande : Arte.OPolvo, -1, Ancho / 2 + 22, Alto - 26, 0.6, -0.3, 16);
+                    vy = 0;
+                    if (caidaFuerte) { estado = Estado.Aplastado; tEstado = 0; duracion = 24; }
+                    else estado = Estado.Quieto;
+                }
+                break;
+            case Estado.Aplastado:
+                hoja = hayReposo ? reposo : null; cuadro = hayReposo ? 7 : (huevo ? 0 : 6);
+                if (tEstado >= duracion)
+                {
+                    estado = Estado.Quieto;
+                    if (!huevo && hayAcciones) Pose(acciones, 7, 22, true);   // del susto, tiembla
+                    if (!huevo) Brotar(Arte.OSudor, -1, Ancho / 2 + dir * 22, arriba, dir * 0.3, -0.6, 22);
+                }
+                break;
+            case Estado.Limpiando:
+                // Barre con la escoba delante y salen burbujas.
+                if (huevo) cuadro = (t / 4) % 2; else cuadro = (t / 3) % 2 == 0 ? 0 : 1;
+                conAccesorio = true;
+                accesorio.Source = Arte.Objeto(Arte.OEscoba + (t / 3) % 2);
+                Canvas.SetLeft(accesorio, Ancho / 2 + dir * 44 - accesorio.Width / 2 + ((t / 3) % 2) * 4);
+                Canvas.SetTop(accesorio, Alto - accesorio.Height);
+                if (tEstado % 7 == 1) Brotar(rnd.Next(2) == 0 ? Arte.OBurbuja : Arte.OBurbujaGrande, -1, Ancho / 2 + dir * 30 + rnd.Next(30) - 15, Alto - 30, (rnd.NextDouble() - 0.5) * 0.6, -1.0, 26);
+                if (tEstado >= 30) { estado = Estado.Quieto; Brotar(Arte.OLimpio, -1, Ancho / 2 - 8, arriba, 0, -0.5, 20); }
+                break;
+            case Estado.Corriendo:
+            {
+                // Corre (o vuela) mirando a la derecha; los obstáculos llegan desde la derecha.
+                dir = 1;
+                string h; int c;
+                if (aereo) PasoAire(out h, out c); else PasoTierra(out h, out c);
+                hoja = h; cuadro = c;
+                break;
+            }
+            case Estado.Pose:
+                hoja = poseHoja; cuadro = poseCuadro;
+                if (poseTiembla) bob = (t / 2) % 2;
+                if (tEstado >= duracion) estado = Estado.Quieto;
+                break;
+            case Estado.Eclosion:
+                cuadro = tEstado < 20 ? 2 + (tEstado / 2) % 2 : tEstado < 32 ? 4 : tEstado < 44 ? 5 : 6;
+                if (tEstado >= 44 && (tEstado / 2) % 2 == 0) variante = 3;
+                if (tEstado >= 56) TerminarEvolucion();
+                break;
+            case Estado.Evolucionando:
+                int periodo = tEstado < 30 ? 6 : (tEstado < 55 ? 3 : 1);
+                bool blanco = (tEstado / periodo) % 2 == 0;
+                if (tEstado > 40 && !blanco) e = evoDestino;
+                variante = blanco ? 3 : variante;
+                cuadro = (t / 4) % 2;
+                if (tEstado >= 75) TerminarEvolucion();
+                break;
+        }
+        if (estado != Estado.Saltando) salto = 0;
+        // Si algo la sacó de la carrera (la cargaste, abriste su menú...), se van los obstáculos.
+        if (estado != Estado.Corriendo && obsMuelle.Count > 0) TerminarMuelle(false);
+        if (estado == Estado.Eclosion || estado == Estado.Evolucionando) { e = (estado == Estado.Evolucionando && tEstado > 40 && variante != 3) ? evoDestino : e; hoja = null; }
+
+        var bmp = Arte.Recorte(hoja ?? e.Id, cuadro * 32, 0, 32, 32, variante);
+        if (!ReferenceEquals(img.Source, bmp)) img.Source = bmp;
+        voltear.ScaleX = dir < 0 ? -1 : 1;
+        Canvas.SetLeft(img, (Ancho - img.Width) / 2);
+        Canvas.SetTop(img, arriba - Arte.Px(bob * Fisicos) - salto - alza);
+        var vis = conAccesorio ? Visibility.Visible : Visibility.Collapsed;
+        if (accesorio.Visibility != vis) accesorio.Visibility = vis;
+        MoverParticulas();
+
+        if (burbuja.Visibility == Visibility.Visible)
+        {
+            if (t > burbujaHasta || estado == Estado.Colgando) burbuja.Visibility = Visibility.Collapsed;
+            else
+            {
+                burbuja.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                var bs = burbuja.DesiredSize;
+                Canvas.SetLeft(burbuja, Math.Max(0, Math.Min(Ancho - bs.Width, (Ancho - bs.Width) / 2 + 12)));
+                Canvas.SetTop(burbuja, Math.Max(0, Alto - img.Height * 0.8 - bs.Height - salto - alza));
+            }
+        }
+        Colocar();
+        if (t % 30 == 0) Win.RecogerBasura();   // cada ~2 s
+    }
+
+    // "<especie>_<sufijo>" sin armar el texto en cada cuadro (cada texto nuevo es basura que hace crecer la memoria).
+    string idHojas;
+    readonly Dictionary<string, string> nombresHoja = new Dictionary<string, string>();
+    string HojaDe(string sufijo)
+    {
+        if (idHojas != D.Id) { idHojas = D.Id; nombresHoja.Clear(); }
+        string n;
+        if (!nombresHoja.TryGetValue(sufijo, out n)) nombresHoja[sufijo] = n = D.Id + "_" + sufijo;
+        return n;
+    }
+
+    // Qué hace cuando se aburre de estar parada.
+    void Elegir(bool hayReposo, bool hayAcciones)
+    {
+        int r = rnd.Next(100);
+        tEstado = 0;
+        if (D.Enfermo && hayAcciones && r < 30) { Pose(D.Id + "_acciones", 4, 14, false); return; }   // estornudo
+        if (hayReposo && r < 20) { estado = Estado.Sentado; duracion = 80 + rnd.Next(160); return; }
+        if (hayReposo && r < 28 && D.Energia < 70) { estado = Estado.Bostezando; return; }
+        if (hayReposo && r < 36 && D.Animo >= 60 && !D.Enfermo) { estado = Estado.Bailando; duracion = 50 + rnd.Next(40); return; }
+        if (r < 42 && D.Animo >= 40 && !D.Enfermo && !EsDeNoche() && Arte.Tiene("objetos"))
+        { estado = Estado.Persiguiendo; duracion = 70 + rnd.Next(80); dir = rnd.Next(2) == 0 ? -1 : 1; return; }
+        // A ratos (más o menos cada 2-3 minutos que está sin hacer nada) se pone a correr en el muelle o a volar en las nubes.
+        if ((r == 42 || r == 43) && CorrerEnMuelle(false, -1) == null) return;
+        estado = Estado.Caminando; pasos = 25 + rnd.Next(90); dir = rnd.Next(2) == 0 ? -1 : 1;
+    }
+
+    void Avanzar(double vel)
+    {
+        var wa = SystemParameters.WorkArea;
+        x += dir * vel;
+        if (x < wa.Left - 30) { x = wa.Left - 30; dir = 1; }
+        if (x > wa.Right - Ancho + 30) { x = wa.Right - Ancho + 30; dir = -1; }
+    }
+
+    // Voltea a ver el cursor cuando anda cerca.
+    void MirarCursor()
+    {
+        if (t % 6 != 0) return;
+        var c = Win.Cursor();
+        double dx = c.X - (Left + Ancho / 2);
+        if (Math.Abs(dx) > 25 && Math.Abs(dx) < 260 && c.Y > Top - 220) dir = dx > 0 ? 1 : -1;
+    }
+
+    void Pose(string hoja, int cuadro, int ticks, bool tiembla)
+    {
+        if (arrastrando) return;
+        estado = Estado.Pose; tEstado = 0; poseHoja = hoja; poseCuadro = cuadro; duracion = ticks; poseTiembla = tiembla;
+    }
+
+    // Vuelve a quieta, salvo que la estés cargando o vaya cayendo.
+    void Calmar() { if (estado != Estado.Colgando && estado != Estado.Cayendo) estado = Estado.Quieto; }
+
+    void Soltar()
+    {
+        bool cargaba = arrastrando;
+        apretado = false; arrastrando = false;
+        if (img.IsMouseCaptured) img.ReleaseMouseCapture();
+        if (cargaba) { estado = Estado.Cayendo; tEstado = 0; vy = 0; }
+    }
+
+    void Saludar()
+    {
+        if (arrastrando || D.Esp.Etapa == 0) return;
+        if (Arte.Tiene(D.Id + "_acciones")) Pose(D.Id + "_acciones", 5, 32, false);
+        else { estado = Estado.Saltando; tEstado = 0; }
+        Brotar(Arte.OCorazon, -1, Ancho / 2 + dir * 16, Alto - img.Height - 4, dir * 0.3, -1.2, 28);
+        if (Ajustes.Frases) Decir(regresos[rnd.Next(regresos.Length)], 70);
+    }
+    static readonly string[] regresos = { "¡Volviste! Qué gusto", "¡Hola de nuevo! ¡Ánimo!", "¡Aquí estás! A darle", "Te extrañé. ¡Vamos!" };
+
+    // ------------------------------------------------------------ frases de ánimo
+    static readonly string[] frasesAnimo = {
+        "¡Ánimo!", "¡Lo haces muy bien!", "Enfócate, tú puedes", "Todo pasa", "¡Eres el mejor!",
+        "¡Tú puedes con esto!", "Un paso a la vez", "Respira hondo", "Vas por buen camino", "Confía en ti",
+        "Cada intento cuenta", "¡Échale ganas!", "Eres más fuerte de lo que crees", "Tu esfuerzo vale la pena",
+        "Aquí estoy contigo", "Lo difícil también se termina", "Un error no te define", "Paso a pasito se llega lejos",
+        "¡Qué bien trabajas!", "Ya casi, ¡sigue así!", "Me da gusto verte", "Hoy lo vas a lograr",
+        "Si te cansas, descansa, pero no te rindas", "Eres capaz de mucho", "¡Vamos, campeón!", "Sonríe, lo haces bien" };
+    readonly List<int> bolsaFrases = new List<int>();    // salen todas antes de repetir
+    int minutosSeguidos;                                  // minutos seguidos que llevas en la PC
+
+    string FraseDeAnimo()
+    {
+        // A veces, una según la hora.
+        int h = DateTime.Now.Hour;
+        if (rnd.Next(5) == 0)
+        {
+            if (h >= 6 && h < 12) return "¡Buenos días! Hoy sale bien";
+            if (h >= 14 && h < 18) return "Ya vas a media tarde, ¡sigue así!";
+            if (h >= 21 || h < 2) return "No te desveles mucho, mañana sigues";
+        }
+        if (bolsaFrases.Count == 0) for (int i = 0; i < frasesAnimo.Length; i++) bolsaFrases.Add(i);
+        int k = rnd.Next(bolsaFrases.Count), f = bolsaFrases[k];
+        bolsaFrases.RemoveAt(k);
+        return frasesAnimo[f];
+    }
+
+    // Te dice una frase de ánimo (o la que se le pase), saluda con la mano y le sale un corazón.
+    public string Animarte(bool pedida, string frase)
+    {
+        if (D.Esp.Etapa == 0) return "Todavía es un huevo.";
+        if (oculta || peleando || EnBatalla) return "Ahora no puede.";
+        Decir(frase ?? FraseDeAnimo(), 95);
+        if (!arrastrando && (estado == Estado.Quieto || estado == Estado.Sentado || estado == Estado.Caminando))
+        {
+            if (Arte.Tiene(HojaDe("acciones")) && !D.Durmiendo) Pose(HojaDe("acciones"), 5, 30, false);
+        }
+        Brotar(Arte.OCorazon, -1, Ancho / 2 + dir * 16, Alto - img.Height - 4, dir * 0.3, -1.2, 28);
+        return null;
+    }
+
+    // ------------------------------------------------------------ partículas (notas, corazones, polvo, luciérnagas)
+    // Máximo 8 a la vez; cada una es una imagen de 16x16 de objetos.png que flota y se desvanece.
+    void Brotar(int a, int b, double px, double py, double vx, double vy, int vida)
+    {
+        if (particulas.Count >= 8 || oculta || !Arte.Tiene(Arte.HojaObjeto(a))) return;
+        var im = Arte.Imagen(Arte.Objeto(a), 2);
+        im.IsHitTestVisible = false;
+        var p = new Particula { I = im, X = px, Y = py, Vx = vx, Vy = vy, Max = vida, A = a, B = b };
+        Canvas.SetLeft(im, px); Canvas.SetTop(im, py);
+        lienzo.Children.Insert(lienzo.Children.IndexOf(burbuja), im);
+        particulas.Add(p);
+    }
+
+    void MoverParticulas()
+    {
+        for (int i = particulas.Count - 1; i >= 0; i--)
+        {
+            var p = particulas[i];
+            if (++p.Vida >= p.Max) { lienzo.Children.Remove(p.I); particulas.RemoveAt(i); continue; }
+            p.X += p.Vx; p.Y += p.Vy;
+            var bmp = Arte.Objeto(p.B >= 0 && (p.Vida / 4) % 2 == 1 ? p.B : p.A);
+            if (!ReferenceEquals(p.I.Source, bmp)) p.I.Source = bmp;
+            double op = Math.Min(1, (p.Max - p.Vida) / 8.0);
+            if (p.I.Opacity != op) p.I.Opacity = op;
+            Canvas.SetLeft(p.I, p.X); Canvas.SetTop(p.I, p.Y);
+        }
+    }
+
+    void Colocar()
+    {
+        var wa = SystemParameters.WorkArea;
+        double l = Math.Round(x), tp = Math.Round(wa.Bottom - Alto + 4 - altura);   // apoyada sobre el borde del muelle
+        Win.Mover(this, hwnd, l, tp, ref ultL, ref ultT);
+    }
+    double ultL = double.NaN, ultT = double.NaN;
+
+    // ------------------------------------------------------------ burbujas
+    public void Decir(string texto, int ticks)
+    {
+        var tb = Arte.Texto(texto, 12, Arte.K);
+        tb.MaxWidth = Ancho - 16; tb.TextWrapping = TextWrapping.Wrap; tb.TextAlignment = TextAlignment.Center;
+        burbuja.Child = tb; burbuja.Visibility = Visibility.Visible; burbujaHasta = t + ticks;
+    }
+
+    public void DecirIcono(int icono, int ticks)
+    {
+        burbuja.Child = Arte.Imagen(Arte.Icono(icono), 2);
+        burbuja.Visibility = Visibility.Visible; burbujaHasta = t + ticks;
+    }
+
+    // ------------------------------------------------------------ popó
+    void CrearCaca(double cx)
+    {
+        var im = Arte.Imagen(Arte.Icono(Arte.ICaca), 2);
+        var w = new Window
+        {
+            WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent,
+            ShowInTaskbar = false, Topmost = true, ResizeMode = ResizeMode.NoResize, Width = im.Width, Height = im.Height, ShowActivated = false,
+            Opacity = Ajustes.Alfa
+        };
+        im.Cursor = Cursors.Hand; im.ToolTip = "Clic para limpiar";
+        w.Content = im; w.Tag = cx;
+        var wa = SystemParameters.WorkArea;
+        w.Left = Math.Max(wa.Left, Math.Min(wa.Right - im.Width, cx)); w.Top = wa.Bottom - im.Height + 2;
+        im.MouseLeftButtonUp += (s, e) => LimpiarUna(w);
+        w.SourceInitialized += (s, e) => Win.SinFoco(w);
+        ventanasCaca.Add(w);
+        if (!oculta) w.Show();
+    }
+
+    // Si el muelle o la resolución cambian, las popós se reacomodan al nuevo borde.
+    void RecolocarCacas()
+    {
+        var wa = SystemParameters.WorkArea;
+        foreach (var w in ventanasCaca)
+        {
+            w.Left = Math.Max(wa.Left, Math.Min(wa.Right - w.Width, (double)w.Tag));
+            w.Top = wa.Bottom - w.Height + 2;
+        }
+    }
+
+    // ------------------------------------------------------------ equipo: reserva, intercambio y huevos
+    public List<KeyValuePair<string, Datos>> Reserva()
+    {
+        var r = new List<KeyValuePair<string, Datos>>();
+        try
+        {
+            if (Directory.Exists(DirReserva))
+                foreach (var f in Directory.GetFiles(DirReserva, "*.txt"))
+                {
+                    var d = Datos.LeerArchivo(f);
+                    if (d != null) r.Add(new KeyValuePair<string, Datos>(f, d));
+                }
+        }
+        catch (Exception ex) { Log("error: no pude leer la reserva: " + ex.Message); }
+        r.Sort((a, b) => b.Value.Nivel != a.Value.Nivel ? b.Value.Nivel.CompareTo(a.Value.Nivel) : b.Value.Esp.Etapa.CompareTo(a.Value.Esp.Etapa));
+        return r;
+    }
+
+    // A la reserva va limpia y despierta; ahí no le da hambre ni envejece.
+    void GuardarEnReserva(Datos d)
+    {
+        Directory.CreateDirectory(DirReserva);
+        d.Cacas.Clear(); d.MinCacaSucia = 0; d.Durmiendo = false; d.OcultoHasta = DateTime.MinValue;
+        d.Guardar(Path.Combine(DirReserva, DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + "_" + d.Id + ".txt"));
+    }
+
+    // Lo que estuvo guardada no cuenta: sus relojes de edad y evolución se corren ese tiempo.
+    static void Descongelar(Datos d)
+    {
+        var pausa = DateTime.Now - d.Guardado;
+        if (pausa.TotalSeconds > 0) { d.Nacio += pausa; d.UltimaEvo += pausa; }
+        d.DespiertoHasta = DateTime.MinValue; d.OcultoHasta = DateTime.MinValue; d.Durmiendo = false;
+    }
+
+    // Pone otra mascota en pantalla. La colección (álbum) es de todo el equipo: se suma.
+    void Poner(Datos nuevo, string saludo)
+    {
+        foreach (var a in D.Album) nuevo.Anotar(a);
+        foreach (var w in ventanasCaca.ToArray()) w.Close();
+        ventanasCaca.Clear();
+        D = nuevo;
+        estado = Estado.Quieto; siesta = false; tEstado = 0;
+        Arte.Olvidar(D.Id);
+        Decir(saludo, 60);
+        Guardar();
+        Despues(2000, Win.Adelgazar);
+    }
+
+    public string Intercambiar(string ruta)
+    {
+        var entra = Datos.LeerArchivo(ruta);
+        if (entra == null) return "No pude leer esa mascota.";
+        Descongelar(entra);
+        Log(string.Format("intercambio: guarda {0} nivel {1}, saca {2} nivel {3}", D.Id, D.Nivel, entra.Id, entra.Nivel));
+        GuardarEnReserva(D);
+        Poner(entra, "¡Hola de nuevo!");
+        try { File.Delete(ruta); } catch (Exception ex) { Log("error: no pude quitar de la reserva: " + ex.Message); }
+        return null;
+    }
+
+    // Liberar no borra: la mueve a reserva\liberadas por si te arrepientes.
+    public void Liberar(string ruta)
+    {
+        try
+        {
+            var dir = Path.Combine(DirReserva, "liberadas");
+            Directory.CreateDirectory(dir);
+            File.Move(ruta, Path.Combine(dir, Path.GetFileName(ruta)));
+            Log("liberada " + Path.GetFileName(ruta));
+        }
+        catch (Exception ex) { Log("error: no pude liberar: " + ex.Message); }
+    }
+
+    // Elegir entre 3 huevos. guardarActual = la mascota de ahora pasa a la reserva (desde la colección).
+    public void PedirHuevo(bool guardarActual)
+    {
+        MenuAbierto = true;
+        var lineas = Datos.TresLineas();
+        bool elegido = false;
+        var w = new ElegirHuevo(lineas, guardarActual, linea =>
+        {
+            elegido = true;
+            Log(string.Format("huevo elegido: {0} (de {1})", linea, string.Join(", ", lineas)));
+            HuevoElegido(linea, guardarActual);
+        });
+        w.Closed += (s, e) =>
+        {
+            MenuAbierto = false;
+            // Primera vez: si cierras sin elegir, sale uno de los 3 al azar.
+            if (!elegido && !guardarActual) Poner(Datos.NuevoHuevo(1, lineas[new Random().Next(lineas.Length)]), "¡Un huevo!");
+            eligiendo = false;
+            Vigilar();
+        };
+        w.Show(); w.Activate();
+    }
+
+    public void HuevoElegido(string linea, bool guardarActual)
+    {
+        int gen = guardarActual ? D.Generacion + 1 : 1;
+        if (guardarActual) GuardarEnReserva(D);
+        Poner(Datos.NuevoHuevo(gen, linea), "¡Un huevo!");
+    }
+
+    // Prueba del equipo sin ventanas (corre en una copia de la carpeta: Mascota.exe --prueba-equipo).
+    // Dibuja cada animación de reposo en vista_reposo.png (correr en una carpeta aparte: crea su propia partida).
+    public static void ProbarReposo()
+    {
+        var m = new Mascota();
+        m.anim.Stop(); m.vida.Stop(); m.vigia.Stop();
+        var fotos = new List<KeyValuePair<string, BitmapSource>>();
+        Action<string, string, Estado, int, Action> foto = (titulo, id, est, ticks, prep) =>
+        {
+            foreach (var p in m.particulas) m.lienzo.Children.Remove(p.I);
+            m.particulas.Clear();
+            m.D.Id = id; m.D.Durmiendo = false; m.D.Enfermo = false; m.dir = 1; m.arrastrando = false;
+            m.estado = est; m.tEstado = 0; m.duracion = 9999; m.altura = 0;
+            if (prep != null) prep();
+            for (int i = 0; i < ticks; i++) m.Animar();
+            m.lienzo.Measure(new Size(Ancho, Alto)); m.lienzo.Arrange(new Rect(0, 0, Ancho, Alto)); m.lienzo.UpdateLayout();
+            var rtb = new RenderTargetBitmap((int)Ancho, (int)Alto, 96, 96, PixelFormats.Pbgra32);
+            var fondo = new Border { Width = Ancho, Height = Alto, Background = new SolidColorBrush(Arte.Hex("2B3A55")) };
+            fondo.Measure(new Size(Ancho, Alto)); fondo.Arrange(new Rect(0, 0, Ancho, Alto));
+            rtb.Render(fondo); rtb.Render(m.lienzo); rtb.Freeze();
+            fotos.Add(new KeyValuePair<string, BitmapSource>(titulo + " (" + m.estado + ")", rtb));
+        };
+        string b = "brasa_2_brasito", a = "marea_2_aletin", h = "marea_0_huevo";
+        foto("sentado", b, Estado.Sentado, 3, null);
+        foto("bostezo", a, Estado.Bostezando, 10, null);
+        foto("se estira", a, Estado.Bostezando, 26, null);
+        foto("baile", b, Estado.Bailando, 20, null);
+        foto("mariposa", a, Estado.Persiguiendo, 12, null);
+        foto("come", b, Estado.Comiendo, 8, () => m.golosina = false);
+        foto("plato vacío", b, Estado.Comiendo, 28, () => m.golosina = false);
+        foto("galleta", a, Estado.Comiendo, 8, () => m.golosina = true);
+        foto("pelota arriba", b, Estado.Jugando, 10, null);
+        foto("pelota abajo", b, Estado.Jugando, 21, null);
+        foto("colgando", a, Estado.Colgando, 2, () => m.arrastrando = true);
+        foto("aplastado", b, Estado.Aplastado, 3, () => { m.duracion = 24; m.arrastrando = false; });
+        foto("cae y aterriza", b, Estado.Cayendo, 16, () => m.altura = 150);
+        foto("huevo brinca", h, Estado.Quieto, 1, () => { m.truco = 1; m.trucoHasta = m.t + 14; });
+        foto("huevo gira", h, Estado.Quieto, 1, () => { m.truco = 2; m.trucoHasta = m.t + 14; });
+        foto("huevo colgando", h, Estado.Colgando, 2, () => m.arrastrando = true);
+        foto("dormida", b, Estado.Quieto, 1, () => { m.D.Durmiendo = true; m.t = 59; m.Brotar(Arte.OLuciernaga, Arte.OLuciernaga + 1, 20, 30, 0, 0, 90); });
+        foto("pixi colgando", "brasa_1_pixi", Estado.Colgando, 2, () => m.arrastrando = true);
+        foto("barre", "bosque_2_hojito", Estado.Limpiando, 9, null);
+        foto("curada", "tormenta_2_voltin", Estado.Quieto, 4, () => m.Curar());
+        foto("sube de nivel", "brasa_3_dracoryx", Estado.Saltando, 4, () => m.Festejar(Arte.OFlechaNivel));
+        foto("estornudo", "marea_3_coralix", Estado.Pose, 2, () => { m.poseHoja = "marea_3_coralix_acciones"; m.poseCuadro = 4; });
+        foto("saludo", "bosque_3_silvacorn", Estado.Pose, 2, () => { m.poseHoja = "bosque_3_silvacorn_acciones"; m.poseCuadro = 5; });
+        foto("frase corta", "brasa_3_dracoryx", Estado.Quieto, 3, () => m.Animarte(true, "¡Eres el mejor!"));
+        foto("frase larga", "brasa_3_dracoryx", Estado.Quieto, 3, () => m.Animarte(true, "Si te cansas, descansa, pero no te rindas"));
+        foto("frase al azar", "marea_3_coralix", Estado.Quieto, 3, () => m.Animarte(true, null));
+
+        var grid = new UniformGrid { Columns = 6, Background = new SolidColorBrush(Arte.Hex("101010")) };
+        foreach (var f in fotos)
+        {
+            var sp = new StackPanel { Margin = new Thickness(4) };
+            sp.Children.Add(new Image { Source = f.Value, Width = Ancho, Height = Alto });
+            sp.Children.Add(Arte.Texto(f.Key, 11, Colors.White));
+            grid.Children.Add(sp);
+        }
+        grid.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); grid.Arrange(new Rect(grid.DesiredSize)); grid.UpdateLayout();
+        var r = new RenderTargetBitmap((int)grid.ActualWidth, (int)grid.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        r.Render(grid);
+        var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(r));
+        using (var fs = File.Create(Path.Combine(Dir, "vista_reposo.png"))) enc.Save(fs);
+        File.WriteAllText(Path.Combine(Dir, "prueba_reposo.txt"), "RAM " + (System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576) + " MB, partículas " + m.particulas.Count);
+    }
+
+    public static void ProbarEquipo()
+    {
+        var r = new List<string>();
+        Action<bool, string> ok = (cond, que) => r.Add((cond ? "OK    " : "FALLA ") + que);
+        var m = new Mascota();
+        ok(m.origen == "nuevo", "sin partida = huevo a elegir");
+        m.D.Album.Clear();
+        m.HuevoElegido("marea", false);
+        ok(m.D.Id == "marea_0_huevo" && File.Exists(RutaDatos), "elegir huevo Marea la primera vez");
+        m.D.Id = "marea_2_aletin"; m.D.Nivel = 4; m.D.Anotar("marea_1_gotin"); m.D.Anotar("marea_2_aletin");
+        m.HuevoElegido("brasa", true);
+        var res = m.Reserva();
+        ok(m.D.Id == "brasa_0_huevo" && res.Count == 1 && res[0].Value.Id == "marea_2_aletin" && res[0].Value.Nivel == 4, "huevo nuevo manda a Aletín Lv4 a la reserva");
+        ok(m.D.Album.Contains("marea_2_aletin") && m.D.Album.Contains("brasa_0_huevo") && m.D.Album.Count == 4, "el álbum se conserva y suma (4)");
+        // Simula que Aletín lleva 5 h en la reserva.
+        var lineas = File.ReadAllLines(res[0].Key);
+        for (int i = 0; i < lineas.Length; i++)
+            if (lineas[i].StartsWith("guardado=")) lineas[i] = "guardado=" + DateTime.Now.AddHours(-5).ToString("s", CultureInfo.InvariantCulture);
+        File.WriteAllLines(res[0].Key, lineas);
+        var nacioAntes = Datos.LeerArchivo(res[0].Key).Nacio;
+        m.Intercambiar(res[0].Key);
+        res = m.Reserva();
+        ok(m.D.Id == "marea_2_aletin" && res.Count == 1 && res[0].Value.Id == "brasa_0_huevo", "sacar a Aletín guarda el huevo Brasa");
+        ok(Math.Abs((m.D.Nacio - nacioAntes).TotalHours - 5) < 0.05, "las 5 h en la reserva no cuentan para su edad");
+        // El ícono junto al reloj se arma con la especie actual (huevo, la que sale de la reserva...).
+        ok(Bandeja.Probar("brasa_0_huevo") && Bandeja.Probar(m.D.Id), "ícono de la bandeja para el huevo Brasa y para " + m.D.Id);
+        ok(Bandeja.CrearIcono("no_existe", 16) == IntPtr.Zero, "sin sprite no hay ícono (usa el de siempre)");
+        // El mismo camino de la copia normal: cambia el ícono al eclosionar, evolucionar y cambiar de mascota.
+        string fallaBandeja = Bandeja.ProbarCambios(m, new[] { "brasa_0_huevo", "brasa_1_pixi", "brasa_2_brasito", "marea_2_aletin" });
+        ok(fallaBandeja == null, "la bandeja cambia de ícono y destruye el viejo" + (fallaBandeja == null ? "" : " (" + fallaBandeja + ")"));
+        m.D.Set = new List<string> { "marea:0", "brasa:1", "marea:1", "tormenta:3" };
+        var set = m.D.SetActivo();
+        ok(set.Count == 2 && set[0].Clave == "marea:0" && set[1].Clave == "marea:1", "el set ignora ataques no desbloqueados (" + string.Join(",", set.ConvertAll(x => x.Clave).ToArray()) + ")");
+        m.Liberar(res[0].Key);
+        ok(m.Reserva().Count == 0 && Directory.GetFiles(Path.Combine(DirReserva, "liberadas")).Length == 1, "liberar la mueve a reserva\\liberadas");
+        m.Guardar();
+        var leido = Datos.LeerArchivo(RutaDatos);
+        ok(leido != null && leido.Id == "marea_2_aletin" && leido.Set.Count == 4 && leido.Album.Count == 4, "la partida (con set y álbum) se guarda y se vuelve a leer");
+        File.WriteAllLines(Path.Combine(Dir, "prueba_equipo.txt"), r.ToArray());
+    }
+
+    void AbrirVentana(Window w)
+    {
+        MenuAbierto = true;
+        w.Closed += (s, e) => { MenuAbierto = false; Dispatcher.BeginInvoke((Action)Win.Adelgazar, DispatcherPriority.ApplicationIdle); };
+        w.Show(); w.Activate();
+    }
+    public void AbrirColeccion() { AbrirVentana(new Coleccion(this, D, Reserva())); }
+    public void AbrirAtaques() { AbrirVentana(new AtaquesVentana(this, D)); }
+    public void CambiarSet(List<string> set) { D.Set = set; Guardar(); DecirIcono(Arte.IEspada, 30); }
+
+    void LimpiarUna(Window w)
+    {
+        ventanasCaca.Remove(w); D.Cacas.Remove((double)w.Tag); w.Close();
+        if (D.Cacas.Count == 0) D.MinCacaSucia = 0;
+        DecirIcono(Arte.IBrillo, 20);
+        Barrer();
+        Guardar();
+    }
+
+    public void LimpiarTodo()
+    {
+        foreach (var w in ventanasCaca.ToArray()) w.Close();
+        ventanasCaca.Clear(); D.Cacas.Clear(); D.MinCacaSucia = 0;
+        DecirIcono(Arte.IBrillo, 30); Barrer(); Guardar();
+    }
+
+    void Barrer()
+    {
+        if (arrastrando || D.Durmiendo || estado == Estado.Evolucionando || estado == Estado.Eclosion || !Arte.Tiene("objetos2")) return;
+        estado = Estado.Limpiando; tEstado = 0;
+    }
+
+    // Lluvia de festejo: confeti y lo que toque (trofeo, flecha de nivel, medalla).
+    void Festejar(int premio)
+    {
+        double y = Alto - img.Height - 10;
+        Brotar(Arte.OConfeti, Arte.OConfeti + 1, Ancho / 2 - 60, y, 0.5, -0.9, 34);
+        Brotar(Arte.OConfeti + 1, Arte.OConfeti, Ancho / 2 + 30, y, -0.5, -1.0, 34);
+        if (premio >= 0) Brotar(premio, -1, Ancho / 2 - 14, y - 6, 0, -0.8, 40);
+    }
+
+    // ------------------------------------------------------------ acciones del menú
+    public string Comer()
+    {
+        if (D.Durmiendo) return "Está dormido...";
+        if (D.Hambre >= 95) { D.Peso = Math.Min(99, D.Peso + 1); D.Animo = Datos.Lim(D.Animo - 3); Decir("¡Ya no puedo más!", 30); return null; }
+        D.Hambre = Datos.Lim(D.Hambre + 25); D.Peso = Math.Min(99, D.Peso + 1);
+        golosina = false; estado = Estado.Comiendo; tEstado = 0; DecirIcono(Arte.ICarne, 30); Guardar(); return null;
+    }
+
+    public string Golosina()
+    {
+        if (D.Durmiendo) return "Está dormido...";
+        D.Animo = Datos.Lim(D.Animo + 20); D.Hambre = Datos.Lim(D.Hambre + 5); D.Peso = Math.Min(99, D.Peso + 2);
+        golosina = true; estado = Estado.Comiendo; tEstado = 0; DecirIcono(Arte.IGolosina, 30); Guardar(); return null;
+    }
+
+    public string Jugar()
+    {
+        if (D.Durmiendo) return "Está dormido...";
+        if (D.Energia < 10) return "Está muy cansado.";
+        D.Animo = Datos.Lim(D.Animo + 15); D.Energia = Datos.Lim(D.Energia - 8); D.Hambre = Datos.Lim(D.Hambre - 5);
+        if (D.Peso > 5 && rnd.Next(2) == 0) D.Peso--;
+        estado = Arte.Tiene("objetos") ? Estado.Jugando : Estado.Saltando; tEstado = 0; DecirIcono(Arte.ICorazon, 30); Guardar(); return null;
+    }
+
+    public void Curar()
+    {
+        D.Enfermo = false; D.MinEnfermo = 0; Decir("¡Me siento mejor!", 35);
+        double y = Alto - img.Height;
+        Brotar(Arte.OPastilla, -1, Ancho / 2 + dir * 30, y + 10, -dir * 0.6, -0.2, 18);
+        Brotar(Arte.OCruz, -1, Ancho / 2 - 40, y, 0, -0.7, 34);
+        Brotar(Arte.OCorazonMas, -1, Ancho / 2 + 16, y - 4, 0.2, -0.9, 34);
+        if (estado == Estado.Quieto) { estado = Estado.Saltando; tEstado = 0; }
+        Guardar();
+    }
+
+    public void Luz()
+    {
+        siesta = false;
+        if (D.Durmiendo) { D.Durmiendo = false; D.DespiertoHasta = DateTime.Now.AddMinutes(30); DecirIcono(Arte.ISol, 30); Brotar(Arte.OReloj, -1, Ancho / 2 + dir * 24, Alto - img.Height - 8, 0, -0.6, 26); }
+        else { D.Durmiendo = true; D.DespiertoHasta = DateTime.MinValue; Calmar(); Brotar(Arte.OLuna, -1, Ancho / 2 - 50, Alto - img.Height - 6, 0, -0.4, 40); }
+        Guardar();
+    }
+
+    public void Ocultar(int minutos) { D.OcultoHasta = DateTime.Now.AddMinutes(minutos); Guardar(); Vigilar(); }
+
+    // ------------------------------------------------------------ desde el ícono de la bandeja
+    public bool Escondida { get { return DateTime.Now < D.OcultoHasta; } }
+    public void Mostrar() { D.OcultoHasta = DateTime.MinValue; Guardar(); Vigilar(); if (!oculta) DecirIcono(Arte.IFeliz, 40); }
+    public void Apagar() { Log("apagada desde la bandeja"); Close(); }
+    public void CambiarTamano(int fisicos)
+    {
+        Fisicos = Ajustes.Tamano = fisicos; Ajustes.Guardar();
+        Log("tamaño: " + fisicos + (PeleaEscritorio.Actual != null ? " (en pelea)" : estado == Estado.Corriendo ? " (corriendo)" : ""));
+        // Si está peleando, el luchador (y todo lo de la pelea) cambia al momento.
+        if (PeleaEscritorio.Actual != null) PeleaEscritorio.Actual.CambiarEscala(fisicos / 3.0);
+        // Si está corriendo o volando, termina la carrera (los obstáculos y carriles eran del tamaño anterior); si iba arriba, cae.
+        if (estado == Estado.Corriendo) { if (altura > 0) { estado = Estado.Cayendo; vy = 0; } TerminarMuelle(false); }
+        AjustarMedidas();
+        Animar();
+    }
+
+    // Transparencia: la mascota, sus cacas y la pelea en curso cambian al momento.
+    public void CambiarOpacidad(int opacidad)
+    {
+        Ajustes.Opacidad = Math.Max(30, Math.Min(100, opacidad)); Ajustes.Guardar();
+        Opacity = Ajustes.Alfa;
+        foreach (var w in ventanasCaca) w.Opacity = Ajustes.Alfa;
+        if (PeleaEscritorio.Actual != null) PeleaEscritorio.Actual.CambiarOpacidad(Ajustes.Alfa);
+    }
+
+    // La ventana deja espacio alrededor del sprite para la burbuja y las partículas.
+    void AjustarMedidas()
+    {
+        double l = Arte.Px(32 * Fisicos);
+        Ancho = Math.Max(160, Math.Round(l + 64)); Alto = Math.Max(150, Math.Round(l + 54));
+        Width = Ancho; Height = Alto;
+        img.Width = img.Height = l;
+        Colocar();
+    }
+
+    public void TrasBatalla(bool gano, bool huyo, int xp)
+    {
+        EnBatalla = false;
+        if (huyo) D.Energia = Datos.Lim(D.Energia - 5);
+        else if (gano)
+        {
+            D.Victorias++; D.Xp += xp; D.Animo = Datos.Lim(D.Animo + 10); D.Energia = Datos.Lim(D.Energia - 10); D.Hambre = Datos.Lim(D.Hambre - 8);
+            bool subio = false;
+            while (D.Xp >= D.XpParaSubir) { D.Xp -= D.XpParaSubir; D.Nivel++; subio = true; }
+            if (subio) { Decir("¡Subí a nivel " + D.Nivel + "!", 60); Festejar(Arte.OFlechaNivel); } else { DecirIcono(Arte.ITrofeo, 35); Festejar(Arte.OTrofeo); }
+            estado = Estado.Saltando; tEstado = 0;
+        }
+        else { D.Derrotas++; D.Animo = Datos.Lim(D.Animo - 15); D.Energia = Datos.Lim(D.Energia - 20); DecirIcono(Arte.ITriste, 40); }
+        Guardar();
+        Arte.Olvidar(D.Id);
+        Dispatcher.BeginInvoke((Action)Win.Adelgazar, DispatcherPriority.ApplicationIdle);
+    }
+
+    public void AbrirMenu()
+    {
+        if (MenuAbierto || EnBatalla || estado == Estado.Evolucionando || estado == Estado.Eclosion) return;
+        MenuAbierto = true;
+        var m = new MenuMascota(this);
+        m.Closed += (s, e) => { MenuAbierto = false; Dispatcher.BeginInvoke((Action)Win.Adelgazar, DispatcherPriority.ApplicationIdle); };
+        var wa = SystemParameters.WorkArea;
+        m.Loaded += (s, e) =>
+        {
+            double l = Left + Ancho / 2 - m.ActualWidth / 2;
+            m.Left = Math.Max(wa.Left + 4, Math.Min(wa.Right - m.ActualWidth - 4, l));
+            m.Top = Top + Alto - img.Height - m.ActualHeight - 8;
+        };
+        m.Show(); m.Activate();
+    }
+
+    public void AbrirBatalla()
+    {
+        EnBatalla = true; D.Durmiendo = false;
+        var b = new Batalla(this, D, rnd);
+        b.Show(); b.Activate();
+    }
+
+    // ------------------------------------------------------------ esconderse con juegos a pantalla completa
+    void Vigilar()
+    {
+        // Alguien abrió Mascota.exe otra vez: que aparezca ya.
+        if (Senal != null && Senal.WaitOne(0)) { D.OcultoHasta = DateTime.MinValue; DecirIcono(Arte.IFeliz, 40); Guardar(); }
+        // El ícono junto al reloj sigue a la especie actual (nace, evoluciona o cambias de mascota).
+        if (bandeja != null) bandeja.Actualizar();
+        // Volviste a la PC: se despierta de la siesta (de noche sigue dormida).
+        if (siesta && Win.InactivoMs() < 5000)
+        {
+            siesta = false;
+            if (!EsDeNoche()) { D.Durmiendo = false; DecirIcono(Arte.ISol, 30); Saludar(); }
+        }
+        bool ocultar = eligiendo || DateTime.Now < D.OcultoHasta || Win.HayPantallaCompleta(new WindowInteropHelper(this).Handle);
+        // Un juego o video a pantalla completa corta la pelea en el escritorio.
+        if (ocultar && PeleaEscritorio.Actual != null) PeleaEscritorio.Actual.Terminar(true);
+        if (ocultar && estado == Estado.Corriendo) TerminarMuelle(false);
+        if (ocultar != oculta)
+        {
+            oculta = ocultar;
+            foreach (var w in ventanasCaca) { if (ocultar) w.Hide(); else w.Show(); }
+        }
+        // Oculta (o peleando con su luchador) no anima nada: cero CPU mientras juegas.
+        bool yo = ocultar || peleando;
+        var vis = yo ? Visibility.Hidden : Visibility.Visible;
+        if (Visibility != vis) Visibility = vis;
+        if (yo && anim.IsEnabled) anim.Stop(); else if (!yo && !anim.IsEnabled) anim.Start();
+    }
+
+    // ------------------------------------------------------------ pelea en el escritorio
+    // Si es una adulta con hojas de pelea y está en forma, pelea ella; si no, mira cómo pelean dos salvajes.
+    public string EmpezarPelea(bool pedida)
+    {
+        if (PeleaEscritorio.Actual != null) return "Ya hay una pelea.";
+        // No se cruza con la carrera del muelle: la salvaje espera a otra vez; si tú pides el duelo, deja de correr.
+        if (estado == Estado.Corriendo) { if (!pedida) return null; TerminarMuelle(false); }
+        if (EnBatalla || oculta || eligiendo || arrastrando || altura > 0 || estado == Estado.Evolucionando || estado == Estado.Eclosion) return pedida ? "Ahora no puede." : null;
+        if (!pedida && MenuAbierto) return null;
+        var lista = Pelea.Luchadores();
+        if (lista.Count < 2) return pedida ? "Faltan las hojas de pelea en sprites\\." : null;
+        bool puede = D.Esp.Etapa >= 3 && Pelea.Puede(D.Id) && !D.Durmiendo && !D.Enfermo && D.Energia >= (pedida ? 20 : 30);
+        if (pedida && D.Esp.Etapa >= 3 && Pelea.Puede(D.Id) && !puede)
+            return D.Enfermo ? "Está enfermo: cúralo primero." : D.Durmiendo ? "Está dormido..." : "Muy cansado para pelear.";
+        Especie a, b;
+        if (puede)
+        {
+            a = D.Esp;
+            lista.RemoveAll(e => e.Id == a.Id);
+            b = lista[rnd.Next(lista.Count)];
+        }
+        else
+        {
+            a = lista[rnd.Next(lista.Count)];
+            lista.Remove(a);
+            b = lista[rnd.Next(lista.Count)];
+        }
+        Log(string.Format("pelea en el escritorio: {0} vs {1}{2}", a.Nombre, b.Nombre, puede ? " (la tuya)" : " (miras)"));
+        if (puede)
+        {
+            EnBatalla = true; D.Durmiendo = false; peleando = true; estado = Estado.Quieto;
+            burbuja.Visibility = Visibility.Collapsed;
+            new PeleaEscritorio(this, rnd, a, b, true, false);
+            Vigilar();
+        }
+        else
+        {
+            new PeleaEscritorio(this, rnd, a, b, false, false);
+            if (D.Esp.Etapa > 0 && !D.Durmiendo)
+            {
+                DecirIcono(Arte.IAlerta, 40);
+                if (Arte.Tiene(D.Id + "_acciones")) Pose(D.Id + "_acciones", 7, 30, true);
+            }
+        }
+        return null;
+    }
+
+    public void TrasPelea(bool conMascota, bool gano, bool abortada, double xLuchador)
+    {
+        var wa = SystemParameters.WorkArea;
+        if (conMascota)
+        {
+            peleando = false;
+            x = Math.Max(wa.Left - 30, Math.Min(wa.Right - Ancho + 30, xLuchador - Ancho / 2));
+            altura = 0; estado = Estado.Quieto;
+            if (abortada) EnBatalla = false; else TrasBatalla(gano, false, 25);
+            Vigilar(); Colocar();
+        }
+        else if (!abortada && D.Esp.Etapa > 0 && !D.Durmiendo && !EnBatalla) { DecirIcono(Arte.IFeliz, 30); estado = Estado.Saltando; tEstado = 0; }
+        Log("pelea en el escritorio: " + (abortada ? "interrumpida" : conMascota ? (gano ? "ganó la tuya" : "perdió la tuya") : "terminó"));
+        Arte.Olvidar(D.Id);
+        Despues(2500, Win.Adelgazar);
+    }
+
+    // ------------------------------------------------------------ carreras solas: en el muelle y en las nubes
+    // Tierra: corre en su lugar mirando a la derecha; los obstáculos llegan deslizándose desde la derecha y ella
+    // los brinca (o los vuela, si su especie vuela). Aire: sube a las nubes y esquiva cambiando entre 3 carriles.
+    public bool PuedeVolar { get { return D.Esp.Etapa > 0 && Arte.Tiene(D.Id + "_vuelo"); } }
+
+    // modo: -1 al azar, 0 tierra, 1 aire.
+    public string CorrerEnMuelle(bool pedida, int modo)
+    {
+        if (!pedida && !Ajustes.Correr) return "apagado";
+        if (D.Esp.Etapa == 0) return "Todavía es un huevo.";
+        if (D.Durmiendo) return "Está dormido...";
+        if (D.Enfermo) return "Está enfermo: cúralo primero.";
+        if (D.Energia < (pedida ? 10 : 30)) return "Muy cansado para correr.";
+        if (EnBatalla || peleando || PeleaEscritorio.Actual != null) return "Está peleando.";
+        if (MenuAbierto || oculta || arrastrando || altura > 0 || estado == Estado.Evolucionando || estado == Estado.Eclosion) return "Ahora no puede.";
+        if (!Arte.Tiene("carrera")) return "Falta carrera.png en sprites\\.";
+        if (modo == 1 && !PuedeVolar) return "Su especie no vuela.";
+        if (estado == Estado.Corriendo) return null;
+        aereo = modo == 1 || (modo == -1 && PuedeVolar && rnd.Next(2) == 0);
+        estado = Estado.Corriendo; tEstado = 0; dir = 1;
+        faltanObs = aereo ? 7 + rnd.Next(6) : 5 + rnd.Next(6);
+        proxObs = aereo ? 6 : 8; proxNube = 0; faseAire = 0; carrilObj = 1;
+        tropiezaHasta = 0; corrVy = 0; volando = false;
+        DecirIcono(aereo ? Arte.ISol : Arte.IEstrella, 25);
+        Log("carrera sola: " + (aereo ? "vuela en las nubes" : "corre en el muelle"));
+        return null;
+    }
+
+    // Medidas de un obstáculo, en DIP: bordes izquierdo y derecho en la pantalla, y alturas sobre el muelle.
+    double EscObs(ObsMuelle o) { return o.W.Lado / o.Px; }
+    double IzqObs(ObsMuelle o) { return o.W.X - o.W.Lado / 2 + o.C.X * EscObs(o); }
+    double DerObs(ObsMuelle o) { return IzqObs(o) + o.C.Width * EscObs(o); }
+    double BaseObs(ObsMuelle o) { return SystemParameters.WorkArea.Bottom + 4 - (o.W.Y - o.W.Lado / 2 + (o.C.Y + o.C.Height) * EscObs(o)); }
+    double TopeObs(ObsMuelle o) { return BaseObs(o) + o.C.Height * EscObs(o); }
+
+    ObsMuelle CrearObs(BitmapSource[] cs, int px, int fis, int tipo, double xc, double yc, int dirObj)
+    {
+        var b = new Bala(cs, px, img.Width + 10, fis);
+        b.Libre = true; b.Dir = dirObj; b.X = xc; b.Y = yc; b.Opacity = 0.05;   // aparece poco a poco
+        var c = Carrera.Contorno(cs[0]);
+        if (dirObj < 0) c = new Int32Rect(px - c.X - c.Width, c.Y, c.Width, c.Height);   // volteado: el contorno también
+        var o = new ObsMuelle { W = b, Tipo = tipo, C = c, Px = px };
+        b.Colocar();
+        if (!sinVentanas) b.Show();
+        obsMuelle.Add(o);
+        return o;
+    }
+
+    // Tierra: pino chico, pino alto, arbusto, roca, tronco o dos piedras.
+    void NuevoObsTierra(double cx)
+    {
+        var wa = SystemParameters.WorkArea;
+        int[] tipos = { 0, 0, 1, 2, 3, 4, 5 };              // en tierra no hay pájaros
+        int tipo = tipos[rnd.Next(tipos.Length)];
+        var cs = new[] { Arte.Recorte("carrera", (tipo % 4) * 32, (tipo / 4) * 32, 32, 32, 0) };
+        double lado = img.Width, suelo = wa.Bottom + 4;
+        // Aparecen en el lado derecho del muelle (al 82 % de la pantalla) y avanzan hacia ella.
+        double xi = Math.Max(cx + lado * 3, wa.Left + wa.Width * 0.82);
+        var o = CrearObs(cs, 32, Fisicos, tipo, xi, suelo - lado / 2, 1);
+        o.Tropieza = rnd.Next(14) == 0;
+    }
+
+    // Aire: una "ola" tapa 1 o 2 de los 3 carriles (nunca los 3) con pájaros, nubes de tormenta, bolas eléctricas,
+    // rocas que giran o bolas de fuego.
+    void NuevaOla(double cx, double crucero, double paso)
+    {
+        var wa = SystemParameters.WorkArea;
+        double lado = img.Width, suelo = wa.Bottom + 4, xi = wa.Right + lado * 0.3;   // entran por el borde derecho
+        int n = rnd.Next(100) < 40 ? 2 : 1, libre = rnd.Next(3), primero = rnd.Next(3);
+        for (int k = 0; k < 3; k++)
+        {
+            int carril = (primero + k) % 3;
+            if (n == 2 ? carril == libre : carril != primero) continue;
+            bool rayos = Arte.Tiene("rayos_efectos");
+            int tipo = 10 + rnd.Next(rayos ? 5 : 3);
+            BitmapSource[] cs; int px = 16, fis = Fisicos * 2, dirObj = -1, giro = 0;
+            if (tipo == 10) { cs = new[] { Arte.Recorte("carrera", 2 * 32, 32, 32, 32, 0), Arte.Recorte("carrera", 3 * 32, 32, 32, 32, 0) }; px = 32; fis = Fisicos; }
+            else if (tipo == 11) { cs = new[] { Pelea.Prop("proyectiles", 16) }; giro = -3; }
+            else if (tipo == 12) cs = new[] { Pelea.Prop("proyectiles", 0), Pelea.Prop("proyectiles", 1), Pelea.Prop("proyectiles", 2), Pelea.Prop("proyectiles", 3) };
+            else if (tipo == 13) { cs = new[] { Pelea.Prop("rayos_efectos", 15) }; dirObj = 1; }
+            else cs = new[] { Pelea.Prop("rayos_efectos", 0), Pelea.Prop("rayos_efectos", 1), Pelea.Prop("rayos_efectos", 2), Pelea.Prop("rayos_efectos", 3) };
+            double alt = crucero + (carril - 1) * paso;
+            var o = CrearObs(cs, px, fis, tipo, xi + rnd.Next(-10, 11), suelo - alt - lado / 2, dirObj);
+            o.Carril = carril; o.W.GiroCada = giro;
+        }
+    }
+
+    // Nubes de adorno que pasan más despacio (dan la sensación de ir volando alto).
+    static BitmapSource nubeBmp;
+    void NuevaNube(double cx, double crucero, double paso)
+    {
+        if (nubesMuelle.Count >= 4) return;
+        if (nubeBmp == null)
+        {
+            // Nube de 24x24 (cabe en un cuadrado), dibujada con círculos: relleno blanco y borde azul claro.
+            var px = new int[24 * 24];
+            Func<int, int, bool> dentro = (i, j) =>
+            {
+                double[][] cs = { new double[] { 7, 14, 4.5 }, new double[] { 12, 11, 5.5 }, new double[] { 17, 13, 4.5 }, new double[] { 12, 15, 4 } };
+                foreach (var q in cs) if ((i - q[0]) * (i - q[0]) + (j - q[1]) * (j - q[1]) <= q[2] * q[2]) return j <= 17;
+                return false;
+            };
+            for (int j = 0; j < 24; j++) for (int i = 0; i < 24; i++)
+            {
+                if (!dentro(i, j)) continue;
+                bool borde = !dentro(i - 1, j) || !dentro(i + 1, j) || !dentro(i, j - 1) || !dentro(i, j + 1);
+                px[j * 24 + i] = borde ? unchecked((int)0xFFB8C8E8) : unchecked((int)0xFFF4F8FF);
+            }
+            nubeBmp = BitmapSource.Create(24, 24, 96, 96, PixelFormats.Bgra32, null, px, 24 * 4);
+            nubeBmp.Freeze();
+        }
+        var wa = SystemParameters.WorkArea;
+        var b = new Bala(new[] { nubeBmp }, 24, img.Width * 1.2, Fisicos);
+        b.Libre = true; b.Opacity = 0.9 * Ajustes.Alfa;
+        b.X = wa.Right + b.Lado / 2;
+        b.Y = Math.Max(wa.Top + b.Lado / 2, wa.Bottom + 4 - (crucero + (rnd.NextDouble() * 2.8 - 1.5) * paso) - b.Lado / 2);
+        b.Colocar();
+        if (!sinVentanas) { b.Show(); Topmost = false; Topmost = true; }   // la mascota, por encima de las nubes
+        nubesMuelle.Add(b);
+    }
+
+    // Mueve obstáculos y nubes hacia la izquierda; marca los que ya pasaron y quita los que se desvanecen.
+    void MoverObs(double v, double cx, double lado)
+    {
+        var wa = SystemParameters.WorkArea;
+        for (int i = obsMuelle.Count - 1; i >= 0; i--)
+        {
+            var o = obsMuelle[i];
+            o.W.X -= v; o.W.Tic();
+            if (!o.Paso && o.W.Opacity < Ajustes.Alfa) o.W.Opacity = Math.Min(Ajustes.Alfa, o.W.Opacity + 0.2);
+            double der = DerObs(o);
+            if (der < cx - lado * 0.3) o.Paso = true;
+            if (o.Paso && der < cx - lado * 1.4) o.W.Opacity = Math.Max(0, o.W.Opacity - 0.15);
+            if ((o.Paso && o.W.Opacity <= 0) || o.W.X + o.W.Lado / 2 < wa.Left - 20) { if (!sinVentanas) o.W.Close(); obsMuelle.RemoveAt(i); }
+        }
+        for (int i = nubesMuelle.Count - 1; i >= 0; i--)
+        {
+            var n = nubesMuelle[i];
+            n.X -= v * 0.55; n.Tic();
+            if (n.X + n.Lado / 2 < wa.Left - 20) { if (!sinVentanas) n.Close(); nubesMuelle.RemoveAt(i); }
+        }
+    }
+
+    // ¿Se está encimando con alguno? (para la prueba; en tierra no cuenta cuando se tropieza a propósito)
+    void ContarChoques(double cx, double lado)
+    {
+        double abajo = altura + 2, arriba = altura + lado * 0.8;
+        foreach (var o in obsMuelle)
+        {
+            if (o.Alto || o.Tropieza || o.Paso) continue;
+            if (!(DerObs(o) > cx - lado * 0.3 + 4 && IzqObs(o) < cx + lado * 0.3 - 4)) continue;
+            if (!(abajo < TopeObs(o) - 3 && BaseObs(o) + 3 < arriba)) continue;
+            ChoquesMuelle++;
+            if (sinVentanas && !o.Choco)
+            {
+                o.Choco = true;
+                DetalleChoques.Add(string.Format("   tipo {0} carril {1}: base {2:0} tope {3:0}, altura {4:0}, vy {5:0.0}, saltó {6}", o.Tipo, o.Carril, BaseObs(o), TopeObs(o), altura, corrVy, o.Salto));
+            }
+        }
+    }
+
+    // Lleva la mascota a su lugar de carrera (al 30 % del ancho de la pantalla) y a la altura pedida.
+    // Devuelve true cuando ya llegó.
+    bool IrALugar(double alturaMeta, double velX, double velY)
+    {
+        var wa = SystemParameters.WorkArea;
+        double meta = wa.Left + wa.Width * 0.30 - Ancho / 2, dx = meta - x, dy = alturaMeta - altura;
+        if (Math.Abs(dx) > 2) dir = dx > 0 ? 1 : -1;
+        x += Math.Max(-velX, Math.Min(velX, dx));
+        if (velY > 0) altura += Math.Max(-velY, Math.Min(velY, dy));
+        return Math.Abs(meta - x) < 1 && (velY <= 0 || Math.Abs(alturaMeta - altura) < 1);
+    }
+
+    void PasoTierra(out string hoja, out int cuadro)
+    {
+        var e = D.Esp;
+        string correr = HojaDe("correr"), vuelo = HojaDe("vuelo"), acciones = HojaDe("acciones");
+        bool hc = Arte.Tiene(correr), hv = Arte.Tiene(vuelo);
+        double cx = x + Ancho / 2, lado = img.Width;
+        // Todo crece con el tamaño: velocidad, brinco y gravedad (en Normal al 125 % el sprite mide 76.8 DIP).
+        double f = lado / 76.8, v = 9 * f;                    // DIP por tic
+        if (faseAire == 0)
+        {
+            // Primero corre a su lugar, a la izquierda del muelle.
+            hoja = hc ? correr : null; cuadro = hc ? (t / 2) % 4 : 2 + (t / 3) % 2;
+            if (IrALugar(0, 12 * f, 0)) { faseAire = 1; dir = 1; }
+            return;
+        }
+        // Separados para que aterrice antes del siguiente (su brinco más largo dura unos 48 tics).
+        if (faltanObs > 0 && --proxObs <= 0) { NuevoObsTierra(cx); faltanObs--; proxObs = 52 + rnd.Next(40); }
+        MoverObs(v, cx, lado);
+        ObsMuelle cerca = null; double hueco = double.MaxValue;
+        foreach (var o in obsMuelle)
+        {
+            if (o.Paso || o.Alto) continue;
+            double g = IzqObs(o) - (cx + lado * 0.3);
+            if (g < hueco) { hueco = g; cerca = o; }
+        }
+        if (cerca != null && altura <= 0 && t >= tropiezaHasta)
+        {
+            double tope = TopeObs(cerca), tramo = cerca.C.Width * EscObs(cerca) + lado * 0.6;
+            bool grande = cerca.C.Height >= 22;
+            if (cerca.Tropieza)
+            {
+                if (hueco < 0)
+                {
+                    tropiezaHasta = t + 18; cerca.Tropieza = false; cerca.Paso = true;
+                    Brotar(Arte.OPolvo, -1, Ancho / 2, Alto - 26, -0.5, -0.3, 16);
+                    Brotar(Arte.OSudor, -1, Ancho / 2 - 10, Alto - img.Height, 0.3, -0.6, 22);
+                }
+            }
+            else
+            {
+                // Opciones {impulso, gravedad, vuela}: brinco, brinco alto o vuelo. Usa la primera que le alcance
+                // para estar arriba del obstáculo desde que llega hasta que termina de pasar.
+                double[][] ops = grande && hv ? new[] { new double[] { 12, 0.5, 1 }, new double[] { 16, 1.05, 0 }, new double[] { 19, 0.95, 0 } }
+                                              : new[] { new double[] { 16, 1.05, 0 }, new double[] { 19, 0.95, 0 }, new double[] { 12, 0.5, hv ? 1 : 0 } };
+                foreach (var op in ops)
+                {
+                    double vy0 = op[0] * f, g0 = op[1] * f, dA = vy0 * vy0 - 2 * g0 * (tope + 8), dB = vy0 * vy0 - 2 * g0 * (tope + 2);
+                    if (dA < 0) continue;
+                    double tSube = (vy0 - Math.Sqrt(dA)) / g0, tBaja = (vy0 + Math.Sqrt(dB)) / g0;
+                    if (tBaja - tSube < tramo / v + 1) continue;          // no le alcanza el tiempo en el aire
+                    if (hueco <= v * (tSube + 1.5)) { corrVy = vy0; corrG = g0; volando = op[2] > 0; altura = 0.1; SaltosMuelle++; cerca.Salto = true; }
+                    break;
+                }
+            }
+        }
+        if (altura > 0)
+        {
+            altura += corrVy; corrVy -= corrG;
+            if (altura <= 0) { altura = 0; corrVy = 0; volando = false; Brotar(Arte.OPolvo, -1, Ancho / 2 - 8, Alto - 26, -0.6, -0.3, 12); }
+        }
+        ContarChoques(cx, lado);
+        hoja = null;
+        if (t < tropiezaHasta) { hoja = hc ? correr : null; cuadro = hc ? 7 : 6; }
+        else if (altura > 0)
+        {
+            if (volando) { hoja = vuelo; cuadro = (t / 2) % 4; }
+            else if (hc) { hoja = correr; cuadro = corrVy > 0 ? 4 : 5; }
+            else if (Arte.Tiene(acciones)) { hoja = acciones; cuadro = 3; }
+            else cuadro = 5;
+        }
+        else if (hc) { hoja = correr; cuadro = (t / 2) % 4; }
+        else cuadro = 2 + (t / 3) % 2;
+        if (faltanObs == 0 && altura <= 0 && t >= tropiezaHasta && obsMuelle.Count == 0) TerminarMuelle(true);
+    }
+
+    void PasoAire(out string hoja, out int cuadro)
+    {
+        var wa = SystemParameters.WorkArea;
+        double cx = x + Ancho / 2, lado = img.Width;
+        double f = lado / 76.8, v = 9 * f;                    // todo crece con el tamaño
+        double paso = lado * 1.05;                                            // separación entre carriles
+        double crucero = Math.Max(paso * 1.5, wa.Height - 24 - lado - paso);  // carril de en medio: los 3 caben hasta arriba
+        hoja = HojaDe("vuelo"); cuadro = (t / 2) % 4;
+        if (faseAire == 0)
+        {
+            // Despega y vuela en diagonal a su lugar, arriba a la izquierda.
+            cuadro = 6;
+            if (--proxNube <= 0) { NuevaNube(cx, crucero, paso); proxNube = 14 + rnd.Next(20); }
+            MoverObs(v, cx, lado);
+            if (IrALugar(crucero, 12 * f, 12 * f)) { faseAire = 1; dir = 1; }
+            return;
+        }
+        if (faseAire == 2)
+        {
+            // Baja al muelle.
+            altura = Math.Max(0, altura - 10 * f); cuadro = 4;
+            MoverObs(v, cx, lado);
+            if (altura <= 0) { Brotar(Arte.OPolvo, -1, Ancho / 2 - 8, Alto - 26, -0.6, -0.3, 12); TerminarMuelle(true); }
+            return;
+        }
+        // Olas separadas lo justo para cambiar dos carriles después de que pasa la anterior.
+        double cambio = paso / 10;                                            // un carril cada 10 tics
+        if (faltanObs > 0 && --proxObs <= 0) { NuevaOla(cx, crucero, paso); faltanObs--; proxObs = (int)(24 + (1.4 * lado + 60) / v) + rnd.Next(25); }
+        if (--proxNube <= 0) { NuevaNube(cx, crucero, paso); proxNube = 18 + rnd.Next(28); }
+        MoverObs(v, cx, lado);
+        // ¿Qué carriles tapa la ola más cercana que todavía no pasa?
+        double masCerca = double.MaxValue;
+        foreach (var o in obsMuelle) if (!o.Paso) masCerca = Math.Min(masCerca, IzqObs(o) - (cx + lado * 0.3));
+        var tapado = new bool[3];
+        if (masCerca < v * 34)
+            foreach (var o in obsMuelle) if (!o.Paso && IzqObs(o) - (cx + lado * 0.3) < masCerca + lado) tapado[o.Carril] = true;
+        int actual = (int)Math.Round((altura - crucero) / paso) + 1;
+        actual = Math.Max(0, Math.Min(2, actual));
+        if (tapado[carrilObj])
+        {
+            int mejor = -1;
+            for (int k = 0; k < 3; k++) if (!tapado[k] && (mejor < 0 || Math.Abs(k - actual) < Math.Abs(mejor - actual))) mejor = k;
+            if (mejor >= 0) carrilObj = mejor;
+        }
+        double dif = crucero + (carrilObj - 1) * paso - altura;
+        altura += Math.Max(-cambio, Math.Min(cambio, dif));
+        if (dif > 3) cuadro = 6; else if (dif < -3) cuadro = 4;
+        ContarChoques(cx, lado);
+        if (faltanObs == 0 && obsMuelle.Count == 0) faseAire = 2;
+    }
+
+    void TerminarMuelle(bool completa)
+    {
+        foreach (var o in obsMuelle) if (!sinVentanas) o.W.Close();
+        foreach (var n in nubesMuelle) if (!sinVentanas) n.Close();
+        obsMuelle.Clear(); nubesMuelle.Clear();
+        faltanObs = 0;
+        if (estado == Estado.Corriendo) { estado = Estado.Quieto; altura = 0; }
+        if (completa)
+        {
+            D.Animo = Datos.Lim(D.Animo + 5); D.Energia = Datos.Lim(D.Energia - 3);
+            DecirIcono(Arte.IFeliz, 30);
+            Brotar(Arte.OSudor, -1, Ancho / 2 + 10, Alto - img.Height, 0.3, -0.6, 22);
+        }
+        // Suelta las hojas de obstáculos y nubes, y devuelve a Windows la memoria que ya no usa.
+        if (!sinVentanas) { Arte.Olvidar(D.Id); Despues(1500, Win.Adelgazar); }
+    }
+
+    // Las carreras solas sin ventanas: cuenta saltos y choques, y deja vista_muelle.png.
+    // Corre en Grande y Gigante con la escala de Windows al 125 %, en tierra y en el aire.
+    public static void ProbarMuelle(string especie)
+    {
+        Arte.Dpi = 1.25;
+        var m = new Mascota { sinVentanas = true };
+        m.anim.Stop(); m.vida.Stop(); m.vigia.Stop();
+        var r = new List<string>();
+        var fotos = new List<BitmapSource>();
+        var wa = SystemParameters.WorkArea;
+        var ids = especie != null ? new[] { especie } : new[] { "brasa_3_dracoryx", "marea_3_coralix", "tormenta_3_truenox", "bosque_3_silvacorn", "marea_2_aletin", "brasa_1_pixi" };
+        foreach (int tam in new[] { 4, 6 })
+        {
+            Fisicos = tam; m.AjustarMedidas();
+            foreach (var id in ids)
+                for (int modo = 0; modo < 2; modo++)
+                {
+                    m.D.Id = id; m.D.Energia = 100; m.D.Durmiendo = false; m.D.Enfermo = false;
+                    m.estado = Estado.Quieto; m.altura = 0; m.ChoquesMuelle = 0; m.SaltosMuelle = 0;
+                    if (modo == 1 && !m.PuedeVolar) continue;
+                    var problema = m.CorrerEnMuelle(true, modo);
+                    if (problema != null) { r.Add(id + ": " + problema); continue; }
+                    m.faltanObs = 12;
+                    int k = 0, fotosAntes = fotos.Count;
+                    for (; k < 4000 && m.estado == Estado.Corriendo; k++)
+                    {
+                        foreach (var o in m.obsMuelle) o.Tropieza = false;   // en la prueba no se tropieza: se miden los saltos
+                        int antes = m.ChoquesMuelle;
+                        m.Animar();
+                        bool hayAlgo = m.obsMuelle.Count > 0 && (modo == 1 || m.altura > 0);
+                        if ((hayAlgo && k % 23 == 0 && fotos.Count - fotosAntes < 3 || m.ChoquesMuelle > antes) && fotos.Count < 32) fotos.Add(m.FotoMuelle(wa, modo == 1));
+                    }
+                    r.Add(string.Format("tamaño {0}, {1}, {2}: {3} saltos, {4} tics con choque, terminó {5} (tic {6})", tam, modo == 1 ? "aire" : "tierra", id, m.SaltosMuelle, m.ChoquesMuelle, m.estado != Estado.Corriendo, k));
+                    r.AddRange(m.DetalleChoques); m.DetalleChoques.Clear();
+                }
+        }
+        // Cambiar el tamaño en pleno vuelo: termina la carrera, se van los obstáculos y cae al muelle.
+        {
+            Fisicos = 4; m.AjustarMedidas();
+            m.D.Id = "brasa_3_dracoryx"; m.D.Energia = 100; m.estado = Estado.Quieto; m.altura = 0;
+            m.CorrerEnMuelle(true, 1); m.faltanObs = 12;
+            for (int k = 0; k < 260; k++) m.Animar();
+            double alt = m.altura; int obs = m.obsMuelle.Count;
+            m.CambiarTamano(6);
+            var trasCambio = m.estado;
+            int k2 = 0;
+            for (; k2 < 300 && m.estado != Estado.Quieto; k2++) m.Animar();
+            r.Add(string.Format("cambio de tamaño volando: iba a {0:0} de altura con {1} obstáculos -> {2}, obstáculos {3}, aterrizó en {4} tics, img {5:0.#}",
+                alt, obs, trasCambio, m.obsMuelle.Count, k2, m.img.Width));
+        }
+        var grid = new UniformGrid { Columns = 4, Background = new SolidColorBrush(Arte.Hex("101010")) };
+        foreach (var f in fotos) grid.Children.Add(new Image { Source = f, Width = f.PixelWidth, Height = f.PixelHeight, Margin = new Thickness(3) });
+        grid.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); grid.Arrange(new Rect(grid.DesiredSize)); grid.UpdateLayout();
+        var rtb = new RenderTargetBitmap(Math.Max(1, (int)grid.ActualWidth), Math.Max(1, (int)grid.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(grid);
+        var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(rtb));
+        using (var fs = File.Create(Path.Combine(Dir, "vista_muelle.png"))) enc.Save(fs);
+        File.WriteAllLines(Path.Combine(Dir, "prueba_muelle.txt"), r.ToArray());
+    }
+
+    BitmapSource FotoMuelle(Rect wa, bool aire)
+    {
+        // Toda la pantalla, para ver dónde queda cada carrera.
+        double esc = 0.32, ancho = wa.Width, alto = wa.Height + 30, x0 = wa.Left, y0 = wa.Top;
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            dc.PushTransform(new ScaleTransform(esc, esc));
+            dc.DrawRectangle(new SolidColorBrush(Arte.Hex("2B3A55")), null, new Rect(0, 0, ancho, alto));
+            dc.DrawRectangle(new SolidColorBrush(Arte.Hex("5A6A90")), null, new Rect(0, wa.Bottom + 4 - y0, ancho, 3));
+            var lista = new List<Flotante>(nubesMuelle); foreach (var o in obsMuelle) lista.Add(o.W);
+            foreach (var f in lista)
+            {
+                f.Lienzo.Measure(new Size(f.Width, f.Height)); f.Lienzo.Arrange(new Rect(0, 0, f.Width, f.Height)); f.Lienzo.UpdateLayout();
+                var rb = new RenderTargetBitmap((int)f.Width, (int)f.Height, 96, 96, PixelFormats.Pbgra32); rb.Render(f.Lienzo);
+                dc.PushOpacity(f.Opacity); dc.DrawImage(rb, new Rect(f.Left - x0, f.Top - y0, f.Width, f.Height)); dc.Pop();
+            }
+            lienzo.Measure(new Size(Ancho, Alto)); lienzo.Arrange(new Rect(0, 0, Ancho, Alto)); lienzo.UpdateLayout();
+            var rm = new RenderTargetBitmap((int)Ancho, (int)Alto, 96, 96, PixelFormats.Pbgra32); rm.Render(lienzo);
+            dc.DrawImage(rm, new Rect(Left - x0, Top - y0, Ancho, Alto));
+            dc.Pop();
+        }
+        var r = new RenderTargetBitmap((int)(ancho * esc), (int)(alto * esc), 96, 96, PixelFormats.Pbgra32);
+        r.Render(dv); r.Freeze();
+        return r;
+    }
+
+    // ------------------------------------------------------------ carrera
+    public string PuedeCorrer()
+    {
+        if (D.Esp.Etapa == 0) return "Todavía es un huevo.";
+        if (D.Durmiendo) return "Está dormido...";
+        if (D.Enfermo) return "Está enfermo: cúralo primero.";
+        if (D.Energia < 10) return "Muy cansado para correr.";
+        if (EnBatalla || PeleaEscritorio.Actual != null) return "Está peleando.";
+        if (!Arte.Tiene("carrera")) return "Falta carrera.png en sprites\\.";
+        return null;
+    }
+
+    public void AbrirCarrera()
+    {
+        var c = new Carrera(this);
+        AbrirVentana(c);
+        c.Iniciar();
+    }
+
+    // Al cerrar la carrera: le sube el ánimo y le gasta energía según cuánto corrió.
+    public void TrasCarrera(int carreras, int mejor, int total)
+    {
+        if (carreras > 0 && total > 0)
+        {
+            D.Animo = Datos.Lim(D.Animo + Math.Min(25, 5 + total / 60.0));
+            D.Energia = Datos.Lim(D.Energia - Math.Min(15, 2 + total / 80.0));
+            D.Hambre = Datos.Lim(D.Hambre - Math.Min(8, 1 + total / 150.0));
+            if (mejor >= Ajustes.Record && mejor > 0) { Decir("¡Récord: " + mejor + "!", 60); Festejar(Arte.OTrofeo); }
+            else DecirIcono(Arte.IFeliz, 35);
+            Guardar();
+            Log(string.Format("carrera: {0} intentos, mejor {1}, récord {2}", carreras, mejor, Ajustes.Record));
+        }
+        Arte.Olvidar(D.Id);
+    }
+
+    // Carrera con jugador automático, sin ventanas: deja vista_carrera.png y prueba_carrera.txt.
+    public static void ProbarCarrera(string especie)
+    {
+        var m = new Mascota();
+        m.anim.Stop(); m.vida.Stop(); m.vigia.Stop();
+        m.D.Id = especie != null && Especie.Todas.ContainsKey(especie) ? especie : "brasa_3_dracoryx";
+        var c = new Carrera(m) { Auto = true };
+        var root = (FrameworkElement)c.Content; c.Content = null;
+        var fotos = new List<BitmapSource>();
+        var tiempos = new List<string>();
+        c.Paso();
+        c.GetType().GetMethod("Saltar", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(c, null);
+        for (int i = 0; i < 2400; i++)
+        {
+            c.Paso();
+            if (c.Muertes > 0 && c.Muertes < 4 && tiempos.Count < c.Muertes) { tiempos.Add("muere en tic " + i); fotos.Add(FotoDe(root)); c.GetType().GetMethod("Empezar", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(c, null); }
+            if (i % 100 == 50 && fotos.Count < 24) fotos.Add(FotoDe(root));
+        }
+        // Sin piloto tiene que chocar con lo primero que salga: así se comprueban los choques.
+        int antes = c.Muertes;
+        c.Auto = false;
+        c.GetType().GetMethod("Empezar", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(c, null);
+        int tic = 0;
+        for (; tic < 600 && c.Muertes == antes; tic++) c.Paso();
+        tiempos.Add(c.Muertes > antes ? "sin piloto choca en el tic " + tic + " (bien)" : "FALLA: sin piloto no choca");
+        if (c.Muertes > antes) fotos.Add(FotoDe(root));
+        var grid = new UniformGrid { Columns = 3, Background = new SolidColorBrush(Arte.Hex("101010")) };
+        foreach (var f in fotos) grid.Children.Add(new Image { Source = f, Width = f.PixelWidth * 0.6, Height = f.PixelHeight * 0.6, Margin = new Thickness(3) });
+        grid.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); grid.Arrange(new Rect(grid.DesiredSize)); grid.UpdateLayout();
+        var rtb = new RenderTargetBitmap((int)grid.ActualWidth, (int)grid.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(grid);
+        var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(rtb));
+        using (var fs = File.Create(Path.Combine(Dir, "vista_carrera.png"))) enc.Save(fs);
+        tiempos.Add(string.Format("muertes {0}, récord {1}, RAM {2} MB", c.Muertes, Ajustes.Record, System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576));
+        File.WriteAllLines(Path.Combine(Dir, "prueba_carrera.txt"), tiempos.ToArray());
+    }
+
+    static BitmapSource FotoDe(FrameworkElement el)
+    {
+        el.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); el.Arrange(new Rect(el.DesiredSize)); el.UpdateLayout();
+        var r = new RenderTargetBitmap((int)Math.Ceiling(el.ActualWidth), (int)Math.Ceiling(el.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        r.Render(el); r.Freeze();
+        return r;
+    }
+
+    // Una pelea de dos salvajes en tu escritorio, sin tu mascota ni tu partida: "Pixbeast.exe --pelea-sola [especie] [especie]".
+    // Al terminar anota en pelea_sola.txt el resultado y el pico de memoria.
+    public static void PeleaSola(string[] args)
+    {
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var lista = Pelea.Luchadores();
+        if (lista.Count < 2) return;
+        var r = new Random();
+        Especie a = args.Length > 1 && Especie.Todas.ContainsKey(args[1]) ? Especie.Todas[args[1]] : lista[r.Next(lista.Count)];
+        lista.RemoveAll(e => e.Id == a.Id);
+        Especie b = args.Length > 2 && Especie.Todas.ContainsKey(args[2]) ? Especie.Todas[args[2]] : lista[r.Next(lista.Count)];
+        long pico = 0, picoWs = 0;
+        PeleaEscritorio p = null;
+        var tm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        tm.Tick += (s, e) =>
+        {
+            var pr = System.Diagnostics.Process.GetCurrentProcess();
+            pico = Math.Max(pico, pr.PrivateMemorySize64); picoWs = Math.Max(picoWs, pr.WorkingSet64);
+            if (p == null || !p.Terminada) return;
+            tm.Stop();
+            p.Bitacora.Add(string.Format("pico: {0} MB privados, {1} MB working set; {2} tics ({3:0} s)", pico / 1048576, picoWs / 1048576, p.Tics, p.Tics * 0.06));
+            File.WriteAllLines(Path.Combine(Dir, "pelea_sola.txt"), p.Bitacora.ToArray());
+            app.Shutdown();
+        };
+        app.Startup += (s, e) => { p = new PeleaEscritorio(null, r, a, b, false, false); tm.Start(); };
+        app.Run();
+    }
+
+    // Pelea completa sin ventanas: deja vista_pelea.png (fotos de la coreografía) y prueba_pelea.txt.
+    public static void ProbarPelea(string rival)
+    {
+        var m = new Mascota();
+        m.anim.Stop(); m.vida.Stop(); m.vigia.Stop();
+        m.D.Id = "brasa_3_dracoryx"; m.D.Nivel = 8;
+        var lista = Pelea.Luchadores();
+        var r = new Random();
+        Especie b = rival != null && Especie.Todas.ContainsKey(rival) ? Especie.Todas[rival] : null;
+        if (b == null) { lista.RemoveAll(e => e.Id == m.D.Id); b = lista[r.Next(lista.Count)]; }
+        var p = new PeleaEscritorio(m, r, m.D.Esp, b, true, true);
+        var fotos = new List<KeyValuePair<string, BitmapSource>>();
+        long pico = 0;
+        for (int i = 0; i < 4000 && !p.Terminada; i++)
+        {
+            p.Tic();
+            // Cambia el tamaño a media pelea (Gigante y luego Chica) para comprobar que se ajusta al momento.
+            if (i == 300) { p.CambiarEscala(2.0); p.Bitacora.Add(string.Format("tic {0}: tamaño Gigante -> ventana luchador {1}x{2}", p.Tics, p.A.Width, p.A.Height)); }
+            if (i == 600) { p.CambiarEscala(2 / 3.0); p.Bitacora.Add(string.Format("tic {0}: tamaño Chica -> ventana luchador {1:0}x{2:0}", p.Tics, p.A.Width, p.A.Height)); }
+            if (i % 12 == 6 && fotos.Count < 60) fotos.Add(new KeyValuePair<string, BitmapSource>("tic " + p.Tics, p.Foto(0.5, 640, 400)));
+            if (i % 200 == 0) pico = Math.Max(pico, System.Diagnostics.Process.GetCurrentProcess().WorkingSet64);
+        }
+        var grid = new UniformGrid { Columns = 6, Background = new SolidColorBrush(Arte.Hex("101010")) };
+        foreach (var f in fotos)
+        {
+            var sp = new StackPanel { Margin = new Thickness(3) };
+            sp.Children.Add(new Image { Source = f.Value, Width = 320, Height = 200 });
+            sp.Children.Add(Arte.Texto(f.Key, 10, Colors.White));
+            grid.Children.Add(sp);
+        }
+        grid.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); grid.Arrange(new Rect(grid.DesiredSize)); grid.UpdateLayout();
+        var rtb = new RenderTargetBitmap((int)grid.ActualWidth, (int)grid.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(grid);
+        var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(rtb));
+        using (var fs = File.Create(Path.Combine(Dir, "vista_pelea.png"))) enc.Save(fs);
+        p.Bitacora.Add(string.Format("terminada {0} en {1} tics ({2:0} s), pico de RAM {3} MB", p.Terminada, p.Tics, p.Tics * 0.06, pico / 1048576));
+        // Vista previa del menú del ícono junto al reloj.
+        var mb = new MenuBandeja(m);
+        var cont = (FrameworkElement)mb.Content; mb.Content = null;
+        var marco = new Border { Padding = new Thickness(10), Background = new SolidColorBrush(Arte.Hex("101010")), Child = cont };
+        marco.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); marco.Arrange(new Rect(marco.DesiredSize)); marco.UpdateLayout();
+        var rb = new RenderTargetBitmap((int)Math.Ceiling(marco.ActualWidth), (int)Math.Ceiling(marco.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        rb.Render(marco);
+        var enc2 = new PngBitmapEncoder(); enc2.Frames.Add(BitmapFrame.Create(rb));
+        using (var fs = File.Create(Path.Combine(Dir, "vista_bandeja.png"))) enc2.Save(fs);
+        // Ícono junto al reloj: el de la especie actual y el del rival, a 16 y 32 px (ampliados x4 para verlos).
+        var iconos = new StackPanel { Orientation = Orientation.Horizontal, Background = new SolidColorBrush(Arte.Hex("101010")) };
+        foreach (var id in new[] { m.D.Id, b.Id, "brasa_0_huevo" })
+            foreach (int t in new[] { 16, 32 })
+            {
+                bool bien = Bandeja.Probar(id);
+                p.Bitacora.Add(string.Format("ícono de la bandeja {0} a {1} px: {2}", id, t, bien ? "OK" : "FALLA"));
+                var px = Bandeja.Pixeles(id, t);
+                if (px == null) continue;
+                var bs = BitmapSource.Create(t, t, 96, 96, PixelFormats.Bgra32, null, px, t * 4);
+                var im = new Image { Source = bs, Width = t * 4, Height = t * 4, Margin = new Thickness(6), VerticalAlignment = VerticalAlignment.Bottom };
+                RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.NearestNeighbor);
+                iconos.Children.Add(im);
+            }
+        iconos.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); iconos.Arrange(new Rect(iconos.DesiredSize)); iconos.UpdateLayout();
+        var ri = new RenderTargetBitmap((int)Math.Ceiling(iconos.ActualWidth), (int)Math.Ceiling(iconos.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        ri.Render(iconos);
+        var enc3 = new PngBitmapEncoder(); enc3.Frames.Add(BitmapFrame.Create(ri));
+        using (var fs = File.Create(Path.Combine(Dir, "vista_icono_bandeja.png"))) enc3.Save(fs);
+        File.WriteAllLines(Path.Combine(Dir, "prueba_pelea.txt"), p.Bitacora.ToArray());
+    }
+}
+
+// ======================================================================= MENÚ
+class MenuMascota : Window
+{
+    readonly Mascota m;
+    readonly TextBlock aviso;
+
+    public MenuMascota(Mascota mascota)
+    {
+        m = mascota;
+        WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
+        ShowInTaskbar = false; Topmost = true; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
+        aviso = Arte.Texto("", 12, Arte.Hex("FFE45C"));
+        Content = Construir(m.D, this);
+        Deactivated += (s, e) => { if (IsVisible) Close(); };
+        KeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };
+    }
+
+    static UIElement Fila(int icono, string texto, Color col)
+    {
+        var sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 1, 0, 1) };
+        var i = Arte.Imagen(Arte.Icono(icono), 1); i.Margin = new Thickness(0, 0, 6, 0); i.VerticalAlignment = VerticalAlignment.Center;
+        sp.Children.Add(i);
+        var tb = Arte.Texto(texto, 12, col); tb.VerticalAlignment = VerticalAlignment.Center;
+        sp.Children.Add(tb);
+        return sp;
+    }
+
+    // También lo usa la vista previa (menu == null: sin acciones).
+    public static UIElement Construir(Datos d, MenuMascota menu)
+    {
+        var sp = new StackPanel { MinWidth = 270 };
+        var e = d.Esp;
+        var claro = Arte.Hex("BFC8FF");
+
+        var cab = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+        var insignia = Arte.Imagen(Arte.Icono(Arte.Insignia(e.Linea)), 2); insignia.Margin = new Thickness(0, 0, 8, 0);
+        DockPanel.SetDock(insignia, Dock.Left); cab.Children.Add(insignia);
+        if (e.Etapa > 0)
+        {
+            var lv = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            lv.Children.Add(Arte.Imagen(Arte.Icono(Arte.IEstrella), 1));
+            lv.Children.Add(Arte.Texto(" Lv " + d.Nivel, 15, Arte.Hex("FFE45C")));
+            DockPanel.SetDock(lv, Dock.Right); cab.Children.Add(lv);
+        }
+        var nom = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        nom.Children.Add(Arte.Texto(e.Nombre.ToUpper(), 15, Colors.White));
+        nom.Children.Add(Arte.Texto(Especie.Etapas[e.Etapa] + (e.Rama == "malo" ? " · rama oscura" : "") + " · Gen " + d.Generacion, 11, claro));
+        cab.Children.Add(nom);
+        sp.Children.Add(cab);
+
+        sp.Children.Add(Fila(Arte.IReloj, string.Format("{0} · {1}", d.Edad, d.Falta()), claro));
+        if (e.Etapa > 0)
+        {
+            sp.Children.Add(Fila(Arte.ITrofeo, string.Format("{0} victorias · XP {1}/{2}", d.Victorias, d.Xp, d.XpParaSubir), claro));
+            sp.Children.Add(Fila(Arte.IBascula, d.Peso + " kg" + (d.Peso > d.PesoBase + 10 ? " (pasado de peso)" : ""), claro));
+        }
+        sp.Children.Add(Fila(Arte.IBrillo, string.Format("Colección {0}/{1}", d.Album.Count, Especie.Todas.Count), claro));
+        if (d.Enfermo) sp.Children.Add(Fila(Arte.IEnfermo, "ENFERMO", Arte.Hex("7CFF7C")));
+        else if (d.Durmiendo) sp.Children.Add(Fila(Arte.IZz, "Durmiendo", Arte.Hex("9FB2FF")));
+
+        if (e.Etapa > 0)
+        {
+            var g = new Grid { Margin = new Thickness(0, 8, 0, 4) };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            string[] nombres = { "HAMBRE", "ÁNIMO", "ENERGÍA" };
+            double[] vals = { d.Hambre, d.Animo, d.Energia };
+            for (int i = 0; i < 3; i++)
+            {
+                g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                var n = Arte.Texto(nombres[i], 12, Colors.White); n.Margin = new Thickness(0, 2, 10, 2); n.VerticalAlignment = VerticalAlignment.Center;
+                Grid.SetRow(n, i); g.Children.Add(n);
+                FrameworkElement v;
+                if (i < 2) v = (FrameworkElement)Arte.Corazones(vals[i]);
+                else
+                {
+                    var b = new StackPanel { Orientation = Orientation.Horizontal };
+                    b.Children.Add(Arte.Imagen(Arte.Icono(Arte.IRayo), 1));
+                    var barra = Arte.Barra(vals[i] / 100, 80, Arte.Hex("FFD23F")); barra.Margin = new Thickness(4, 0, 0, 0); barra.VerticalAlignment = VerticalAlignment.Center;
+                    b.Children.Add(barra); v = b;
+                }
+                v.VerticalAlignment = VerticalAlignment.Center; v.Margin = new Thickness(0, 2, 0, 2);
+                Grid.SetRow(v, i); Grid.SetColumn(v, 1); g.Children.Add(v);
+            }
+            sp.Children.Add(g);
+        }
+
+        sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Arte.Hex("6E82FF")), Margin = new Thickness(0, 4, 0, 6) });
+
+        var ops = new UniformGrid { Columns = 2 };
+        Mascota m = menu != null ? menu.m : null;
+        bool vivo = e.Etapa > 0;
+        Action<int, string, bool, Action> op = (icono, texto, activo, accion) => ops.Children.Add(Opcion(icono, texto, activo, accion, menu));
+        op(Arte.ICarne, "Comer", vivo, () => menu.Hecho(m.Comer()));
+        op(Arte.IGolosina, "Golosina", vivo, () => menu.Hecho(m.Golosina()));
+        op(Arte.IPelota, "Jugar", vivo, () => menu.Hecho(m.Jugar()));
+        op(Arte.IEspada, "Batalla", vivo, () =>
+        {
+            if (d.Energia < 20) { menu.Hecho("Muy cansado para pelear."); return; }
+            if (d.Enfermo) { menu.Hecho("Está enfermo: cúralo primero."); return; }
+            menu.Close(); m.AbrirBatalla();
+        });
+        op(Arte.IEscoba, d.Cacas.Count > 0 ? "Limpiar (" + d.Cacas.Count + ")" : "Limpiar", d.Cacas.Count > 0, () => { m.LimpiarTodo(); menu.Close(); });
+        op(Arte.IMedicina, "Curar", d.Enfermo, () => { m.Curar(); menu.Close(); });
+        op(d.Durmiendo ? Arte.ISol : Arte.ILuna, d.Durmiendo ? "Despertar" : "Dormir", vivo, () => { m.Luz(); menu.Close(); });
+        op(Arte.IReloj, "Ocultar 1 h", true, () => { m.Ocultar(60); menu.Close(); });
+        op(Arte.ITrofeo, "Colección", true, () => { menu.Close(); m.AbrirColeccion(); });
+        op(Arte.IEspada, "Ataques", true, () => { menu.Close(); m.AbrirAtaques(); });
+        op(Arte.IRayo, "Duelo aéreo", vivo && PeleaEscritorio.Actual == null, () => menu.Hecho(m.EmpezarPelea(true)));
+        op(Arte.IEstrella, "Carrera", vivo, () => { var r = m.PuedeCorrer(); if (r != null) { menu.Hecho(r); return; } menu.Close(); m.AbrirCarrera(); });
+        sp.Children.Add(ops);
+        if (menu != null) { menu.aviso.Margin = new Thickness(0, 6, 0, 0); menu.aviso.Visibility = Visibility.Collapsed; sp.Children.Add(menu.aviso); }
+        return Arte.Caja(sp);
+    }
+
+    void Hecho(string problema)
+    {
+        if (problema == null) { Close(); return; }
+        aviso.Text = problema; aviso.Visibility = Visibility.Visible;
+    }
+
+    public static UIElement Opcion(int icono, string texto, bool activo, Action accion, Window ventana)
+    {
+        var cursor = Arte.Texto("►", 13, Arte.Hex("FFE45C"));
+        cursor.Visibility = Visibility.Hidden; cursor.Margin = new Thickness(0, 0, 3, 0); cursor.VerticalAlignment = VerticalAlignment.Center;
+        var lbl = Arte.Texto(texto, 13, activo ? Colors.White : Arte.Hex("6A72A8")); lbl.VerticalAlignment = VerticalAlignment.Center;
+        var sp = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, Margin = new Thickness(0, 2, 10, 2) };
+        sp.Children.Add(cursor);
+        if (icono >= 0)
+        {
+            var i = Arte.Imagen(Arte.Icono(icono), 1); i.Margin = new Thickness(0, 0, 5, 0); i.VerticalAlignment = VerticalAlignment.Center;
+            if (!activo) i.Opacity = 0.35;
+            sp.Children.Add(i);
+        }
+        sp.Children.Add(lbl);
+        if (activo && ventana != null)
+        {
+            sp.Cursor = Cursors.Hand;
+            sp.MouseEnter += (s, e) => { cursor.Visibility = Visibility.Visible; lbl.Foreground = new SolidColorBrush(Arte.Hex("FFE45C")); };
+            sp.MouseLeave += (s, e) => { cursor.Visibility = Visibility.Hidden; lbl.Foreground = Brushes.White; };
+            sp.MouseLeftButtonUp += (s, e) => accion();
+        }
+        return sp;
+    }
+}
+
+// ======================================================================= BATALLA
+class Batalla : Window
+{
+    class Peleador
+    {
+        public Especie E; public string Nombre; public int Nivel; public double Hp, HpMax, Atk;
+        public Image Img; public Border Barra; public TextBlock HpTxt;
+        public TranslateTransform Mov = new TranslateTransform();
+        public int Pose = -1;              // -1 = reposo animado
+        public double Cx, Cy;              // centro del sprite en la arena
+        public bool Volteado;
+    }
+
+    const int F = 4;                       // píxeles físicos por píxel de arte en la batalla
+    readonly Mascota m; readonly Datos d; readonly Random rnd;
+    readonly Peleador yo, rival;
+    readonly TextBlock msg = Arte.Texto("", 14, Colors.White);
+    readonly UniformGrid botones = new UniformGrid { Columns = 3, Margin = new Thickness(0, 8, 0, 0) };
+    readonly Image efecto = new Image { Stretch = Stretch.Fill, Visibility = Visibility.Collapsed };
+    readonly ScaleTransform efectoVoltear = new ScaleTransform(1, 1);
+    readonly DispatcherTimer reposo = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
+    readonly List<Movimiento> set;
+    bool ocupado, terminado, gano, huyo;
+    int xpGanada, paso;
+    const double AnchoBarra = 110;
+    double k;                              // DIP por píxel de arte
+
+    public Batalla(Mascota mascota, Datos datos, Random r)
+    {
+        m = mascota; d = datos; rnd = r;
+        k = Arte.Px(F);
+        WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
+        ShowInTaskbar = true; Topmost = true; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
+        Title = "Batalla";
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
+        var me = d.Esp;
+        set = d.SetActivo();
+        yo = new Peleador { E = me, Nombre = me.Nombre, Nivel = d.Nivel };
+        var re = Especie.Rival(me, rnd);
+        rival = new Peleador { E = re, Nombre = re.Nombre, Nivel = Math.Max(1, d.Nivel + rnd.Next(-1, 2)), Volteado = true };
+        Stats(yo, me.Etapa, 0.8 + d.Animo / 250.0);
+        Stats(rival, re.Etapa, 0.95);
+
+        Content = Construir();
+        Mensaje("¡Un " + rival.Nombre + " salvaje apareció!");
+        PonerBotones(true);
+        KeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };   // Esc siempre sale (cuenta como huir)
+        reposo.Tick += (s, e) => { paso++; Pose(yo); Pose(rival); if (paso % 8 == 0) Win.Adelgazar(); };   // ~4 s
+        reposo.Start();
+        ContentRendered += (s, e) => Mascota.Despues(300, Win.Adelgazar);
+    }
+
+    static void Stats(Peleador p, int etapa, double animo)
+    {
+        p.HpMax = p.Hp = 18 + p.Nivel * 4 + etapa * 8;
+        p.Atk = (3 + p.Nivel * 1.2 + etapa * 2.5) * animo;
+    }
+
+    UIElement Construir()
+    {
+        double lado = 128 * k;
+        var arena = new Canvas { Width = lado, Height = lado, ClipToBounds = true };
+        var fondo = Arte.Imagen(Arte.Recorte("arena_" + d.Esp.Linea, 0, 0, 128, 128, 0), F);
+        arena.Children.Add(fondo);
+
+        // Plataformas del fondo: la nuestra abajo a la izquierda, la del rival arriba a la derecha.
+        Colocar(arena, rival, 97, 54);
+        Colocar(arena, yo, 40, 103);
+        Info(arena, rival, 6, 6);
+        Info(arena, yo, lado - 186, 68 * k);
+
+        efecto.Width = efecto.Height = 32 * k;
+        RenderOptions.SetBitmapScalingMode(efecto, BitmapScalingMode.NearestNeighbor);
+        efecto.RenderTransformOrigin = new Point(0.5, 0.5);
+        efecto.RenderTransform = efectoVoltear;
+        arena.Children.Add(efecto);
+
+        msg.TextWrapping = TextWrapping.Wrap; msg.Width = lado - 40; msg.MinHeight = 36;
+        var abajo = new StackPanel(); abajo.Children.Add(msg); abajo.Children.Add(botones);
+        var todo = new StackPanel();
+        todo.Children.Add(new Border { BorderBrush = new SolidColorBrush(Arte.K), BorderThickness = new Thickness(3), Child = arena, Margin = new Thickness(0, 0, 0, 4) });
+        todo.Children.Add(Arte.Caja(abajo));
+        return new Border { Background = new SolidColorBrush(Arte.K), Padding = new Thickness(4), CornerRadius = new CornerRadius(6), Child = todo };
+    }
+
+    void Colocar(Canvas c, Peleador p, double pieX, double pieY)
+    {
+        p.Img = new Image { Stretch = Stretch.Fill, Width = 32 * k, Height = 32 * k };
+        RenderOptions.SetBitmapScalingMode(p.Img, BitmapScalingMode.NearestNeighbor);
+        var tg = new TransformGroup();
+        tg.Children.Add(new ScaleTransform(p.Volteado ? -1 : 1, 1, 16 * k, 16 * k));
+        tg.Children.Add(p.Mov);
+        p.Img.RenderTransform = tg;
+        Canvas.SetLeft(p.Img, (pieX - 16) * k); Canvas.SetTop(p.Img, (pieY - 32) * k);
+        p.Cx = pieX * k; p.Cy = (pieY - 14) * k;
+        c.Children.Add(p.Img);
+        Pose(p);
+    }
+
+    void Pose(Peleador p)
+    {
+        int cuadro = p.Pose >= 0 ? p.Pose : (p.Hp <= 0 ? 6 : paso % 2);
+        p.Img.Source = Arte.Cuadro(p.E.Id, cuadro, 0);
+    }
+
+    void Info(Canvas c, Peleador p, double x, double y)
+    {
+        var sp = new StackPanel();
+        var fila = new DockPanel();
+        var lv = Arte.Texto("Lv" + p.Nivel, 13, Arte.K); DockPanel.SetDock(lv, Dock.Right); lv.Margin = new Thickness(8, 0, 0, 0);
+        fila.Children.Add(lv);
+        var ins = Arte.Imagen(Arte.Icono(Arte.Insignia(p.E.Linea)), 1); ins.Margin = new Thickness(0, 0, 4, 0);
+        DockPanel.SetDock(ins, Dock.Left); fila.Children.Add(ins);
+        fila.Children.Add(Arte.Texto(p.Nombre.ToUpper(), 13, Arte.K));
+        sp.Children.Add(fila);
+        var hp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 0) };
+        hp.Children.Add(Arte.Texto("HP ", 11, Arte.Hex("C8571E")));
+        p.Barra = Arte.Barra(1, AnchoBarra, Arte.Hex("4CD964"));
+        hp.Children.Add(p.Barra); sp.Children.Add(hp);
+        p.HpTxt = Arte.Texto("", 11, Arte.K); p.HpTxt.HorizontalAlignment = HorizontalAlignment.Right;
+        sp.Children.Add(p.HpTxt);
+        var b = new Border { Width = 180, Background = new SolidColorBrush(Arte.Hex("F8F4E0")), BorderBrush = new SolidColorBrush(Arte.K), BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(4), Padding = new Thickness(8, 5, 8, 5), Child = sp };
+        Canvas.SetLeft(b, x); Canvas.SetTop(b, y); c.Children.Add(b);
+        ActualizarHp(p);
+    }
+
+    void ActualizarHp(Peleador p)
+    {
+        double frac = Math.Max(0, p.Hp / p.HpMax);
+        var lleno = (Border)p.Barra.Child;
+        lleno.Background = new SolidColorBrush(Arte.Hex(frac > 0.5 ? "4CD964" : (frac > 0.2 ? "FFD23F" : "FF3B30")));
+        lleno.BeginAnimation(WidthProperty, new DoubleAnimation(Math.Max(0, (AnchoBarra - 4) * frac), TimeSpan.FromMilliseconds(350)));
+        p.HpTxt.Text = string.Format("{0}/{1}", (int)Math.Ceiling(Math.Max(0, p.Hp)), (int)p.HpMax);
+    }
+
+    void Mensaje(string t) { msg.Text = t; }
+
+    void PonerBotones(bool turno)
+    {
+        botones.Children.Clear();
+        if (terminado) { botones.Columns = 1; botones.Children.Add(MenuMascota.Opcion(-1, "Continuar", true, Close, this)); return; }
+        botones.Columns = 2;
+        for (int i = 0; i < set.Count; i++)
+        {
+            var mv = set[i]; int idx = i;
+            var txt = mv.Nombre + (mv.Costo > 0 ? " · " + mv.Costo + " EN" : "");
+            botones.Children.Add(MenuMascota.Opcion(Arte.Insignia(mv.Linea), txt, turno && d.Energia >= mv.Costo, () => Turno(idx), this));
+        }
+        botones.Children.Add(MenuMascota.Opcion(-1, "Huir", turno, () => Turno(-1), this));
+    }
+
+    // Ataque completo: prepara, golpea, el efecto vuela hacia el otro, el otro parpadea herido.
+    void Atacar(Peleador a, Peleador b, string linea, int fila, Action alLlegar)
+    {
+        a.Pose = 4; Pose(a);
+        Mascota.Despues(220, () =>
+        {
+            a.Pose = 5; Pose(a);
+            a.Mov.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, a.Volteado ? -14 : 14, TimeSpan.FromMilliseconds(110)) { AutoReverse = true });
+            efectoVoltear.ScaleX = a.Volteado ? -1 : 1;
+            efecto.Visibility = Visibility.Visible;
+            int n = 0;
+            var tm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(70) };
+            tm.Tick += (s, e) =>
+            {
+                double f = n / 9.0;
+                efecto.Source = Arte.Efecto(linea, fila, Math.Min(3, n / 2));
+                Canvas.SetLeft(efecto, a.Cx + (b.Cx - a.Cx) * f - efecto.Width / 2);
+                Canvas.SetTop(efecto, a.Cy + (b.Cy - a.Cy) * f - efecto.Height / 2);
+                if (++n > 9)
+                {
+                    tm.Stop(); efecto.Visibility = Visibility.Collapsed;
+                    a.Pose = -1; Pose(a);
+                    alLlegar();
+                }
+            };
+            tm.Start();
+        });
+    }
+
+    void Herir(Peleador p, double dmg)
+    {
+        p.Hp -= dmg;
+        p.Pose = 6; Pose(p);
+        p.Img.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0.15, TimeSpan.FromMilliseconds(70)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3) });
+        ActualizarHp(p);
+        Mascota.Despues(450, () => { p.Pose = p.Hp <= 0 ? 6 : -1; Pose(p); });
+    }
+
+    // La ventaja se mide con el elemento del ATAQUE; si es de su propio elemento, pega 1.2×.
+    double Dano(Peleador a, Peleador b, double base_, string lineaAtaque, out string extra)
+    {
+        extra = "";
+        double dmg = a.Atk * base_;
+        if (lineaAtaque == a.E.Linea) dmg *= 1.2;
+        if (Especie.Ventaja(lineaAtaque, b.E.Linea)) { dmg *= 1.4; extra = " ¡Ventaja elemental!"; }
+        else if (Especie.Ventaja(b.E.Linea, lineaAtaque)) { dmg *= 0.75; extra = " No le hizo mucho..."; }
+        if (rnd.NextDouble() < 0.1) { dmg *= 1.8; extra += " ¡Golpe crítico!"; }
+        return Math.Max(1, Math.Round(dmg));
+    }
+
+    void Turno(int accion)
+    {
+        if (ocupado || terminado) return;
+        ocupado = true; PonerBotones(false);
+        if (accion < 0 || accion >= set.Count)
+        {
+            if (rnd.NextDouble() < 0.7) { Mensaje("¡Escapaste sin problemas!"); huyo = true; Fin(); return; }
+            Mensaje("¡No pudiste escapar!");
+            Mascota.Despues(900, AtacaRival); return;
+        }
+        var mv = set[accion];
+        d.Energia = Datos.Lim(d.Energia - mv.Costo);
+        Mensaje(yo.Nombre + " usó " + mv.Nombre.ToUpper() + "!");
+        Atacar(yo, rival, mv.Linea, mv.Fila, () =>
+        {
+            if (rnd.NextDouble() > mv.Precision) Mensaje(yo.Nombre + " usó " + mv.Nombre.ToUpper() + "... ¡pero falló!");
+            else
+            {
+                string extra;
+                double dmg = Dano(yo, rival, (0.8 + rnd.NextDouble() * 0.4) * mv.Poder, mv.Linea, out extra);
+                Herir(rival, dmg);
+                Mensaje(string.Format("{0} usó {1}! (-{2}){3}", yo.Nombre, mv.Nombre.ToUpper(), dmg, extra));
+            }
+            if (rival.Hp <= 0)
+            {
+                Mascota.Despues(900, () =>
+                {
+                    rival.Img.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(400)));
+                    xpGanada = 8 + rival.Nivel * 4 + rival.E.Etapa * 3;
+                    gano = true;
+                    yo.Pose = 5; Pose(yo);
+                    Mensaje(string.Format("¡{0} se debilitó! Ganaste {1} XP.", rival.Nombre, xpGanada));
+                    Fin();
+                });
+                return;
+            }
+            Mascota.Despues(1000, AtacaRival);
+        });
+    }
+
+    void AtacaRival()
+    {
+        int fila = rnd.NextDouble() < 0.3 ? rival.E.FilaEspecial : 0;
+        Mensaje(rival.Nombre + " usó " + rival.E.Ataque(fila).ToUpper() + "!");
+        Atacar(rival, yo, rival.E.Linea, fila, () =>
+        {
+            if (rnd.NextDouble() < 0.1) Mensaje(rival.Nombre + " atacó... ¡pero falló!");
+            else
+            {
+                string extra;
+                double dmg = Dano(rival, yo, (0.7 + rnd.NextDouble() * 0.4) * (fila > 0 ? 1.4 : 1), rival.E.Linea, out extra);
+                Herir(yo, dmg);
+                Mensaje(string.Format("{0} usó {1}! (-{2}){3}", rival.Nombre, rival.E.Ataque(fila).ToUpper(), dmg, extra));
+            }
+            if (yo.Hp <= 0)
+            {
+                Mascota.Despues(900, () => { Mensaje(yo.Nombre + " se debilitó... Perdiste."); Fin(); });
+                return;
+            }
+            Mascota.Despues(800, () => { ocupado = false; Mensaje("¿Qué hará " + yo.Nombre + "?"); PonerBotones(true); });
+        });
+    }
+
+    void Fin() { terminado = true; ocupado = false; PonerBotones(false); }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+        reposo.Stop();
+        if (m != null) m.TrasBatalla(gano, huyo || !terminado, xpGanada);
+    }
+
+    public static Batalla Muestra(Datos d) { return new Batalla(null, d, new Random(5)); }
+    public bool Terminado { get { return terminado; } }
+    public void ProbarTurno(int accion) { Turno(accion); }
+}
+
+// ======================================================================= VENTANAS (huevos, colección, ataques)
+static class Ventanas
+{
+    public static readonly Color Claro = Arte.Hex("BFC8FF"), Amarillo = Arte.Hex("FFE45C"), Azul = Arte.Hex("6E82FF");
+
+    // Ventana de diálogo 16-bit centrada; Esc cierra.
+    public static void Estilo(Window w, string titulo)
+    {
+        w.Title = titulo;
+        w.WindowStyle = WindowStyle.None; w.AllowsTransparency = true; w.Background = Brushes.Transparent;
+        w.ShowInTaskbar = false; w.Topmost = true; w.ResizeMode = ResizeMode.NoResize; w.SizeToContent = SizeToContent.WidthAndHeight;
+        w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        w.KeyDown += (s, e) => { if (e.Key == Key.Escape) w.Close(); };
+    }
+
+    public static UIElement Titulo(string texto, string sub)
+    {
+        var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
+        sp.Children.Add(Arte.Texto(texto, 16, Colors.White));
+        if (sub != null) { var s = Arte.Texto(sub, 11, Claro); s.TextWrapping = TextWrapping.Wrap; s.MaxWidth = 480; s.HorizontalAlignment = HorizontalAlignment.Left; sp.Children.Add(s); }
+        return sp;
+    }
+
+    public static UIElement Seccion(string texto)
+    {
+        var sp = new StackPanel { Margin = new Thickness(0, 10, 0, 6) };
+        sp.Children.Add(Arte.Texto(texto, 13, Amarillo));
+        sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Azul), Margin = new Thickness(0, 3, 0, 0) });
+        return sp;
+    }
+
+    public static TextBlock Centro(TextBlock t) { t.HorizontalAlignment = HorizontalAlignment.Center; t.TextAlignment = TextAlignment.Center; return t; }
+
+    // Tarjeta clicable con borde que se ilumina al pasar el mouse.
+    public static Border Tarjeta(UIElement contenido, bool resaltada, Action clic)
+    {
+        var normal = new SolidColorBrush(resaltada ? Amarillo : Color.FromArgb(160, 0x6E, 0x82, 0xFF));
+        var b = new Border
+        {
+            Child = contenido, Margin = new Thickness(4), Padding = new Thickness(8, 6, 8, 6), CornerRadius = new CornerRadius(4),
+            BorderThickness = new Thickness(2), BorderBrush = normal, Background = new SolidColorBrush(Color.FromArgb(90, 0x08, 0x0C, 0x30))
+        };
+        if (clic != null)
+        {
+            b.Cursor = Cursors.Hand;
+            b.MouseEnter += (s, e) => { b.BorderBrush = new SolidColorBrush(Amarillo); b.Background = new SolidColorBrush(Color.FromArgb(150, 0x2E, 0x44, 0xB8)); };
+            b.MouseLeave += (s, e) => { b.BorderBrush = normal; b.Background = new SolidColorBrush(Color.FromArgb(90, 0x08, 0x0C, 0x30)); };
+            b.MouseLeftButtonUp += (s, e) => clic();
+        }
+        return b;
+    }
+}
+
+// Elegir entre 3 huevos (la primera vez, y cada vez que pides uno nuevo).
+class ElegirHuevo : Window
+{
+    readonly DispatcherTimer anim = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(380) };
+    readonly List<Action> animar = new List<Action>();
+    int paso;
+
+    public ElegirHuevo(string[] lineas, bool desdeColeccion, Action<string> alElegir)
+    {
+        Ventanas.Estilo(this, "Elige tu huevo");
+        var sp = new StackPanel();
+        sp.Children.Add(Ventanas.Titulo("ELIGE TU HUEVO", desdeColeccion
+            ? "Tu mascota actual se va a descansar a la reserva. Cada huevo trae una criatura de otro elemento."
+            : "Cada huevo trae una criatura de otro elemento. Lo que salga después depende de cómo la cuides."));
+        var fila = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        foreach (var l in lineas)
+        {
+            var linea = l;
+            var esp = Especie.Buscar(linea, 0, null);
+            var img = Arte.Imagen(Arte.Cuadro(esp.Id, 0, 0), 4);
+            bool encima = false;
+            var c = new StackPanel { Width = 130 };
+            c.Children.Add(img);
+            c.Children.Add(Ventanas.Centro(Arte.Texto(esp.Nombre, 13, Colors.White)));
+            var el = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 3, 0, 0) };
+            el.Children.Add(Arte.Imagen(Arte.Icono(Arte.Insignia(linea)), 1));
+            el.Children.Add(Arte.Texto(" " + Especie.Elemento[linea], 12, Ventanas.Claro));
+            c.Children.Add(el);
+            var t = Ventanas.Tarjeta(c, false, () => { anim.Stop(); alElegir(linea); Close(); });
+            t.MouseEnter += (s, e) => encima = true;
+            t.MouseLeave += (s, e) => encima = false;
+            animar.Add(() => img.Source = Arte.Cuadro(esp.Id, encima ? 2 + paso % 2 : paso % 2, 0));
+            fila.Children.Add(t);
+        }
+        sp.Children.Add(fila);
+        if (!desdeColeccion) sp.Children.Add(Ventanas.Centro(Arte.Texto("Haz clic en uno", 11, Ventanas.Claro)));
+        else sp.Children.Add(MenuMascota.Opcion(-1, "Cancelar", true, Close, this));
+        Content = Arte.Caja(sp);
+        anim.Tick += (s, e) => { paso++; foreach (var a in animar) a(); };
+        anim.Start();
+        Closed += (s, e) => anim.Stop();
+    }
+}
+
+// Equipo (activa + reserva) y álbum de las 32 formas.
+class Coleccion : Window
+{
+    readonly Mascota m; readonly Datos d; readonly List<KeyValuePair<string, Datos>> reserva;
+    string porLiberar;
+
+    public Coleccion(Mascota mascota, Datos datos, List<KeyValuePair<string, Datos>> enReserva)
+    {
+        m = mascota; d = datos; reserva = enReserva;
+        Ventanas.Estilo(this, "Colección");
+        Construir();
+    }
+
+    void Construir()
+    {
+        var sp = new StackPanel { Width = 488 };
+        sp.Children.Add(Ventanas.Titulo("COLECCIÓN", "Sacar una de la reserva guarda la que tienes ahora. En la reserva no les da hambre ni envejecen."));
+
+        sp.Children.Add(Ventanas.Seccion(string.Format("EQUIPO · {0}/{1} en reserva", reserva.Count, Mascota.MaxReserva)));
+        var equipo = new WrapPanel();
+        equipo.Children.Add(Ficha(d, null));
+        foreach (var r in reserva) equipo.Children.Add(Ficha(r.Value, r.Key));
+        if (reserva.Count < Mascota.MaxReserva)
+        {
+            var c = new StackPanel { Width = 92 };
+            var huevo = Arte.Imagen(Arte.Cuadro("brasa_0_huevo", 0, 4), 2); huevo.HorizontalAlignment = HorizontalAlignment.Center;
+            c.Children.Add(huevo);
+            c.Children.Add(Ventanas.Centro(Arte.Texto("Huevo nuevo", 12, Colors.White)));
+            c.Children.Add(Ventanas.Centro(Arte.Texto("eliges entre 3", 11, Ventanas.Claro)));
+            equipo.Children.Add(Ventanas.Tarjeta(c, false, () => { Close(); if (m != null) m.PedirHuevo(true); }));
+        }
+        sp.Children.Add(equipo);
+
+        sp.Children.Add(Ventanas.Seccion(string.Format("ÁLBUM · {0}/{1}", d.Album.Count, Especie.Todas.Count)));
+        var album = new UniformGrid { Columns = 8 };
+        foreach (var e in Especie.Orden)
+        {
+            bool tiene = d.Album.Contains(e.Id);
+            var img = Arte.Imagen(Arte.Cuadro(e.Id, 0, tiene ? 0 : 4), 2);
+            img.Margin = new Thickness(2);
+            img.ToolTip = tiene ? e.Nombre + " · " + Especie.Etapas[e.Etapa] + (e.Rama == "malo" ? " (rama oscura)" : "") : "???  (" + Especie.Elemento[e.Linea] + ", " + Especie.Etapas[e.Etapa] + ")";
+            ToolTipService.SetInitialShowDelay(img, 100);
+            album.Children.Add(img);
+        }
+        sp.Children.Add(album);
+        var cerrar = MenuMascota.Opcion(-1, "Cerrar", true, Close, this);
+        ((FrameworkElement)cerrar).Margin = new Thickness(0, 10, 0, 0);
+        sp.Children.Add(cerrar);
+        Content = Arte.Caja(sp);
+    }
+
+    UIElement Ficha(Datos x, string ruta)
+    {
+        bool activa = ruta == null;
+        var e = x.Esp;
+        var c = new StackPanel { Width = 92 };
+        var img = Arte.Imagen(Arte.Cuadro(e.Id, 0, 0), 2); img.HorizontalAlignment = HorizontalAlignment.Center;
+        c.Children.Add(img);
+        c.Children.Add(Ventanas.Centro(Arte.Texto(e.Nombre, 12, Colors.White)));
+        c.Children.Add(Ventanas.Centro(Arte.Texto((e.Etapa > 0 ? "Lv " + x.Nivel + " · " : "") + Especie.Etapas[e.Etapa], 11, Ventanas.Claro)));
+        if (activa) { c.Children.Add(Ventanas.Centro(Arte.Texto("EN USO", 11, Ventanas.Amarillo))); return Ventanas.Tarjeta(c, true, null); }
+
+        var acciones = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
+        acciones.Children.Add(MenuMascota.Opcion(-1, "Sacar", true, () =>
+        {
+            Close();
+            if (m != null) m.Intercambiar(ruta);
+        }, this));
+        acciones.Children.Add(MenuMascota.Opcion(-1, porLiberar == ruta ? "¿Seguro?" : "Liberar", true, () =>
+        {
+            if (porLiberar != ruta) { porLiberar = ruta; Construir(); return; }
+            if (m != null) m.Liberar(ruta);
+            reserva.RemoveAll(k => k.Key == ruta);
+            porLiberar = null; Construir();
+        }, this));
+        c.Children.Add(acciones);
+        return Ventanas.Tarjeta(c, false, null);
+    }
+}
+
+// Armar el set de 4 ataques con los desbloqueados.
+class AtaquesVentana : Window
+{
+    readonly Mascota m; readonly Datos d;
+    readonly List<string> set = new List<string>();
+    readonly HashSet<string> desbloqueados;
+
+    public AtaquesVentana(Mascota mascota, Datos datos)
+    {
+        m = mascota; d = datos;
+        desbloqueados = d.Desbloqueados();
+        foreach (var mv in d.SetActivo()) set.Add(mv.Clave);
+        Ventanas.Estilo(this, "Ataques");
+        Construir();
+    }
+
+    static UIElement Celda(Movimiento mv, bool abierto, string pista)
+    {
+        var sp = new StackPanel { Orientation = Orientation.Horizontal };
+        var img = Arte.Imagen(Arte.Efecto(mv.Linea, mv.Fila, 2), 1);
+        if (!abierto) img.Opacity = 0.25;
+        img.Margin = new Thickness(0, 0, 4, 0); img.VerticalAlignment = VerticalAlignment.Center;
+        sp.Children.Add(img);
+        var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        t.Children.Add(Arte.Texto(abierto ? mv.Nombre : "???", 11, abierto ? Colors.White : Arte.Hex("6A72A8")));
+        t.Children.Add(Arte.Texto(abierto ? string.Format(CultureInfo.InvariantCulture, "{0}× {1}EN {2}%", mv.Poder, mv.Costo, (int)(mv.Precision * 100)) : pista, 10, Ventanas.Claro));
+        sp.ToolTip = abierto ? string.Format("{0} ({1}): poder {2}×, cuesta {3} de energía, acierta {4}%", mv.Nombre, Especie.Elemento[mv.Linea], mv.Poder, mv.Costo, (int)(mv.Precision * 100)) : pista;
+        sp.Children.Add(t);
+        return sp;
+    }
+
+    void Construir()
+    {
+        var e = d.Esp;
+        var sp = new StackPanel { Width = 640 };
+        sp.Children.Add(Ventanas.Titulo("ATAQUES DE " + e.Nombre.ToUpper(),
+            "Elige hasta 4. Cada forma que consigues desbloquea ataques. Los de su elemento (" + Especie.Elemento[e.Linea] + ") pegan 1.2×; la ventaja elemental es del ataque."));
+
+        sp.Children.Add(Ventanas.Seccion(string.Format("TU SET · {0}/4  (clic para quitar)", set.Count)));
+        var slots = new UniformGrid { Columns = 2 };
+        for (int i = 0; i < 4; i++)
+        {
+            if (i < set.Count)
+            {
+                var clave = set[i];
+                slots.Children.Add(Ventanas.Tarjeta(Celda(Movimiento.De(clave), true, null), true, () => { set.Remove(clave); Construir(); }));
+            }
+            else slots.Children.Add(Ventanas.Tarjeta(Arte.Texto("— vacío —", 12, Arte.Hex("6A72A8")), false, null));
+        }
+        sp.Children.Add(slots);
+
+        sp.Children.Add(Ventanas.Seccion(string.Format("DESBLOQUEADOS · {0}/16  (clic para agregar)", desbloqueados.Count)));
+        foreach (var linea in Especie.Lineas)
+        {
+            var fila = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
+            var ins = Arte.Imagen(Arte.Icono(Arte.Insignia(linea)), 2); ins.VerticalAlignment = VerticalAlignment.Center; ins.Margin = new Thickness(0, 0, 6, 0);
+            ins.ToolTip = Especie.Elemento[linea];
+            DockPanel.SetDock(ins, Dock.Left); fila.Children.Add(ins);
+            var celdas = new UniformGrid { Columns = 4 };
+            for (int f = 0; f < 4; f++)
+            {
+                var mv = new Movimiento { Linea = linea, Fila = f };
+                bool abierto = desbloqueados.Contains(mv.Clave), usado = set.Contains(mv.Clave);
+                var quien = Especie.QuienDesbloquea(linea, f);
+                var celda = Celda(mv, abierto, quien != null ? "Consigue a " + (d.Album.Contains(quien.Id) ? quien.Nombre : "???") : "");
+                Action clic = null;
+                if (abierto && !usado && set.Count < 4) { var clave = mv.Clave; clic = () => { set.Add(clave); Construir(); }; }
+                var t = Ventanas.Tarjeta(celda, usado, clic);
+                t.Padding = new Thickness(4, 4, 4, 4); t.Margin = new Thickness(2);
+                celdas.Children.Add(t);
+            }
+            fila.Children.Add(celdas);
+            sp.Children.Add(fila);
+        }
+
+        var botones = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        botones.Children.Add(MenuMascota.Opcion(-1, "Guardar", set.Count > 0, () => { if (m != null) m.CambiarSet(new List<string>(set)); Close(); }, this));
+        botones.Children.Add(MenuMascota.Opcion(-1, "Por defecto", true, () => { if (m != null) m.CambiarSet(new List<string>()); Close(); }, this));
+        botones.Children.Add(MenuMascota.Opcion(-1, "Cancelar", true, Close, this));
+        sp.Children.Add(botones);
+        Content = Arte.Caja(sp);
+    }
+}
+
+// ======================================================================= WIN32
+static class Win
+{
+    [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
+    [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int i, int v);
+    [DllImport("user32.dll")] public static extern uint GetDpiForSystem();
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+    // Posición y tamaño reales de la ventana según Windows (píxeles físicos), para las pruebas.
+    public static string Rectangulo(IntPtr h) { RECT r; if (!GetWindowRect(h, out r)) return "?"; return string.Format("({0},{1}) {2}x{3} px", r.L, r.T, r.R - r.L, r.B - r.T); }
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint f);
+    [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO mi);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+    [DllImport("psapi.dll")] static extern bool EmptyWorkingSet(IntPtr proceso);
+    [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+    [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LASTINPUTINFO p);
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+    // Cursor en DIP (las unidades de WPF).
+    public static Point Cursor()
+    {
+        POINT p; if (!GetCursorPos(out p)) return new Point(-9999, -9999);
+        return new Point(p.X / Arte.Dpi, p.Y / Arte.Dpi);
+    }
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
+    [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int cb; public RECT mon, work; public uint flags; }
+    [StructLayout(LayoutKind.Sequential)] struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+
+    // Milisegundos desde la última vez que tocaste teclado o mouse.
+    public static long InactivoMs()
+    {
+        var l = new LASTINPUTINFO { cbSize = 8 };
+        if (!GetLastInputInfo(ref l)) return 0;
+        return unchecked((uint)Environment.TickCount - l.dwTime);
+    }
+
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr despues, int x, int y, int cx, int cy, uint flags);
+    // Mueve la ventana en un solo paso: cambiar Left y luego Top son dos movimientos (y dos redibujos).
+    // WPF se entera solo de la nueva posición (actualiza Left y Top al recibir WM_MOVE).
+    // Compara con la última posición pedida (WPF guarda la redondeada a píxeles: 377.6 en vez de 378 al 125 %).
+    public static void Mover(Window w, IntPtr h, double l, double t, ref double ultL, ref double ultT)
+    {
+        if (h == IntPtr.Zero) { if (w.Left != l) w.Left = l; if (w.Top != t) w.Top = t; ultL = double.NaN; return; }
+        if (l == ultL && t == ultT) return;
+        ultL = l; ultT = t;
+        SetWindowPos(h, IntPtr.Zero, (int)Math.Round(l * Arte.Dpi), (int)Math.Round(t * Arte.Dpi), 0, 0, 0x1 | 0x4 | 0x10 | 0x200);   // sin tamaño, orden ni foco
+    }
+
+    // Sin robar el foco y fuera de Alt+Tab.
+    public static void SinFoco(Window w)
+    {
+        var h = new WindowInteropHelper(w).Handle;
+        SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x08000000 | 0x00000080);
+    }
+
+    // Recoge seguido la basura reciente (generación 0), que en esta app es poquita y se recoge en microsegundos.
+    // Si se deja, .NET la acumula hasta llenar 6 MB y en ese recorrido toca 6 MB de páginas nuevas: eso era lo que
+    // hacía subir la memoria del Administrador de tareas de 4 a 12 MB entre limpieza y limpieza.
+    public static bool SinRecoger;          // solo para medir la diferencia (--medir ... sin-recoger)
+    public static void RecogerBasura() { if (!SinRecoger) GC.Collect(0, GCCollectionMode.Forced, false); }
+
+    // Libera lo que WPF ya no usa y devuelve a Windows las páginas inactivas.
+    public static void Adelgazar()
+    {
+        GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+        try { EmptyWorkingSet(GetCurrentProcess()); } catch { }
+    }
+
+    public static bool HayPantallaCompleta(IntPtr propia)
+    {
+        var fg = GetForegroundWindow();
+        if (fg == IntPtr.Zero || fg == propia) return false;
+        var cls = new System.Text.StringBuilder(64);
+        GetClassName(fg, cls, 64);
+        var c = cls.ToString();
+        if (c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd") return false;
+        if ((GetWindowLong(fg, -16) & 0x00C00000) == 0x00C00000) return false;
+        RECT r;
+        if (!GetWindowRect(fg, out r)) return false;
+        var mi = new MONITORINFO { cb = Marshal.SizeOf(typeof(MONITORINFO)) };
+        if (!GetMonitorInfo(MonitorFromWindow(fg, 2), ref mi) || (mi.flags & 1) == 0) return false;
+        return r.L <= mi.mon.L && r.T <= mi.mon.T && r.R >= mi.mon.R && r.B >= mi.mon.B;
+    }
+}
+
+// ======================================================================= VISTA PREVIA (--vista)
+static class Vista
+{
+    public static void Generar()
+    {
+        Arte.Dpi = 1;
+        var d = new Datos { Id = "marea_3_coralix", Nivel = 6, Xp = 40, Victorias = 4, Hambre = 55, Animo = 85, Energia = 60, Peso = 14, Nacio = DateTime.Now.AddHours(-30), UltimaEvo = DateTime.Now.AddHours(-20) };
+        d.Cacas.Add(1);
+        Png(new Border { Padding = new Thickness(10), Background = new SolidColorBrush(Arte.Hex("101010")), Child = MenuMascota.Construir(d, null) }, "vista_menu.png");
+
+        var b = Batalla.Muestra(d);
+        var cont = (UIElement)b.Content; b.Content = null;
+        Png(new Border { Padding = new Thickness(10), Background = new SolidColorBrush(Arte.Hex("101010")), Child = cont }, "vista_batalla.png");
+
+        var dd = new Datos { Id = "brasa_2_brasito", Nivel = 3 };
+        foreach (var a in new[] { "brasa_0_huevo", "brasa_1_pixi", "brasa_2_brasito", "marea_0_huevo", "marea_1_gotin", "marea_2_aletin", "marea_3_coralix" }) dd.Anotar(a);
+        dd.Set.Add("brasa:1"); dd.Set.Add("marea:0");
+        var res = new List<KeyValuePair<string, Datos>> { new KeyValuePair<string, Datos>("a", new Datos { Id = "marea_3_coralix", Nivel = 6 }), new KeyValuePair<string, Datos>("b", new Datos { Id = "bosque_0_huevo" }) };
+        PngDe(new ElegirHuevo(new[] { "brasa", "marea", "tormenta" }, false, l => { }), "vista_huevos.png");
+        PngDe(new Coleccion(null, dd, res), "vista_coleccion.png");
+        PngDe(new AtaquesVentana(null, dd), "vista_ataques.png");
+    }
+
+    static void PngDe(Window w, string nombre)
+    {
+        var c = (UIElement)w.Content; w.Content = null;
+        Png(new Border { Padding = new Thickness(10), Background = new SolidColorBrush(Arte.Hex("101010")), Child = c }, nombre);
+    }
+
+    // Pelea sola hasta terminar y anota en log.txt la memoria y el resultado.
+    public static void ProbarBatalla()
+    {
+        var app = new Application();
+        var d = new Datos { Id = "tormenta_4_tempestad", Nivel = 8, Energia = 100, Animo = 90 };
+        var b = Batalla.Muestra(d);
+        int turnos = 0; long pico = 0;
+        var tm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(3200) };
+        tm.Tick += (s, e) =>
+        {
+            pico = Math.Max(pico, System.Diagnostics.Process.GetCurrentProcess().WorkingSet64);
+            if (b.Terminado || ++turnos > 25)
+            {
+                tm.Stop();
+                File.AppendAllText(Path.Combine(Mascota.Dir, "log.txt"), string.Format("{0:s} prueba batalla: {1} turnos, terminada {2}, pico {3} MB\r\n", DateTime.Now, turnos, b.Terminado, pico / 1048576));
+                b.Close(); app.Shutdown();
+                return;
+            }
+            b.ProbarTurno(turnos % 3 == 0 ? 1 : 0);
+        };
+        b.Loaded += (s, e) => tm.Start();
+        app.Run(b);
+    }
+
+    static void Png(FrameworkElement el, string nombre)
+    {
+        el.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        el.Arrange(new Rect(el.DesiredSize));
+        el.UpdateLayout();
+        var rtb = new RenderTargetBitmap((int)Math.Ceiling(el.ActualWidth), (int)Math.Ceiling(el.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(el);
+        var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(rtb));
+        using (var f = File.Create(Path.Combine(Mascota.Dir, nombre))) enc.Save(f);
+    }
+}
+
+// ======================================================================= PELEA EN EL ESCRITORIO
+// Dos Pixbeasts adultas se agarran a golpes volando por todo el escritorio. Cada luchador es una ventanita
+// transparente que se mueve por la pantalla; los proyectiles y los objetos pesados son ventanitas aparte.
+// La coreografía la arma un "guion" (un iterador de C#: cada yield return = cuántos tics esperar) que elige
+// al azar entre disparos, combos, pelea aérea, agarres, choques, objetos pesados, especiales y rebotes en la pared.
+// Hojas por especie (8 cuadros de 32x32 cada una):
+//   vuelo     0-3 aletear, 4 planear, 5 en picada, 6 subir, 7 flotar
+//   combate   0 guardia, 1 esquiva, 2 embestida, 3 cabezazo, 4 preparar lanzamiento, 5 lanzar, 6 sale volando, 7 mareado
+//   combate2  0-1 cargar poder, 2 aliento, 3 coletazo giratorio, 4 provocar, 5-6 victoria, 7 derrotado
+//   punos     0 guardia, 1 jab, 2 recto, 3-4 gancho, 5-6 uppercut, 7 ráfaga
+//   patadas   0 frontal, 1 alta, 2 voladora, 3 giratoria, 4 pisotón, 5 coletazo, 6 barrida, 7 colazo de arriba
+//   agarre    0 lanzarse a agarrar, 1 sujetar, 2 alzar, 3 girar, 4 aventar, 5 azotar, 6 forcejeo, 7 empujón
+//   recibir   0 golpe en la cara, 1 en la panza, 2 sale disparado arriba, 3 da vueltas, 4 aplastado, 5 rebota, 6 colgando, 7 se levanta
+//   danio     0-1 leve, 2-3 medio, 4-5 grave, 6 volando con daño medio, 7 volando con daño grave
+//   defensa   0 bloqueo, 1 bloqueo empujado, 2 desvío, 3 agacharse, 4 a un lado, 5 contragolpe, 6 atrapar, 7 batear
+//   remate    0 clavado, 1 golpe al suelo, 2 puñetazo misil, 3 uppercut giratorio, 4 levantar, 5 cargar, 6 aventar, 7 noqueado
+//   aereo     0 embestida, 1 mortal, 2 hachazo, 3 ráfaga de alas, 4 meteoro, 5 tirabuzón, 6 recuperarse, 7 cae en picada
+//   elemento  0-1 puño elemental, 2 patada, 3 tajo, 4 cola, 5 pose de poder, 6 embestida elemental, 7 pisotón elemental
+//   bordes    0 pegado a la pared izquierda, 1 patada desde la pared, 2 colgando de una orilla, 3 subir, 4 resbalar,
+//             5 estampado contra la pared derecha, 6 se despega y cae, 7 se asoma
+//   llaves    0 llave al cuello, 1 abrazo de oso, 2 tirar por encima del hombro, 3 piledriver, 4-5 recibirlas, 6 zafarse, 7 rendirse
+//   esquivas  0 rodar, 1 mortal atrás, 2 borrón, 3 finta, 4 retroceder, 5 saltar encima, 6 barrerse, 7 aterrizar
+//   emociones 0 provocar, 1 furia, 2 sonrisa, 3 sorpresa, 4 segundo aire, 5 jadeando, 6 llorando, 7 dar la mano
+static class Pelea
+{
+    public const int Fis = 3;
+    public static BitmapSource Prop(string hoja, int i) { return Arte.Recorte(hoja, (i % 8) * 16, (i / 8) * 16, 16, 16, 0); }
+    public static BitmapSource Grande(string hoja, int i) { return Arte.Recorte(hoja, (i % 4) * 32, (i / 4) * 32, 32, 32, 0); }
+    static readonly string[] basicas = { "vuelo", "punos", "recibir", "combate", "danio" };
+    // Una especie entra a la rotación cuando tiene sus hojas de pelea.
+    public static bool Puede(string id)
+    {
+        foreach (var h in basicas) if (!Arte.Tiene(id + "_" + h)) return false;
+        return Arte.Tiene("golpes_efectos") && Arte.Tiene("proyectiles");
+    }
+    public static List<Especie> Luchadores()
+    {
+        var l = new List<Especie>();
+        foreach (var e in Especie.Orden) if (e.Etapa >= 3 && Puede(e.Id)) l.Add(e);
+        return l;
+    }
+}
+
+// Lo que cada elemento lanza y suelta: bola giratoria, chispa, explosión, tajo, trozos (escamas, cuernos...) y aura.
+class Elem
+{
+    public BitmapSource[] Bola, Aura; public BitmapSource Chispa, Explosion, Corte, Trozo1, Trozo2;
+    static BitmapSource[] Serie(string h, int desde, int n) { var r = new BitmapSource[n]; for (int i = 0; i < n; i++) r[i] = Pelea.Prop(h, desde + i); return r; }
+    public static Elem De(string linea)
+    {
+        var e = new Elem();
+        string p = "proyectiles", g = "golpes_efectos", c = "combate_efectos2", r = "rayos_efectos", h = "hojas_efectos";
+        e.Aura = Arte.Tiene(c) ? Serie(c, 24, 4) : Serie(p, 24, 1);
+        if (linea == "brasa") { e.Bola = Serie(p, 0, 4); e.Chispa = Pelea.Prop(p, 6); e.Explosion = Pelea.Prop(p, 7); e.Corte = Pelea.Prop(c, 0); e.Trozo1 = Pelea.Prop(g, 8); e.Trozo2 = Pelea.Prop(g, 10); }
+        else if (linea == "marea") { e.Bola = Serie(p, 8, 4); e.Chispa = Pelea.Prop(p, 12); e.Explosion = Pelea.Prop(p, 13); e.Corte = Pelea.Prop(c, 4); e.Trozo1 = Pelea.Prop(g, 9); e.Trozo2 = Pelea.Prop(g, 11); }
+        else if (linea == "tormenta" && Arte.Tiene(r)) { e.Bola = Serie(r, 0, 4); e.Chispa = Pelea.Prop(r, 4); e.Explosion = Pelea.Prop(r, 7); e.Corte = Pelea.Prop(r, 5); e.Trozo1 = Pelea.Prop(r, 16); e.Trozo2 = Pelea.Prop(r, 18); e.Aura = Serie(r, 24, 4); }
+        else if (linea == "bosque" && Arte.Tiene(h)) { e.Bola = Serie(h, 0, 4); e.Chispa = Pelea.Prop(h, 12); e.Explosion = Pelea.Prop(h, 14); e.Corte = Pelea.Prop(h, 12); e.Trozo1 = Pelea.Prop(h, 16); e.Trozo2 = Pelea.Prop(h, 17); e.Aura = Serie(h, 24, 4); }
+        else { e.Bola = new[] { Pelea.Prop(p, 23) }; e.Chispa = Pelea.Prop(g, 1); e.Explosion = Pelea.Prop(g, 2); e.Corte = Pelea.Prop(g, 3); e.Trozo1 = Pelea.Prop(g, 31); e.Trozo2 = Pelea.Prop(g, 30); }
+        return e;
+    }
+
+    // Si la especie tiene su propia hoja de efectos (<especie>_efectos.png, 16x16 en 8x4, mismo orden que
+    // rayos_efectos: 0-3 bola, 4 chispa, 5 tajo, 7 explosión, 16 y 18 trozos, 24-27 aura), usa esa.
+    // Así Aurodrake lanza fuego solar dorado y no el fuego azul de Dracoryx.
+    public static Elem De(Especie esp)
+    {
+        string h = esp.Id + "_efectos";
+        if (!Arte.Tiene(h)) return De(esp.Linea);
+        return new Elem
+        {
+            Bola = Serie(h, 0, 4), Chispa = Pelea.Prop(h, 4), Corte = Pelea.Prop(h, 5), Explosion = Pelea.Prop(h, 7),
+            Trozo1 = Pelea.Prop(h, 16), Trozo2 = Pelea.Prop(h, 18), Aura = Serie(h, 24, 4)
+        };
+    }
+}
+
+// Ventanita transparente con un sprite que se mueve por la pantalla. X, Y = centro del sprite (DIP).
+class Flotante : Window
+{
+    public readonly Canvas Lienzo = new Canvas();
+    public readonly Image Img = new Image { Stretch = Stretch.Fill };
+    readonly ScaleTransform escala = new ScaleTransform(1, 1);
+    readonly RotateTransform rota = new RotateTransform(0);
+    public double X, Y, Vx, Vy, Giro, Arco, AltoArco, Bob, Grav = 1.1;
+    public int Dir = 1, Mover, MoverTotal, Temblor;
+    public bool Balistico, Libre;
+    public readonly double Lado;                // lado del sprite, en unidades del juego (sin la escala)
+    // Escala de la pelea: se juega en una "pantalla virtual" del tamaño de la real dividida entre Escala,
+    // y todo se dibuja multiplicado por Escala. Así luchadores, distancias y efectos crecen juntos.
+    public double Escala { get; private set; }
+    public readonly double AnchoBase, AltoBase;
+    public static readonly Random Azar = new Random();
+
+    // Cambia de tamaño a media pelea: la misma posición en la pantalla, en la pantalla virtual de la escala nueva.
+    public void CambiarEscala(double nueva)
+    {
+        if (nueva == Escala) return;
+        var wa = SystemParameters.WorkArea;
+        double f = Escala / nueva;
+        X = wa.Left + (X - wa.Left) * f; Y = wa.Top + (Y - wa.Top) * f;
+        Escala = nueva;
+        Width = AnchoBase * nueva; Height = AltoBase * nueva;
+        Lienzo.RenderTransform = nueva == 1 ? null : new ScaleTransform(nueva, nueva);
+        Colocar();
+    }
+
+    public Flotante(double ancho, double alto, int pixeles, int fis) : this(ancho, alto, pixeles, fis, 1) { }
+    public Flotante(double ancho, double alto, int pixeles, int fis, double escala)
+    {
+        WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
+        ShowInTaskbar = false; Topmost = true; ResizeMode = ResizeMode.NoResize; ShowActivated = false;
+        Opacity = Ajustes.Alfa;
+        Escala = escala; AnchoBase = ancho; AltoBase = alto;
+        Width = ancho * escala; Height = alto * escala;
+        if (escala != 1) Lienzo.RenderTransform = new ScaleTransform(escala, escala);
+        Lado = Arte.Px(pixeles * fis);
+        Img.Width = Img.Height = Lado;
+        RenderOptions.SetBitmapScalingMode(Img, BitmapScalingMode.NearestNeighbor);
+        Img.RenderTransformOrigin = new Point(0.5, 0.5);
+        var tg = new TransformGroup(); tg.Children.Add(this.escala); tg.Children.Add(rota); Img.RenderTransform = tg;
+        Canvas.SetLeft(Img, (ancho - Lado) / 2); Canvas.SetTop(Img, (alto - Lado) / 2);
+        Lienzo.Children.Add(Img);
+        Content = Lienzo;
+        SourceInitialized += (s, e) => { Win.SinFoco(this); hwnd = new WindowInteropHelper(this).Handle; };
+    }
+    IntPtr hwnd;
+
+    public void Ver(BitmapSource b) { if (!ReferenceEquals(Img.Source, b)) Img.Source = b; }
+    // Ir a (tx, ty) en n tics, con un arco hacia arriba de 'arco' DIP.
+    public void IrA(double tx, double ty, int n, double arco) { n = Math.Max(1, n); Vx = (tx - X) / n; Vy = (ty - Y) / n; Mover = MoverTotal = n; AltoArco = arco; Balistico = false; }
+    // Sale disparado con gravedad.
+    public void Lanzar(double vx, double vy, double grav) { Vx = vx; Vy = vy; Grav = grav; Mover = 0; Arco = 0; Balistico = true; }
+    public void Fijar(double x, double y) { X = x; Y = y; Mover = 0; Balistico = false; Arco = 0; Vx = Vy = 0; }
+
+    public void Paso()
+    {
+        if (Mover > 0)
+        {
+            X += Vx; Y += Vy; Mover--;
+            Arco = AltoArco * Math.Sin(Math.PI * (MoverTotal - Mover) / MoverTotal);
+            if (Mover == 0) { Vx = Vy = 0; Arco = 0; }
+        }
+        else if (Balistico) { Vy += Grav; X += Vx; Y += Vy; }
+    }
+
+    public void Colocar()
+    {
+        double sx = Dir < 0 ? -1 : 1;
+        if (escala.ScaleX != sx) escala.ScaleX = sx;
+        if (rota.Angle != Giro) rota.Angle = Giro;
+        double dx = 0, dy = 0;
+        if (Temblor > 0) { Temblor--; dx = Azar.Next(-3, 4); dy = Azar.Next(-3, 4); }
+        var wa = SystemParameters.WorkArea;
+        double sx2 = wa.Left + (X - wa.Left) * Escala, sy2 = wa.Top + (Y - Arco - Bob - wa.Top) * Escala;
+        double l = Math.Round(sx2 - Width / 2 + dx), tp = Math.Round(sy2 - Height / 2 + dy);
+        Win.Mover(this, hwnd, l, tp, ref ultL, ref ultT);
+    }
+    double ultL = double.NaN, ultT = double.NaN;
+
+    // La pantalla virtual donde se mueve (igual a la real cuando Escala = 1).
+    public Rect Zona { get { var wa = SystemParameters.WorkArea; return new Rect(wa.Left, wa.Top, wa.Width / Escala, wa.Height / Escala); } }
+    public double APantalla(double vx) { var wa = SystemParameters.WorkArea; return wa.Left + (vx - wa.Left) * Escala; }
+    public double DePantalla(double px) { var wa = SystemParameters.WorkArea; return wa.Left + (px - wa.Left) / Escala; }
+}
+
+// Un proyectil o un objeto pesado que vuela (gira de 90 en 90 para que el pixel art se vea nítido).
+class Bala : Flotante
+{
+    public BitmapSource[] C; public int T, GiroCada; public bool AutoQuitar;
+    public Bala(BitmapSource[] c, int pixeles, double tam) : this(c, pixeles, tam, Pelea.Fis) { }
+    public Bala(BitmapSource[] c, int pixeles, double tam, int fis) : this(c, pixeles, tam, fis, 1) { }
+    public Bala(BitmapSource[] c, int pixeles, double tam, int fis, double escala) : base(tam, tam, pixeles, fis, escala) { C = c; Ver(c[0]); IsHitTestVisible = false; }
+    public void Tic()
+    {
+        T++; Paso();
+        if (C.Length > 1) Ver(C[(T / 2) % C.Length]);
+        if (GiroCada != 0 && T % Math.Abs(GiroCada) == 0) Giro = (Giro + (GiroCada > 0 ? 90 : 270)) % 360;
+        Colocar();
+    }
+}
+
+class Luchador : Flotante
+{
+    public readonly Especie E; public readonly string Id; public readonly Elem El;
+    public double Hp = 100, Fuerza = 1;
+    public bool Vuela = true, Mia, Segundo;
+    public int Pared; public double Piso = -1;     // avisos de choque (los consume el guion)
+    public string Hoja { get { return hoja; } }
+    string hoja = ""; int cuadro, t, desde, cada = 2; int[] ciclo;
+    readonly Border relleno, globo;
+    string colorBarra = "";
+    int globoHasta;
+    class Chispa { public FrameworkElement I; public double X, Y, Vx, Vy, G; public int Vida, Max; public BitmapSource[] C; }
+    readonly List<Chispa> chispas = new List<Chispa>();
+    static readonly int[] Aleteo = { 0, 1, 2, 3 };
+
+    public Luchador(Especie e, bool mia, double escala) : base(210, 200, 32, Pelea.Fis, escala)
+    {
+        E = e; Id = e.Id; Mia = mia; El = Elem.De(e);
+        Img.Cursor = Cursors.Hand;
+        relleno = new Border { Height = 4, Width = 52, HorizontalAlignment = HorizontalAlignment.Left };
+        var barra = new Border { Width = 56, Height = 8, Background = new SolidColorBrush(Arte.Hex("2A2238")), BorderBrush = new SolidColorBrush(Arte.K), BorderThickness = new Thickness(2), Child = relleno };
+        barra.IsHitTestVisible = false;
+        Canvas.SetLeft(barra, (AnchoBase - 56) / 2); Canvas.SetTop(barra, (AltoBase - Lado) / 2 - 14);
+        Lienzo.Children.Add(barra);
+        globo = new Border { Background = Brushes.White, BorderBrush = new SolidColorBrush(Arte.K), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 2, 4, 2), Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+        Lienzo.Children.Add(globo);
+        Reposo();
+    }
+
+    public double Suelo { get { return Zona.Bottom + 4 / Escala - Lado / 2; } }
+    public bool EnSuelo { get { return Y >= Suelo - 2; } }
+
+    public void Pose(string h, int c) { ciclo = null; Poner(h, c); }
+    public void Ciclo(string h, int[] cs, int cadaTics) { ciclo = cs; cada = cadaTics; desde = t; Poner(h, cs[0]); }
+    void Poner(string h, int c)
+    {
+        hoja = h; cuadro = c;
+        string n = h == "" ? Id : Id + "_" + h;
+        // Si falta una hoja, usa la normal: 6 dolor, 4 preparar, 5 golpe, 0-1 quieto.
+        if (h != "" && !Arte.Tiene(n)) { n = Id; c = (h == "recibir" || h == "danio") ? 6 : (h == "vuelo" || h == "emociones" || h == "esquivas" || h == "bordes") ? c % 2 : (c == 0 || (h == "combate" && c == 4)) ? 4 : 5; }
+        Ver(Arte.Recorte(n, c * 32, 0, 32, 32, 0));
+    }
+
+    // Quieto según cuánto daño lleva: cada vez más golpeado.
+    public void Reposo()
+    {
+        Giro = 0;
+        if (Vuela && !EnSuelo) { if (Hp < 25) Pose("danio", 7); else if (Hp < 50) Pose("danio", 6); else Ciclo("vuelo", Aleteo, 2); }
+        else if (Hp < 25) Ciclo("danio", new[] { 4, 5 }, 5);
+        else if (Hp < 50) Ciclo("danio", new[] { 2, 3 }, 6);
+        else if (Hp < 75) Ciclo("danio", new[] { 0, 1 }, 6);
+        else Pose("punos", 0);
+    }
+
+    public void Tic()
+    {
+        t++;
+        Paso();
+        var wa = Zona;
+        if (!Libre)
+        {
+            double minX = wa.Left + Lado / 2, maxX = wa.Right - Lado / 2;
+            if (X < minX) { X = minX; if (Balistico && Vx < -4) { Pared = -1; Vx = 0; } }
+            if (X > maxX) { X = maxX; if (Balistico && Vx > 4) { Pared = 1; Vx = 0; } }
+            if (Y < wa.Top + Lado / 2 + 20) { Y = wa.Top + Lado / 2 + 20; if (Vy < 0) Vy = 0; }
+            if (Y > Suelo) { Y = Suelo; if (Balistico) { Piso = Vy; Balistico = false; Vx = Vy = 0; } }
+        }
+        if (ciclo != null) { int k = ((t - desde) / cada) % ciclo.Length; if (ciclo[k] != cuadro) Poner(hoja, ciclo[k]); }
+        // Flota suave en el aire; en guardia, rebota.
+        Bob = (Vuela && !EnSuelo && Mover == 0 && !Balistico) ? Math.Sin(t / 5.0) * 4 : (hoja == "punos" && cuadro == 0) ? ((t / 4) % 2) * Arte.Px(3) : 0;
+        // Los golpes se notan: humo y sudor cuando ya va muy dañado.
+        if (Hp < 50 && Hp > 0 && t % 45 == 0) Brotar(Pelea.Prop("golpes_efectos", 20), 2, -Dir * 10, -Lado / 2, -Dir * 0.3, -0.8, 26, 0);
+        if (Hp < 25 && Hp > 0 && t % 35 == 17) Brotar(Pelea.Prop("golpes_efectos", 12), 2, Dir * 16, -Lado / 2 + 6, Dir * 0.6, -0.5, 20, 0.1);
+        MoverChispas();
+        if (globo.Visibility == Visibility.Visible && t > globoHasta) globo.Visibility = Visibility.Collapsed;
+        double frac = Math.Max(0, Hp) / 100;
+        relleno.Width = 52 * frac;
+        var col = frac > 0.5 ? "5CE65C" : frac > 0.25 ? "FFD23F" : "FF4B4B";
+        if (col != colorBarra) { colorBarra = col; relleno.Background = new SolidColorBrush(Arte.Hex(col)); }
+        Colocar();
+    }
+
+    // Efecto pegado al luchador: (dx, dy) desde el centro del sprite, en la pantalla.
+    public void Brotar(BitmapSource b, int fis, double dx, double dy, double vx, double vy, int vida, double g) { Brotar(new[] { b }, fis, dx, dy, vx, vy, vida, g); }
+    public void Brotar(BitmapSource[] c, int fis, double dx, double dy, double vx, double vy, int vida, double g)
+    {
+        if (chispas.Count >= 10) { Lienzo.Children.Remove(chispas[0].I); chispas.RemoveAt(0); }
+        var im = Arte.Imagen(c[0], fis); im.IsHitTestVisible = false;
+        var ch = new Chispa { I = im, X = AnchoBase / 2 + dx - im.Width / 2, Y = AltoBase / 2 + dy - im.Height / 2, Vx = vx, Vy = vy, G = g, Max = vida, C = c };
+        Canvas.SetLeft(im, ch.X); Canvas.SetTop(im, ch.Y);
+        Lienzo.Children.Add(im);
+        chispas.Add(ch);
+    }
+
+    // El número de daño sube y se desvanece.
+    public void Numero(int n)
+    {
+        if (n <= 0) return;
+        var tb = Arte.Texto("-" + n, n >= 10 ? 15 : 12, n >= 10 ? Arte.Hex("FF6A4B") : Arte.Hex("FFE45C"));
+        var b = new Border { Background = new SolidColorBrush(Color.FromArgb(200, 0x1B, 0x14, 0x26)), Padding = new Thickness(3, 0, 3, 0), CornerRadius = new CornerRadius(3), Child = tb, IsHitTestVisible = false };
+        b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        if (chispas.Count >= 10) { Lienzo.Children.Remove(chispas[0].I); chispas.RemoveAt(0); }
+        var ch = new Chispa { I = b, X = AnchoBase / 2 - b.DesiredSize.Width / 2 + Azar.Next(-14, 15), Y = AltoBase / 2 - Lado / 2 - 4, Vy = -1.4, Max = 22 };
+        Canvas.SetLeft(b, ch.X); Canvas.SetTop(b, ch.Y);
+        Lienzo.Children.Add(b); chispas.Add(ch);
+    }
+
+    void MoverChispas()
+    {
+        for (int i = chispas.Count - 1; i >= 0; i--)
+        {
+            var p = chispas[i];
+            if (++p.Vida >= p.Max) { Lienzo.Children.Remove(p.I); chispas.RemoveAt(i); continue; }
+            p.Vy += p.G; p.X += p.Vx; p.Y += p.Vy;
+            if (p.C != null && p.C.Length > 1) { var im = (Image)p.I; var b = p.C[(p.Vida / 2) % p.C.Length]; if (!ReferenceEquals(im.Source, b)) im.Source = b; }
+            double op = Math.Min(1, (p.Max - p.Vida) / 6.0);
+            if (p.I.Opacity != op) p.I.Opacity = op;
+            Canvas.SetLeft(p.I, p.X); Canvas.SetTop(p.I, p.Y);
+        }
+    }
+
+    public void Decir(string texto, int tics)
+    {
+        var tb = Arte.Texto(texto, 12, Arte.K);
+        globo.Child = tb; globo.Visibility = Visibility.Visible; globoHasta = t + tics;
+        globo.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Canvas.SetLeft(globo, Math.Max(0, (AnchoBase - globo.DesiredSize.Width) / 2)); Canvas.SetTop(globo, Math.Max(0, (AltoBase - Lado) / 2 - 20 - globo.DesiredSize.Height));
+    }
+}
+
+class PeleaEscritorio
+{
+    public static PeleaEscritorio Actual;
+    readonly Mascota m; readonly Random rnd;
+    public readonly Luchador A, B;          // A = la tuya (si pelea), B = la salvaje
+    public readonly bool ConMascota, SinVentanas;
+    readonly DispatcherTimer reloj = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
+    readonly List<Bala> balas = new List<Bala>();
+    readonly IEnumerator<int> guion;
+    int espera, clicHasta;
+    public int Tics; public bool Terminada;
+    public readonly List<string> Bitacora = new List<string>();
+    Rect wa;
+
+    public PeleaEscritorio(Mascota mascota, Random r, Especie a, Especie b, bool conMascota, bool sinVentanas)
+    {
+        m = mascota; rnd = r; ConMascota = conMascota; SinVentanas = sinVentanas;
+        // Respeta el tamaño elegido: Normal (3) = escala 1, Grande (4) = 1.33, Gigante (6) = 2, Chica (2) = 0.67.
+        double escala = Ajustes.Tamano / 3.0;
+        A = new Luchador(a, conMascota, escala); B = new Luchador(b, false, escala);
+        wa = A.Zona;
+        if (conMascota) A.Fuerza = 1.1 + Math.Min(0.15, Math.Max(0, m.D.Nivel - 5) * 0.015);
+        foreach (var f in new[] { A, B })
+        {
+            var yo = f;
+            // Clic sobre un luchador = le das un zape (a la salvaje; o a cualquiera si solo miras).
+            f.MouseLeftButtonDown += (s, e) => Zape(yo);
+        }
+        guion = Guion().GetEnumerator();
+        Actual = this;
+        Bitacora.Add(string.Format("{0} vs {1}", a.Nombre, b.Nombre));
+        if (!sinVentanas)
+        {
+            reloj.Tick += (s, e) => Tic();
+            reloj.Start();
+        }
+    }
+
+    Luchador Otro(Luchador f) { return f == A ? B : A; }
+
+    // Cambiaste el tamaño a media pelea: luchadores, proyectiles y la pantalla virtual cambian al momento.
+    public void CambiarEscala(double nueva)
+    {
+        A.CambiarEscala(nueva); B.CambiarEscala(nueva);
+        foreach (var b in balas) b.CambiarEscala(nueva);
+    }
+
+    public void CambiarOpacidad(double alfa)
+    {
+        A.Opacity = B.Opacity = alfa;
+        foreach (var b in balas) b.Opacity = alfa;
+        wa = A.Zona;
+    }
+    double Suelo { get { return A.Suelo; } }
+    static BitmapSource P(int i) { return Pelea.Prop("proyectiles", i); }
+    static BitmapSource G(int i) { return Pelea.Prop("golpes_efectos", i); }
+    static BitmapSource C2(int i) { return Pelea.Prop(Arte.Tiene("combate_efectos2") ? "combate_efectos2" : "golpes_efectos", i); }
+    static BitmapSource EP(int i) { return Arte.Tiene("efectos_pelea") ? Pelea.Grande("efectos_pelea", i) : G(2); }
+    static readonly int[] Aleteo = { 0, 1, 2, 3 };
+
+    public void Tic()
+    {
+        if (Terminada) return;
+        try
+        {
+            Tics++;
+            if (Tics % 35 == 0) Win.RecogerBasura();   // cada ~2 s
+            if (--espera <= 0)
+            {
+                if (!guion.MoveNext()) { Terminar(false); return; }
+                espera = Math.Max(1, guion.Current);
+            }
+            A.Tic(); B.Tic();
+            for (int i = balas.Count - 1; i >= 0; i--)
+            {
+                var b = balas[i]; b.Tic();
+                if (b.AutoQuitar && b.Mover == 0) Quitar(b);
+            }
+            if (!SinVentanas) { if (!A.IsVisible) A.Show(); if (!B.IsVisible) B.Show(); }
+        }
+        catch (Exception ex) { Mascota.Log("error pelea: " + ex.Message + " @ " + ex.StackTrace); Terminar(true); }
+    }
+
+    public void Terminar(bool abortada)
+    {
+        if (Terminada) return;
+        Terminada = true; reloj.Stop();
+        foreach (var b in balas.ToArray()) Quitar(b);
+        bool gano = A.Hp >= B.Hp;
+        double x = A.APantalla(A.X);
+        if (!SinVentanas) { A.Close(); B.Close(); }
+        Actual = null;
+        Bitacora.Add(abortada ? "se interrumpió" : string.Format("ganó {0} ({1:0} vs {2:0} HP) en {3} tics", gano ? A.E.Nombre : B.E.Nombre, A.Hp, B.Hp, Tics));
+        if (m != null && !SinVentanas) m.TrasPelea(ConMascota, gano, abortada, x);
+    }
+
+    void Zape(Luchador f)
+    {
+        if (Tics < clicHasta || Terminada || f.Hp <= 1 || (ConMascota && f == A)) return;
+        clicHasta = Tics + 8;
+        f.Hp = Math.Max(1, f.Hp - 2); f.Numero(2); f.Temblor = 4;
+        f.Brotar(G(0), 2, rnd.Next(-16, 17), rnd.Next(-20, 10), 0, -0.3, 10, 0);
+    }
+
+    // ---------------------------------------------------------------- piezas
+    Bala NuevaBala(BitmapSource[] c, int pixeles, double x, double y)
+    {
+        var b = new Bala(c, pixeles, pixeles == 32 ? 110 : 60, Pelea.Fis, A.Escala);
+        b.Libre = true; b.X = x; b.Y = y; b.Colocar();
+        if (!SinVentanas) b.Show();
+        balas.Add(b);
+        return b;
+    }
+    void Quitar(Bala b) { if (balas.Remove(b) && !SinVentanas) b.Close(); }
+
+    void Encarar() { A.Dir = B.X >= A.X ? 1 : -1; B.Dir = -A.Dir; }
+
+    static double Mult(Luchador a, Luchador b)
+    {
+        if (Especie.Ventaja(a.E.Linea, b.E.Linea)) return 1.25;
+        if (Especie.Ventaja(b.E.Linea, a.E.Linea)) return 0.85;
+        return 1;
+    }
+
+    // Del lado de b que da hacia a (para poner el impacto donde pega).
+    static int Hacia(Luchador b, Luchador a) { return a.X <= b.X ? -1 : 1; }
+
+    // b recibe un golpe de a: daño (con fuerza, elemento y algo de azar), impacto, número, pose de dolor y retroceso.
+    void Golpe(Luchador a, Luchador b, double dano, BitmapSource fx, string hojaDolor, int cuadroDolor, double empuje)
+    {
+        double d = 1.15 * dano * a.Fuerza * Mult(a, b) * (0.85 + rnd.NextDouble() * 0.3);
+        Herir(b, d);
+        int lado = Hacia(b, a);
+        if (fx != null) b.Brotar(fx, 3, lado * 16, rnd.Next(-16, 6), 0, -0.2, 9, 0);
+        if (hojaDolor != null) b.Pose(hojaDolor, cuadroDolor);
+        if (empuje != 0) b.IrA(b.X - lado * empuje, b.Y, 4, 0);
+        if (d >= 6 && rnd.Next(3) == 0) b.Brotar(rnd.Next(2) == 0 ? b.El.Trozo1 : b.El.Trozo2, 2, lado * 10, -8, -lado * (1 + rnd.NextDouble() * 2), -2.5, 22, 0.25);
+        if (d >= 9) { b.Temblor = 5; a.Temblor = 3; }
+    }
+
+    void Herir(Luchador b, double d)
+    {
+        b.Hp = Math.Max(0, b.Hp - d);
+        b.Numero((int)Math.Round(d));
+    }
+
+    void Bloqueo(Luchador a, Luchador b)
+    {
+        int lado = Hacia(b, a);
+        b.Pose("defensa", rnd.Next(2));
+        b.Brotar(G(24), 3, lado * 18, -6, 0, 0, 8, 0);
+        Herir(b, 1);
+        b.IrA(b.X - lado * 12, b.Y, 3, 0);
+    }
+
+    // ---------------------------------------------------------------- guion
+    IEnumerable<int> Guion()
+    {
+        foreach (var w in Entrada()) yield return w;
+        int vueltas = 0;
+        while (A.Hp > 0 && B.Hp > 0 && vueltas++ < 60)
+        {
+            // A quién le toca: casi siempre se turnan.
+            Luchador a = ((vueltas % 2 == 0) == (rnd.Next(5) > 0)) ? A : B, b = Otro(a);
+            if (rnd.Next(100) < 60) foreach (var w in Reubicar(rnd.Next(100) < 60)) yield return w;
+            int r = rnd.Next(100);
+            string que;
+            IEnumerable<int> ex;
+            if (r < 16) { que = "disparo"; ex = Disparo(a, b); }
+            else if (r < 36) { que = "combo"; ex = Combo(a, b); }
+            else if (r < 50) { que = "aéreo"; ex = Aereo(a, b); }
+            else if (r < 64) { que = "agarre"; ex = Agarre(a, b); }
+            else if (r < 72) { que = "choque"; ex = Choque(); }
+            else if (r < 81) { que = "objeto pesado"; ex = Pesado(a, b); }
+            else if (r < 92) { que = "especial"; ex = Especial(a, b); }
+            else { que = "rebote en la pared"; ex = Rebote(a, b); }
+            foreach (var w in ex) yield return w;
+            Bitacora.Add(string.Format("{0,5} {1} hace {2}: {3} {4:0} / {5} {6:0}", Tics, a.E.Nombre, que, A.E.Nombre, A.Hp, B.E.Nombre, B.Hp));
+            foreach (var f in new[] { A, B })
+                if (f.Hp > 0 && f.Hp < 25 && !f.Segundo && A.Hp > 0 && B.Hp > 0) foreach (var w in SegundoAire(f)) yield return w;
+            if (A.Hp > 0 && B.Hp > 0 && rnd.Next(100) < 22) foreach (var w in Gestos()) yield return w;
+            if (A.Hp > 0 && B.Hp > 0) { A.Reposo(); B.Reposo(); }
+            yield return 3 + rnd.Next(6);
+        }
+        if (A.Hp > 0 && B.Hp > 0) { if (A.Hp < B.Hp) A.Hp = 0; else B.Hp = 0; }
+        foreach (var w in Final()) yield return w;
+    }
+
+    IEnumerable<int> Entrada()
+    {
+        double centro = (wa.Left + wa.Right) / 2;
+        A.Libre = B.Libre = true;
+        if (ConMascota)
+        {
+            A.Fijar(A.DePantalla(m.CentroX), Suelo); A.Vuela = false; A.Pose("emociones", 3);
+            bool derecha = A.X < centro;
+            B.Fijar(derecha ? wa.Right + 120 : wa.Left - 120, wa.Top + 160); B.Dir = derecha ? -1 : 1;
+            B.Ciclo("vuelo", Aleteo, 2);
+            B.IrA(A.X + (derecha ? 260 : -260), wa.Bottom - 260, 24, 0);
+            A.Dir = derecha ? 1 : -1;
+            A.Decir("!", 20);
+        }
+        else
+        {
+            A.Fijar(wa.Left - 120, wa.Top + 200); A.Dir = 1; A.Ciclo("vuelo", Aleteo, 2);
+            B.Fijar(wa.Right + 120, wa.Top + 240); B.Dir = -1; B.Ciclo("vuelo", Aleteo, 2);
+            A.IrA(centro - 150, wa.Top + wa.Height * 0.45, 24, 0);
+            B.IrA(centro + 150, wa.Top + wa.Height * 0.45, 24, 0);
+        }
+        yield return 24;
+        A.Libre = B.Libre = false;
+        B.Decir("¡" + B.E.Nombre + " salvaje!", 30);
+        B.Pose("combate2", 4);
+        yield return 14;
+        if (ConMascota) { A.Pose("vuelo", 6); A.Vuela = true; A.IrA(A.X, A.Y - 140, 8, 0); yield return 8; }
+        Encarar();
+        A.Pose("emociones", 0); A.Decir("¡Ven!", 16);
+        yield return 16;
+        A.Reposo(); B.Reposo();
+    }
+
+    // Se acomodan en otro lugar del escritorio, en el aire o en el suelo.
+    IEnumerable<int> Reubicar(bool aire)
+    {
+        double cx = wa.Left + 220 + rnd.NextDouble() * Math.Max(10, wa.Width - 440);
+        double dist = 170 + rnd.Next(150);
+        double cy = aire ? wa.Top + 150 + rnd.NextDouble() * Math.Max(10, wa.Height - 360) : Suelo;
+        bool aIzq = rnd.Next(4) > 0 ? A.X <= B.X : A.X > B.X;
+        double ax = cx + (aIzq ? -dist / 2 : dist / 2), bx = cx + (aIzq ? dist / 2 : -dist / 2);
+        double ay = aire ? cy + rnd.Next(-40, 41) : Suelo, by = aire ? cy + rnd.Next(-40, 41) : Suelo;
+        double lejos = Math.Max(Math.Abs(ax - A.X) + Math.Abs(ay - A.Y), Math.Abs(bx - B.X) + Math.Abs(by - B.Y));
+        int n = (int)Math.Max(8, Math.Min(26, lejos / 26));
+        foreach (var f in new[] { A, B })
+        {
+            double tx = f == A ? ax : bx, ty = f == A ? ay : by;
+            f.Giro = 0;
+            if (Math.Abs(tx - f.X) > 40) f.Dir = tx > f.X ? 1 : -1;
+            f.Vuela = true;
+            f.Ciclo("vuelo", Aleteo, 2);
+            f.IrA(tx, ty, n, (!aire && f.EnSuelo) ? 50 : 0);
+        }
+        yield return n;
+        A.Vuela = B.Vuela = aire;
+        Encarar(); A.Reposo(); B.Reposo();
+        yield return 4 + rnd.Next(6);
+    }
+
+    // Uno sale volando por un golpe: puede estamparse contra el borde de la pantalla, azotar en el suelo y levantarse.
+    IEnumerable<int> Volando(Luchador b)
+    {
+        b.Piso = -1; b.Pared = 0; b.Vuela = false;
+        for (int k = 0; k < 70; k++)
+        {
+            if (b.Hoja == "recibir" && b.Balistico) b.Giro = ((k / 2) % 4) * 90;
+            if (b.Pared != 0)
+            {
+                int lado = b.Pared; b.Pared = 0; b.Giro = 0;
+                b.Fijar(b.X, b.Y); b.Dir = lado;
+                b.Pose("bordes", 5); b.Temblor = 7;
+                b.Brotar(C2(9), 3, lado * b.Lado / 2, 0, 0, 0, 30, 0);
+                b.Brotar(G(28), 2, lado * b.Lado / 2, -10, -lado * 1.5, -2, 18, 0.3);
+                Herir(b, 6);
+                yield return 12;
+                b.Pose("bordes", 6); b.Lanzar(-lado * 2, 0, 1.1);
+                yield return 1;
+                continue;
+            }
+            if (b.Piso >= 0)
+            {
+                double v = b.Piso; b.Piso = -1; b.Giro = 0;
+                if (v > 12)
+                {
+                    b.Pose("recibir", 4); b.Temblor = 6;
+                    b.Brotar(G(22), 3, -24, b.Lado / 2 - 10, -1, -0.3, 16, 0);
+                    b.Brotar(G(22), 3, 24, b.Lado / 2 - 10, 1, -0.3, 16, 0);
+                    b.Brotar(P(30), 3, 0, b.Lado / 2 - 6, 0, 0, 30, 0);
+                    Herir(b, 4);
+                    yield return 9;
+                    b.Pose("recibir", 5); b.IrA(b.X, b.Y - 26, 3, 0); yield return 3;
+                    b.IrA(b.X, Suelo, 3, 0); yield return 4;
+                    b.Pose("recibir", 4); yield return 8;
+                }
+                else { b.Pose("esquivas", 7); b.Brotar(G(22), 2, 0, b.Lado / 2 - 8, 0, -0.3, 12, 0); yield return 5; }
+                if (b.Hp > 0) { b.Pose("recibir", 7); yield return 10; b.Reposo(); }
+                yield break;
+            }
+            if (!b.Balistico && b.Mover == 0)
+            {
+                if (b.EnSuelo) { b.Piso = 0; continue; }
+                b.Lanzar(0, 2, 1.1);
+            }
+            yield return 1;
+        }
+        b.Fijar(b.X, Math.Min(b.Y, Suelo)); b.Giro = 0;
+    }
+
+    // ---------------------------------------------------------------- intercambios
+    IEnumerable<int> Disparo(Luchador a, Luchador b)
+    {
+        Encarar();
+        if (Math.Abs(a.X - b.X) < 170) { a.Pose("esquivas", 4); a.IrA(a.X - a.Dir * 90, a.Y, 6, 0); yield return 7; }
+        // Casi siempre su elemento; a veces una roca, un tronco, un coco o una bomba.
+        int tipo = rnd.Next(10);
+        BitmapSource[] cs = tipo <= 5 ? a.El.Bola : new[] { P(tipo == 6 ? 16 : tipo == 7 ? 18 : tipo == 8 ? 20 : 21) };
+        a.Pose("combate", 4);
+        if (tipo <= 5) a.Brotar(a.El.Chispa, 2, -a.Dir * 6, -a.Lado / 2, 0, -0.4, 10, 0);
+        yield return 6;
+        a.Pose("combate", 5);
+        var bala = NuevaBala(cs, 16, a.X + a.Dir * 30, a.Y - 10);
+        bala.Dir = a.Dir;
+        bool arco = tipo > 5;
+        if (arco) bala.GiroCada = a.Dir * 3;
+        int n = (int)Math.Max(6, Math.Abs(b.X - a.X) / 16);
+        bala.IrA(b.X - a.Dir * 10, b.Y - 6, n, arco ? 50 : 0);
+        int r = rnd.Next(100);
+        yield return Math.Max(1, n - 3);
+        a.Reposo();
+        if (r < 18)
+        {
+            // La esquiva y sigue de largo.
+            if (b.Vuela && !b.EnSuelo) { b.Pose("defensa", 4); b.IrA(b.X, b.Y + (rnd.Next(2) == 0 ? -70 : 70), 4, 0); }
+            else if (rnd.Next(2) == 0) { b.Pose("esquivas", 1); b.IrA(b.X - b.Dir * 30, b.Y, 6, 60); }
+            else { b.Pose("esquivas", 6); b.IrA(b.X - b.Dir * 20, b.Y, 4, 0); }
+            yield return 3;
+            bala.IrA(bala.X + a.Dir * 700, bala.Y + 30, 30, 0); bala.AutoQuitar = true;
+            yield return 5;
+            b.Pose("emociones", 2); yield return 10;
+        }
+        else if (r < 36)
+        {
+            b.Pose("defensa", 0); yield return 3;
+            Quitar(bala);
+            b.Brotar(tipo == 9 ? EP(0) : a.El.Chispa, tipo == 9 ? 2 : 3, Hacia(b, a) * 18, -4, 0, -0.3, 10, 0);
+            Bloqueo(a, b); yield return 9;
+        }
+        else if (r < 48 && tipo != 9)
+        {
+            // La atrapa... y se la regresa.
+            b.Pose("defensa", 6); yield return 3;
+            bala.Fijar(b.X + b.Dir * 22, b.Y - 4); bala.GiroCada = 0; bala.Giro = 0;
+            yield return 6;
+            b.Pose("combate", 4); bala.Fijar(b.X - b.Dir * 6, b.Y - 42); yield return 6;
+            b.Pose("combate", 5);
+            int n2 = (int)Math.Max(6, Math.Abs(b.X - a.X) / 18);
+            bala.IrA(a.X, a.Y - 6, n2, arco ? 40 : 0); bala.Dir = b.Dir; if (arco) bala.GiroCada = b.Dir * 3;
+            yield return Math.Max(1, n2 - 1);
+            Quitar(bala);
+            if (rnd.Next(3) == 0) Bloqueo(b, a);
+            else { Golpe(b, a, 8, tipo <= 5 ? a.El.Explosion : G(1), "recibir", 0, 26); }
+            yield return 10;
+            if (a.Hp > 0) { a.Pose("emociones", 3); yield return 8; }
+        }
+        else if (r < 58)
+        {
+            // La batea con la cola de regreso.
+            b.Pose("defensa", 7); b.Brotar(G(4), 3, Hacia(b, a) * 20, 0, 0, 0, 8, 0); yield return 2;
+            bala.IrA(a.X, a.Y - 20, n, 30); bala.Dir = b.Dir;
+            yield return Math.Max(1, n - 1);
+            Quitar(bala);
+            Golpe(b, a, 7, tipo <= 5 ? a.El.Explosion : G(1), "recibir", 0, 26);
+            yield return 10;
+        }
+        else
+        {
+            yield return 3;
+            Quitar(bala);
+            if (tipo == 9)
+            {
+                b.Brotar(EP(1), 2, 0, -6, 0, 0, 14, 0);
+                Golpe(a, b, 13, null, "recibir", 2, 0); b.Lanzar(a.Dir * 6, -12, 1.1);
+                foreach (var w in Volando(b)) yield return w;
+            }
+            else
+            {
+                Golpe(a, b, tipo <= 5 ? 8 : 7, tipo <= 5 ? a.El.Explosion : G(1), "recibir", rnd.Next(2), 30);
+                if (tipo > 5) b.Brotar(P(tipo == 7 ? 18 : tipo == 8 ? 20 : 16), 2, 0, -10, -Hacia(b, a) * 2, -3, 18, 0.35);
+                yield return 10;
+            }
+        }
+    }
+
+    static readonly string[] hojaGolpe = { "punos", "punos", "punos", "patadas", "patadas", "patadas", "patadas", "elemento", "elemento", "elemento", "combate", "punos" };
+    static readonly int[] prepGolpe = { -1, -1, 3, -1, -1, -1, -1, 0, -1, -1, -1, -1 };
+    static readonly int[] cuadroGolpe = { 1, 2, 4, 0, 1, 3, 5, 1, 2, 3, 3, 7 };
+    static readonly double[] danoGolpe = { 3, 4, 5, 4, 5, 6, 5, 7, 6, 7, 5, 7 };
+
+    IEnumerable<int> Combo(Luchador a, Luchador b)
+    {
+        Encarar();
+        a.Pose("combate", 2);
+        int n = (int)Math.Max(4, Math.Abs(b.X - a.X) / 30);
+        a.IrA(b.X - a.Dir * 52, b.Y, n, 0);
+        a.Brotar(P(29), 3, -a.Dir * 40, 0, -a.Dir, 0, 8, 0);
+        yield return n;
+        int golpes = 2 + rnd.Next(3);
+        for (int i = 0; i < golpes && b.Hp > 0; i++)
+        {
+            int g = rnd.Next(hojaGolpe.Length);
+            if (prepGolpe[g] >= 0) { a.Pose(hojaGolpe[g], prepGolpe[g]); yield return 3; }
+            a.Pose(hojaGolpe[g], cuadroGolpe[g]);
+            int r = rnd.Next(100);
+            if (r < 12) { Bloqueo(a, b); yield return 5; continue; }
+            if (r < 19) { b.Pose("defensa", 3); yield return 5; continue; }
+            if (r < 26 && i > 0)
+            {
+                // Lo desvía y contraataca: se acaba el combo.
+                b.Pose("defensa", 2); b.Brotar(G(25), 3, Hacia(b, a) * 16, -6, 0, 0, 8, 0); yield return 4;
+                b.Pose("defensa", 5); Golpe(b, a, 6, G(1), "recibir", 0, 30); yield return 8;
+                yield break;
+            }
+            bool rafaga = cuadroGolpe[g] == 7 && hojaGolpe[g] == "punos";
+            BitmapSource fx = hojaGolpe[g] == "elemento" ? (cuadroGolpe[g] == 3 ? a.El.Corte : a.El.Chispa) : hojaGolpe[g] == "patadas" ? G(cuadroGolpe[g] >= 5 ? 4 : 3) : hojaGolpe[g] == "combate" ? G(7) : G(rnd.Next(2));
+            if (rafaga)
+                for (int k = 0; k < 4; k++) { Golpe(a, b, danoGolpe[g] / 4, G(0), "recibir", k % 2, 4); yield return 2; }
+            else Golpe(a, b, danoGolpe[g], fx, "recibir", hojaGolpe[g] == "patadas" && cuadroGolpe[g] == 0 ? 1 : 0, 14);
+            a.IrA(b.X - a.Dir * 52, b.Y, 2, 0);
+            yield return 4;
+        }
+        if (b.Hp <= 0) yield break;
+        int f = rnd.Next(4);
+        if (f == 0)
+        {
+            // Uppercut: lo manda al cielo.
+            a.Pose("punos", 5); yield return 3;
+            a.Pose("punos", 6); a.Brotar(G(5), 3, a.Dir * 10, -30, 0, -1, 8, 0);
+            Golpe(a, b, 9, G(2), "recibir", 2, 0); b.Lanzar(a.Dir * 3, -16, 1.1);
+            yield return 5;
+            b.Pose("recibir", 3);
+            foreach (var w in Volando(b)) yield return w;
+        }
+        else if (f == 1)
+        {
+            // Patada giratoria: sale volando de lado (quizá contra la pared).
+            a.Pose("patadas", 3); yield return 2;
+            Golpe(a, b, 9, G(3), "combate", 6, 0); b.Lanzar(a.Dir * 15, -5, 0.6);
+            yield return 2; b.Pose("recibir", 3);
+            foreach (var w in Volando(b)) yield return w;
+        }
+        else if (f == 2 && b.EnSuelo)
+        {
+            // Barrida y pisotón.
+            a.Pose("patadas", 6); Golpe(a, b, 5, G(4), "recibir", 4, 0); yield return 6;
+            a.Pose("patadas", 4); a.Brotar(G(22), 3, a.Dir * 20, a.Lado / 2 - 8, 0, -0.3, 12, 0); Golpe(a, b, 6, G(2), "recibir", 4, 0); b.Temblor = 5;
+            yield return 10;
+            if (b.Hp > 0) { b.Pose("recibir", 7); yield return 8; }
+        }
+        else yield return 6;
+    }
+
+    IEnumerable<int> Aereo(Luchador a, Luchador b)
+    {
+        if (a.EnSuelo || b.EnSuelo) foreach (var w in Reubicar(true)) yield return w;
+        Encarar();
+        int r = rnd.Next(3);
+        if (r == 0)
+        {
+            // Sube por encima y lo clava contra el suelo.
+            a.Pose("vuelo", 6); a.IrA(b.X - a.Dir * 30, b.Y - 120, 9, 0); yield return 9;
+            a.Pose("aereo", rnd.Next(2) == 0 ? 4 : 2);
+            a.IrA(b.X - a.Dir * 20, b.Y - 30, 3, 0); yield return 3;
+            if (rnd.Next(100) < 20) { b.Pose("defensa", 4); b.IrA(b.X - b.Dir * 60, b.Y + 30, 4, 0); yield return 8; yield break; }
+            Golpe(a, b, 10, G(2), "recibir", 3, 0);
+            b.Lanzar(a.Dir * 2, 16, 1.1);
+            foreach (var w in Volando(b)) yield return w;
+            a.Pose("aereo", 6); yield return 6;
+        }
+        else if (r == 1)
+        {
+            // Persecución con patadas en el aire.
+            a.Pose("aereo", 0); a.IrA(b.X - a.Dir * 48, b.Y, 5, 0); a.Brotar(C2(31), 3, -a.Dir * 40, 0, 0, 0, 6, 0); yield return 5;
+            a.Pose("aereo", 1); Golpe(a, b, 6, G(3), "recibir", 0, 30); yield return 6;
+            a.Pose("aereo", 5); a.IrA(b.X - a.Dir * 40, b.Y, 3, 0); yield return 2;
+            Golpe(a, b, 7, G(1), "recibir", 1, 34); yield return 6;
+            a.Pose("aereo", 6); a.IrA(a.X - a.Dir * 40, a.Y - 30, 6, 0); yield return 6;
+        }
+        else
+        {
+            // Ráfaga de alas: lo empuja lejos (si hay pared cerca, se estampa).
+            a.Pose("aereo", 3);
+            var rafaga = NuevaBala(new[] { C2(12), C2(13) }, 16, a.X + a.Dir * 30, a.Y);
+            int n = (int)Math.Max(5, Math.Abs(b.X - a.X) / 20);
+            rafaga.Dir = a.Dir; rafaga.IrA(b.X, b.Y, n, 0);
+            yield return n;
+            Quitar(rafaga);
+            if (rnd.Next(100) < 25) { b.Pose("defensa", 1); b.IrA(b.X + a.Dir * 60, b.Y, 8, 0); Herir(b, 2); yield return 9; }
+            else
+            {
+                Herir(b, 4); b.Pose("combate", 6); b.Lanzar(a.Dir * 17, -3, 0.25);
+                foreach (var w in Volando(b)) yield return w;
+            }
+        }
+    }
+
+    IEnumerable<int> Agarre(Luchador a, Luchador b)
+    {
+        Encarar();
+        int d0 = a.Dir;
+        a.Pose("agarre", 0);
+        int n = (int)Math.Max(4, Math.Abs(b.X - a.X) / 30);
+        a.IrA(b.X - a.Dir * 44, b.Y, n, 0);
+        yield return n;
+        a.Brotar(G(26), 3, a.Dir * 30, 0, 0, 0, 8, 0);
+        if (rnd.Next(100) < 20)
+        {
+            b.Pose("llaves", 6); b.Brotar(C2(18), 3, 0, -6, 0, 0, 10, 0);
+            b.IrA(b.X + a.Dir * 70, b.Y - (b.EnSuelo ? 0 : 20), 5, 0); yield return 6;
+            b.Pose("emociones", 2); yield return 8; yield break;
+        }
+        int tipo = rnd.Next(4);
+        a.Pose("agarre", 1); b.Pose("recibir", 6); b.Fijar(a.X + a.Dir * 40, a.Y - 4); b.Brotar(C2(16), 3, 0, 0, 0, 0, 10, 0);
+        yield return 8;
+        if (tipo == 0)
+        {
+            // Lo gira como hélice y lo avienta.
+            a.Pose("agarre", 3);
+            for (int k = 0; k < 20; k++)
+            {
+                double ang = k * 0.7;
+                b.Fijar(a.X + Math.Cos(ang) * 58 * d0, a.Y + Math.Sin(ang) * 18);
+                b.Giro = ((k / 2) % 4) * 90; a.Dir = ((k / 3) % 2 == 0) ? d0 : -d0;
+                yield return 1;
+            }
+            a.Dir = d0; b.Giro = 0; b.Fijar(a.X + d0 * 44, a.Y);
+            a.Pose("agarre", 4); Herir(b, 7); b.Pose("recibir", 3);
+            b.Lanzar(d0 * 20, -8, 0.5);
+            foreach (var w in Volando(b)) yield return w;
+        }
+        else if (tipo == 1)
+        {
+            // Lo levanta y lo azota.
+            a.Pose("agarre", 2); b.Fijar(a.X, a.Y - 64); b.Giro = 180; yield return 10;
+            a.Pose("agarre", 5); b.Giro = 0; b.Fijar(a.X + d0 * 46, a.Y + 10);
+            Golpe(a, b, 11, G(2), "recibir", 4, 0); b.Lanzar(0, 20, 1.1);
+            a.Brotar(G(22), 3, d0 * 40, a.Lado / 2, 0, -0.3, 12, 0);
+            foreach (var w in Volando(b)) yield return w;
+        }
+        else if (tipo == 2)
+        {
+            // Llave al cuello y, si no se zafa, lo tira por encima del hombro.
+            a.Pose("llaves", 0); b.Pose("llaves", 4); b.Fijar(a.X + d0 * 30, a.Y);
+            for (int k = 0; k < 4; k++) { Herir(b, 2); b.Brotar(C2(17), 2, 0, -24, 0, -0.5, 12, 0); b.Temblor = 3; yield return 5; }
+            if (rnd.Next(3) == 0) { b.Pose("llaves", 6); b.Brotar(C2(18), 3, 0, -6, 0, 0, 10, 0); b.IrA(b.X + d0 * 70, b.Y, 5, 0); yield return 7; }
+            else
+            {
+                a.Pose("llaves", 2); b.Pose("recibir", 3); b.IrA(a.X - d0 * 60, a.Y, 8, 70);
+                for (int k = 0; k < 8; k++) { b.Giro = ((k / 2) % 4) * 90; yield return 1; }
+                b.Giro = 0; Golpe(a, b, 9, G(2), "recibir", 4, 0);
+                b.Lanzar(0, 6, 1.1);
+                foreach (var w in Volando(b)) yield return w;
+            }
+        }
+        else
+        {
+            // Abrazo de oso (o constricción) y empujón.
+            a.Pose("llaves", 1); b.Pose("llaves", 5); b.Fijar(a.X + d0 * 28, a.Y);
+            for (int k = 0; k < 5; k++) { Herir(b, 2); b.Brotar(C2(16), 3, 0, 0, 0, 0, 6, 0); b.Temblor = 3; yield return 5; }
+            a.Pose("agarre", 7); b.Pose("combate", 6); b.Lanzar(d0 * 12, -6, 0.8);
+            foreach (var w in Volando(b)) yield return w;
+        }
+    }
+
+    // Se embisten a la vez, chocan y forcejean: el que gana empuja al otro lejos.
+    IEnumerable<int> Choque()
+    {
+        Encarar();
+        double mx = (A.X + B.X) / 2, my = (A.Y + B.Y) / 2;
+        A.Pose("combate", 2); B.Pose("combate", 2);
+        A.IrA(mx - A.Dir * 26, my, 6, 0); B.IrA(mx - B.Dir * 26, my, 6, 0);
+        yield return 6;
+        A.Brotar(EP(3), 2, A.Dir * 26, -4, 0, 0, 10, 0);
+        A.Temblor = B.Temblor = 7;
+        A.Pose("agarre", 6); B.Pose("agarre", 6);
+        for (int k = 0; k < 18; k++)
+        {
+            double s = Math.Sin(k * 0.7) * 6;
+            A.Fijar(mx - A.Dir * 26 + s, my); B.Fijar(mx - B.Dir * 26 + s, my);
+            if (k % 5 == 0) A.Brotar(G(27), 3, A.Dir * 26, rnd.Next(-14, 8), 0, -0.4, 8, 0);
+            yield return 1;
+        }
+        Luchador g = rnd.NextDouble() < 0.5 + (A.Hp - B.Hp) / 300 ? A : B, p = Otro(g);
+        g.Pose("agarre", 7); Golpe(g, p, 6, G(1), "combate", 6, 0); p.Lanzar(g.Dir * 13, -5, 0.6);
+        foreach (var w in Volando(p)) yield return w;
+        g.Pose("emociones", 2); yield return 10;
+    }
+
+    // Levanta una roca, un tronco, un árbol, un pilar o un cristal y se lo avienta.
+    IEnumerable<int> Pesado(Luchador a, Luchador b)
+    {
+        if (!Arte.Tiene("objetos_pesados")) { foreach (var w in Disparo(a, b)) yield return w; yield break; }
+        if (!a.EnSuelo || !b.EnSuelo) foreach (var w in Reubicar(false)) yield return w;
+        Encarar();
+        int[] tipos = { 0, 3, 5, 6, 7 };
+        int ti = tipos[rnd.Next(tipos.Length)];
+        int roto = ti == 0 ? 2 : ti == 3 ? 4 : -1;
+        a.Pose("remate", 4);
+        var o = NuevaBala(new[] { Pelea.Grande("objetos_pesados", ti) }, 32, a.X + a.Dir * 40, a.Y);
+        a.Brotar(G(22), 3, a.Dir * 40, a.Lado / 2 - 8, 0, -0.3, 12, 0);
+        yield return 8;
+        a.Pose("remate", 5); o.IrA(a.X, a.Y - 64, 6, 0); yield return 6;
+        for (int k = 0; k < 8; k++) { o.Fijar(a.X + Math.Sin(k) * 3, a.Y - 64); yield return 1; }
+        a.Pose("remate", 6);
+        int n = (int)Math.Max(8, Math.Abs(b.X - a.X) / 18);
+        o.IrA(b.X, b.Y - 10, n, 60); o.GiroCada = a.Dir * 3;
+        yield return Math.Max(1, n - 3);
+        int r = rnd.Next(100);
+        BitmapSource pedazos = roto >= 0 ? Pelea.Grande("objetos_pesados", roto) : EP(2);
+        if (r < 30)
+        {
+            // Lo salta o se barre por debajo.
+            if (rnd.Next(2) == 0) { b.Pose("esquivas", 5); b.IrA(b.X - b.Dir * 20, b.Y, 6, 70); } else { b.Pose("esquivas", 6); b.IrA(b.X - b.Dir * 30, b.Y, 4, 0); }
+            yield return 3;
+            o.IrA(o.X + a.Dir * 220, Suelo - 10, 10, 0); yield return 10;
+            o.GiroCada = 0; o.Giro = 0; o.C = new[] { pedazos }; o.Ver(pedazos); o.Temblor = 6; yield return 8;
+            Quitar(o);
+            b.Pose("emociones", 2); yield return 8;
+        }
+        else if (r < 55)
+        {
+            // Lo rompe de un golpe en el aire.
+            b.Pose(rnd.Next(2) == 0 ? "punos" : "elemento", rnd.Next(2) == 0 ? 6 : 1); yield return 2;
+            o.Fijar(o.X, o.Y); o.GiroCada = 0; o.Giro = 0; o.C = new[] { pedazos }; o.Ver(pedazos); o.Temblor = 6;
+            b.Brotar(G(2), 3, Hacia(b, a) * 24, -10, 0, 0, 10, 0);
+            b.Brotar(G(ti == 3 || ti == 5 ? 30 : 28), 2, Hacia(b, a) * 20, -16, Hacia(b, a) * 2, -3, 20, 0.3);
+            yield return 8; Quitar(o);
+            b.Pose("emociones", 2); yield return 10;
+        }
+        else
+        {
+            yield return 3;
+            o.GiroCada = 0; o.Giro = 0; o.C = new[] { pedazos }; o.Ver(pedazos); o.Fijar(o.X, o.Y);
+            Golpe(a, b, 13, G(2), "recibir", 1, 0); b.Lanzar(a.Dir * 8, -9, 1.1);
+            yield return 4; Quitar(o);
+            foreach (var w in Volando(b)) yield return w;
+        }
+    }
+
+    IEnumerable<int> Especial(Luchador a, Luchador b)
+    {
+        Encarar();
+        for (int k = 0; k < 16; k++)
+        {
+            a.Pose("combate2", k < 8 ? 0 : 1);
+            if (k % 3 == 0) a.Brotar(a.El.Aura, 3, rnd.Next(-20, 21), rnd.Next(-20, 10), 0, -1.2, 10, 0);
+            a.Temblor = 1;
+            yield return 1;
+        }
+        int r = rnd.Next(3);
+        if (r == 0)
+        {
+            // Aliento: una ráfaga de bolas de su elemento.
+            a.Pose("combate2", 2);
+            int n = (int)Math.Max(6, Math.Abs(b.X - a.X) / 22);
+            bool bloquea = rnd.Next(100) < 30;
+            for (int i = 0; i < 4; i++)
+            {
+                var bl = NuevaBala(a.El.Bola, 16, a.X + a.Dir * 30, a.Y - 8);
+                bl.Dir = a.Dir; bl.IrA(b.X, b.Y + rnd.Next(-12, 13), n, 0); bl.AutoQuitar = true;
+                yield return 2;
+            }
+            yield return Math.Max(1, n - 6);
+            if (bloquea) { b.Pose("defensa", 1); b.IrA(b.X + a.Dir * 50, b.Y, 8, 0); b.Brotar(G(24), 3, Hacia(b, a) * 18, -6, 0, 0, 12, 0); Herir(b, 3); yield return 10; }
+            else
+            {
+                Golpe(a, b, 14, a.El.Explosion, "combate", 6, 50);
+                b.Brotar(EP(1), 2, 0, -6, 0, 0, 12, 0);
+                yield return 12;
+            }
+        }
+        else if (r == 1)
+        {
+            // Embestida elemental: lo atraviesa y lo manda arriba.
+            a.Pose("elemento", 6);
+            a.IrA(b.X + a.Dir * 140, b.Y, 7, 0);
+            for (int k = 0; k < 4; k++) { a.Brotar(a.El.Chispa, 2, -a.Dir * 30, rnd.Next(-10, 10), 0, -0.3, 10, 0); yield return 1; }
+            Golpe(a, b, 12, a.El.Explosion, "recibir", 2, 0); b.Lanzar(a.Dir * 3, -14, 1.1);
+            yield return 3;
+            a.Dir = -a.Dir; a.Pose("emociones", 2);
+            b.Pose("recibir", 3);
+            foreach (var w in Volando(b)) yield return w;
+        }
+        else
+        {
+            // Pose de poder y tres tajos.
+            a.Pose("elemento", 5); yield return 10;
+            a.Pose("combate", 2); a.IrA(b.X - a.Dir * 46, b.Y, 5, 0); yield return 5;
+            for (int i = 0; i < 3 && b.Hp > 0; i++)
+            {
+                a.Pose("elemento", i == 2 ? 1 : 3);
+                Golpe(a, b, 5, a.El.Corte, "recibir", i % 2, 10);
+                yield return 4;
+            }
+        }
+    }
+
+    // Se pega a la pared más cercana y sale disparado con una patada.
+    IEnumerable<int> Rebote(Luchador a, Luchador b)
+    {
+        bool izq = a.X - wa.Left < wa.Right - a.X;
+        double px = izq ? wa.Left + a.Lado / 2 : wa.Right - a.Lado / 2;
+        a.Vuela = true; a.Pose("vuelo", 4); a.Dir = izq ? -1 : 1;
+        a.IrA(px, Math.Min(a.Y, Suelo - 80), 10, 0); yield return 10;
+        a.Dir = izq ? 1 : -1;
+        a.Pose("bordes", 0); a.Brotar(C2(10), 2, -a.Dir * a.Lado / 2, 10, 0, 0.5, 12, 0); yield return 8;
+        a.Pose("bordes", 1);
+        int n = (int)Math.Max(4, Math.Abs(b.X - a.X) / 34);
+        a.IrA(b.X - a.Dir * 40, b.Y, n, 0); yield return n;
+        a.Pose("patadas", 2);
+        Golpe(a, b, 9, G(2), "recibir", 0, 0); b.Lanzar(a.Dir * 12, -6, 0.8);
+        foreach (var w in Volando(b)) yield return w;
+    }
+
+    IEnumerable<int> SegundoAire(Luchador f)
+    {
+        f.Segundo = true;
+        f.Pose("emociones", 4); f.Decir("¡Aún no!", 24);
+        for (int k = 0; k < 18; k++) { if (k % 3 == 0) f.Brotar(f.El.Aura, 3, rnd.Next(-20, 21), rnd.Next(-16, 16), 0, -1.4, 10, 0); f.Temblor = 1; yield return 1; }
+        f.Hp = Math.Min(100, f.Hp + 12);
+        f.Brotar(C2(28), 2, f.Dir * 8, -f.Lado / 3, 0, 0, 10, 0);
+        f.Reposo();
+        yield return 4;
+    }
+
+    IEnumerable<int> Gestos()
+    {
+        Luchador g = A.Hp >= B.Hp ? A : B, p = Otro(g);
+        Encarar();
+        int r = rnd.Next(4);
+        if (r == 0) { g.Pose("emociones", 0); g.Decir(rnd.Next(2) == 0 ? "¡Ven!" : "¿Es todo?", 16); yield return 16; }
+        else if (r == 1) { g.Pose("combate2", 4); p.Pose("emociones", 1); p.Brotar(C2(20), 2, p.Dir * 6, -p.Lado / 2, 0, -0.8, 18, 0); yield return 16; }
+        else if (r == 2 && p.EnSuelo && p.Hp < 50) { p.Pose("emociones", 5); p.Brotar(C2(21), 2, p.Dir * 14, -p.Lado / 3, 0, 0.3, 18, 0); yield return 16; }
+        else { g.Pose("emociones", 2); yield return 12; }
+    }
+
+    IEnumerable<int> Final()
+    {
+        Luchador g = A.Hp > 0 ? A : B, p = Otro(g);
+        // El perdedor cae noqueado.
+        if (!p.EnSuelo || p.Balistico)
+        {
+            p.Pose("recibir", 3); p.Lanzar(0, 3, 1.1); p.Libre = false;
+            for (int k = 0; k < 60 && !p.EnSuelo; k++) { p.Giro = ((k / 2) % 4) * 90; yield return 1; }
+            p.Piso = -1; p.Giro = 0; p.Temblor = 6;
+            p.Brotar(G(22), 3, -24, p.Lado / 2 - 10, -1, -0.3, 16, 0); p.Brotar(G(22), 3, 24, p.Lado / 2 - 10, 1, -0.3, 16, 0);
+        }
+        p.Fijar(p.X, Suelo); p.Vuela = false; p.Giro = 0;
+        p.Pose("remate", 7);
+        p.Brotar(new[] { G(16), G(17), G(18), G(19) }, 2, 0, -p.Lado / 2 + 4, 0, 0, 70, 0);
+        yield return 12;
+        g.Giro = 0; g.Pose("vuelo", 4); g.IrA(g.X, Suelo, 10, 0); yield return 10;
+        g.Vuela = false;
+        g.Pose("combate2", 5); g.Decir(g.Mia ? "¡Gané!" : "¡Ja!", 26);
+        if (Arte.Tiene("objetos2")) { g.Brotar(Arte.Objeto(Arte.OConfeti), 2, -30, -40, -0.4, -0.8, 30, 0); g.Brotar(Arte.Objeto(Arte.OConfeti + 1), 2, 30, -44, 0.4, -0.9, 30, 0); }
+        yield return 18;
+        g.Pose("combate2", 6); g.Brotar(G(25), 2, 18, -30, 0, -0.3, 12, 0); yield return 16;
+        p.Pose("recibir", 7); yield return 12;
+        p.Pose("emociones", 6); p.Brotar(C2(23), 2, p.Dir * 8, -p.Lado / 4, 0, 0.6, 20, 0); yield return 18;
+        // Al final se dan la mano.
+        Encarar();
+        g.Ciclo("vuelo", Aleteo, 2); g.IrA(p.X - g.Dir * 62, Suelo, 8, 20); yield return 8;
+        Encarar();
+        g.Pose("emociones", 7); p.Pose("emociones", 7);
+        g.Brotar(C2(19), 3, g.Dir * 31, -6, 0, -0.4, 20, 0);
+        yield return 24;
+        // La salvaje se va volando; la tuya se queda.
+        foreach (var f in new[] { A, B })
+        {
+            if (f.Mia) { f.Pose("punos", 0); continue; }
+            f.Libre = true; f.Vuela = true;
+            f.Dir = f.X > (wa.Left + wa.Right) / 2 ? 1 : -1;
+            f.Ciclo("vuelo", Aleteo, 2);
+            f.IrA(f.Dir > 0 ? wa.Right + 160 : wa.Left - 160, wa.Top + 100, 30, 0);
+        }
+        yield return 30;
+    }
+
+    // ---------------------------------------------------------------- fotos para la prueba (--prueba-pelea)
+    public BitmapSource Foto(double escala, double ancho, double alto)
+    {
+        // En pantalla real (la pelea se juega en la virtual).
+        var wa = SystemParameters.WorkArea;
+        double cx = (A.Left + B.Left + A.Width) / 2, cy = (A.Top + B.Top + A.Height) / 2;
+        double x0 = Math.Max(wa.Left, Math.Min(wa.Right - ancho, cx - ancho / 2)), y0 = Math.Max(wa.Top, Math.Min(wa.Bottom + 10 - alto, cy - alto / 2));
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            dc.DrawRectangle(new SolidColorBrush(Arte.Hex("2B3A55")), null, new Rect(0, 0, ancho * escala, alto * escala));
+            dc.DrawRectangle(new SolidColorBrush(Arte.Hex("5A6A90")), null, new Rect(0, (wa.Bottom + 4 - y0) * escala, ancho * escala, 3));
+            var lista = new List<Flotante> { A, B }; foreach (var b in balas) lista.Add(b);
+            foreach (var f in lista)
+            {
+                f.Lienzo.Measure(new Size(f.Width, f.Height)); f.Lienzo.Arrange(new Rect(0, 0, f.Width, f.Height)); f.Lienzo.UpdateLayout();
+                var r = new RenderTargetBitmap((int)f.Width, (int)f.Height, 96, 96, PixelFormats.Pbgra32);
+                r.Render(f.Lienzo);
+                dc.DrawImage(r, new Rect((f.Left - x0) * escala, (f.Top - y0) * escala, f.Width * escala, f.Height * escala));
+            }
+        }
+        var rtb = new RenderTargetBitmap((int)(ancho * escala), (int)(alto * escala), 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(dv); rtb.Freeze();
+        return rtb;
+    }
+}
+
+// ======================================================================= AJUSTES (ajustes.txt)
+static class Ajustes
+{
+    public static bool Peleas = true;     // llegan Pixbeasts salvajes a pelear de vez en cuando
+    public static int Tamano = 3;         // 2 Chica, 3 Normal, 4 Grande, 5 Grande+, 6 Gigante (píxeles de pantalla por píxel del sprite)
+    public static int Record;             // mejor puntaje de la carrera
+    public static bool Frases = true;     // te dice frases de ánimo de vez en cuando
+    public static bool Correr = true;     // a ratos corre sola en el muelle
+    public static int Opacidad = 100;     // 30 a 100 %: qué tanto se ve (la mascota, sus cacas y las peleas)
+    public static double Alfa { get { return Opacidad / 100.0; } }
+    static string Ruta { get { return Path.Combine(Mascota.Dir, "ajustes.txt"); } }
+
+    static Ajustes()
+    {
+        try
+        {
+            if (!File.Exists(Ruta)) return;
+            foreach (var l in File.ReadAllLines(Ruta))
+            {
+                var p = l.Split('=');
+                if (p.Length != 2) continue;
+                string k = p[0].Trim(), v = p[1].Trim();
+                int n;
+                if (k == "peleas") Peleas = v != "no";
+                else if (k == "tamano" && int.TryParse(v, out n) && n >= 2 && n <= 6) Tamano = n;
+                else if (k == "record" && int.TryParse(v, out n) && n >= 0) Record = n;
+                else if (k == "correr") Correr = v != "no";
+                else if (k == "frases") Frases = v != "no";
+                else if (k == "opacidad" && int.TryParse(v, out n) && n >= 30 && n <= 100) Opacidad = n;
+            }
+        }
+        catch { }
+    }
+
+    public static void Guardar()
+    {
+        try { File.WriteAllLines(Ruta, new[] { "# Ajustes de Pixbeast. Se cambian desde su ícono junto al reloj.", "peleas=" + (Peleas ? "si" : "no"), "tamano=" + Tamano, "record=" + Record, "correr=" + (Correr ? "si" : "no"), "frases=" + (Frases ? "si" : "no"), "opacidad=" + Opacidad }); }
+        catch (Exception ex) { Mascota.Log("error: no pude guardar ajustes: " + ex.Message); }
+    }
+
+    // Iniciar con Windows: el acceso de instalar_mascota.ps1 en la carpeta Inicio. Apagarlo solo le cambia el nombre.
+    static string Acceso { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Pixbeast.lnk"); } }
+    public static int ConWindows() { return File.Exists(Acceso) ? 1 : File.Exists(Acceso + ".desactivado") ? 0 : -1; }
+    public static void CambiarConWindows()
+    {
+        try
+        {
+            if (ConWindows() == 1) File.Move(Acceso, Acceso + ".desactivado");
+            else if (ConWindows() == 0) File.Move(Acceso + ".desactivado", Acceso);
+        }
+        catch (Exception ex) { Mascota.Log("error: inicio con Windows: " + ex.Message); }
+    }
+}
+
+// ======================================================================= ÍCONO JUNTO AL RELOJ
+// Clic (izquierdo o derecho) abre un menú con el mismo estilo de 16 bits.
+// Usa la llamada directa de Windows (Shell_NotifyIcon) con una ventana oculta para recibir los clics:
+// antes usaba WinForms, que cargaba dos bibliotecas enteras solo para esto.
+class Bandeja
+{
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct NOTIFYICONDATA
+    {
+        public int cbSize; public IntPtr hWnd; public int uID, uFlags, uCallbackMessage; public IntPtr hIcon;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string szTip;
+        public int dwState, dwStateMask;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string szInfo;
+        public int uVersion;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string szInfoTitle;
+        public int dwInfoFlags; public Guid guidItem; public IntPtr hBalloonIcon;
+    }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern bool Shell_NotifyIcon(int msg, ref NOTIFYICONDATA d);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr LoadImage(IntPtr inst, string nombre, int tipo, int cx, int cy, int flags);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int ExtractIconEx(string archivo, int indice, IntPtr[] grandes, IntPtr[] chicos, int n);
+    [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
+    [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int RegisterWindowMessage(string s);
+    const int NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIF_MESSAGE = 1, NIF_ICON = 2, NIF_TIP = 4, MENSAJE = 0x8001;
+
+    // Para armar el ícono en memoria con el primer cuadro del sprite de la especie.
+    [StructLayout(LayoutKind.Sequential)]
+    struct BITMAPINFOHEADER
+    {
+        public int biSize, biWidth, biHeight; public short biPlanes, biBitCount;
+        public int biCompression, biSizeImage, biXPelsPerMeter, biYPelsPerMeter, biClrUsed, biClrImportant;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct ICONINFO { public bool fIcon; public int xHotspot, yHotspot; public IntPtr hbmMask, hbmColor; }
+    [DllImport("gdi32.dll")] static extern IntPtr CreateDIBSection(IntPtr hdc, ref BITMAPINFOHEADER bmi, uint uso, out IntPtr bits, IntPtr seccion, uint desplazamiento);
+    [DllImport("gdi32.dll")] static extern IntPtr CreateBitmap(int w, int h, uint planos, uint bits, byte[] datos);
+    [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr CreateIconIndirect(ref ICONINFO info);
+
+    readonly Mascota m;
+    readonly HwndSource ventana;
+    IntPtr icono;                 // el que se ve junto al reloj
+    readonly IntPtr iconoFijo;    // mascota.ico: el de siempre, por si algo falla
+    string idIcono;               // especie que muestra el ícono
+    readonly int lado;
+    bool agregado;
+    readonly int explorerReinicio;
+    string tip = "Pixbeast";
+    readonly bool soloPrueba;     // pruebas: arma y cambia íconos, pero no los pone junto al reloj
+    int destruidos;               // íconos viejos destruidos (para las pruebas)
+
+    public Bandeja(Mascota mascota) : this(mascota, false) { }
+
+    Bandeja(Mascota mascota, bool prueba)
+    {
+        m = mascota;
+        soloPrueba = prueba;
+        // Ventana invisible (de nivel superior, para enterarse si Explorer se reinicia y volver a poner el ícono).
+        ventana = new HwndSource(new HwndSourceParameters("PixbeastBandeja") { Width = 0, Height = 0, WindowStyle = 0, ExtendedWindowStyle = 0x80 });
+        ventana.AddHook(Mensajes);
+        explorerReinicio = RegisterWindowMessage("TaskbarCreated");
+        lado = GetSystemMetrics(49);                         // SM_CXSMICON (ya trae el DPI: 16, 20, 24, 32...)
+        if (lado < 16) lado = 16;
+        var ico = Path.Combine(Mascota.Dir, "mascota.ico");
+        if (File.Exists(ico)) iconoFijo = LoadImage(IntPtr.Zero, ico, 1, lado, lado, 0x10);   // IMAGE_ICON, LR_LOADFROMFILE
+        if (iconoFijo == IntPtr.Zero)
+        {
+            var chicos = new IntPtr[1];
+            if (ExtractIconEx(Assembly.GetExecutingAssembly().Location, 0, null, chicos, 1) > 0) iconoFijo = chicos[0];
+        }
+        icono = iconoFijo;
+        Actualizar();
+        if (soloPrueba) return;
+        Enviar(NIM_ADD);
+        agregado = true;
+    }
+
+    // Para las pruebas: recorre las especies con el mismo camino que la copia normal
+    // (Actualizar, cambio de ícono, DestroyIcon del viejo), sin poner nada junto al reloj.
+    // Devuelve null si todo salió bien, o qué falló.
+    public static string ProbarCambios(Mascota mascota, string[] especies)
+    {
+        string antes = mascota.D.Id;
+        var b = new Bandeja(mascota, true);
+        try
+        {
+            if (b.icono == IntPtr.Zero || b.icono == b.iconoFijo) return "no armó el ícono de " + antes;
+            int cambios = 0;
+            foreach (var id in especies)
+            {
+                if (id == b.idIcono) continue;
+                mascota.D.Id = id;
+                b.Actualizar();
+                cambios++;
+                if (b.idIcono != id) return "no cambió a " + id;
+                if (b.icono == IntPtr.Zero || b.icono == b.iconoFijo) return "no armó el ícono de " + id;
+            }
+            if (b.destruidos != cambios) return "destruyó " + b.destruidos + " íconos viejos de " + cambios;
+            mascota.D.Id = "no_existe";
+            b.Actualizar();
+            if (b.icono != b.iconoFijo) return "sin sprite no volvió al ícono de siempre";
+            mascota.D.Id = antes;
+            b.Actualizar();
+            if (b.icono == IntPtr.Zero || b.icono == b.iconoFijo) return "no volvió al ícono de " + antes;
+            return null;
+        }
+        finally
+        {
+            mascota.D.Id = antes;
+            b.Quitar();
+        }
+    }
+
+    // Pone en el ícono la especie actual (al nacer, evolucionar o cambiar de mascota del equipo).
+    // Se llama seguido (cada 2 s): si la especie no cambió, no hace nada.
+    public void Actualizar()
+    {
+        string id = m.D.Id;
+        if (id == idIcono) return;
+        idIcono = id;
+        IntPtr nuevo = IntPtr.Zero;
+        try { nuevo = CrearIcono(id, lado); }
+        catch (Exception ex) { Mascota.Log("error: ícono de la bandeja: " + ex.Message); }
+        var viejo = icono;
+        icono = nuevo != IntPtr.Zero ? nuevo : iconoFijo;
+        if (agregado) Enviar(NIM_MODIFY);
+        if (viejo != IntPtr.Zero && viejo != iconoFijo && viejo != icono) { DestroyIcon(viejo); destruidos++; }
+        Mascota.Log("bandeja: ícono de " + id + " (" + lado + " px" + (nuevo != IntPtr.Zero ? ")" : ", el de siempre)"));
+    }
+
+    // Píxeles (BGRA, sin premultiplicar) del primer cuadro de la especie: recorta lo transparente,
+    // lo deja cuadrado y lo escala a "tam" con vecino más cercano. null si no hay sprite.
+    public static int[] Pixeles(string especie, int tam)
+    {
+        if (string.IsNullOrEmpty(especie) || tam < 1 || !Arte.Tiene(especie)) return null;
+        var src = Arte.Cuadro(especie, 0, 0);
+        int w = src.PixelWidth, h = src.PixelHeight;
+        var px = new int[w * h];
+        src.CopyPixels(px, w * 4, 0);
+        int x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (((px[y * w + x] >> 24) & 0xFF) > 0)
+                {
+                    if (x < x0) x0 = x; if (x > x1) x1 = x;
+                    if (y < y0) y0 = y; if (y > y1) y1 = y;
+                }
+        if (x1 < 0) return null;
+        int lw = x1 - x0 + 1, lh = y1 - y0 + 1, l = Math.Max(lw, lh);
+        int ox = x0 - (l - lw) / 2, oy = y0 - (l - lh);      // centrado a lo ancho, pegado abajo
+        var r = new int[tam * tam];
+        for (int y = 0; y < tam; y++)
+            for (int x = 0; x < tam; x++)
+            {
+                int sx = ox + x * l / tam, sy = oy + y * l / tam;
+                if (sx >= 0 && sy >= 0 && sx < w && sy < h) r[y * tam + x] = px[sy * w + sx];
+            }
+        return r;
+    }
+
+    // HICON de la especie (hay que destruirlo con Destruir). IntPtr.Zero si no se pudo.
+    public static IntPtr CrearIcono(string especie, int tam)
+    {
+        var px = Pixeles(especie, tam);
+        if (px == null) return IntPtr.Zero;
+        var bi = new BITMAPINFOHEADER { biSize = Marshal.SizeOf(typeof(BITMAPINFOHEADER)), biWidth = tam, biHeight = -tam, biPlanes = 1, biBitCount = 32 };
+        IntPtr bits;
+        IntPtr color = CreateDIBSection(IntPtr.Zero, ref bi, 0, out bits, IntPtr.Zero, 0);
+        if (color == IntPtr.Zero || bits == IntPtr.Zero) { if (color != IntPtr.Zero) DeleteObject(color); return IntPtr.Zero; }
+        Marshal.Copy(px, 0, bits, px.Length);
+        // Máscara en ceros: Windows usa el canal alfa del color.
+        IntPtr mascara = CreateBitmap(tam, tam, 1, 1, new byte[((tam + 15) / 16) * 2 * tam]);
+        IntPtr h = IntPtr.Zero;
+        if (mascara != IntPtr.Zero)
+        {
+            var info = new ICONINFO { fIcon = true, hbmMask = mascara, hbmColor = color };
+            h = CreateIconIndirect(ref info);
+            DeleteObject(mascara);
+        }
+        DeleteObject(color);
+        return h;
+    }
+
+    public static void Destruir(IntPtr h) { if (h != IntPtr.Zero) DestroyIcon(h); }
+
+    // Para las pruebas: crea y destruye el ícono de la especie a varios tamaños.
+    public static bool Probar(string especie)
+    {
+        foreach (int t in new[] { 16, 20, 24, 32 })
+        {
+            var h = CrearIcono(especie, t);
+            if (h == IntPtr.Zero) return false;
+            Destruir(h);
+        }
+        return true;
+    }
+
+    NOTIFYICONDATA Datos()
+    {
+        return new NOTIFYICONDATA
+        {
+            cbSize = Marshal.SizeOf(typeof(NOTIFYICONDATA)), hWnd = ventana.Handle, uID = 1,
+            uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP, uCallbackMessage = MENSAJE, hIcon = icono, szTip = tip,
+            szInfo = "", szInfoTitle = ""
+        };
+    }
+
+    void Enviar(int que) { var d = Datos(); Shell_NotifyIcon(que, ref d); }
+
+    IntPtr Mensajes(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool manejado)
+    {
+        if (msg == MENSAJE)
+        {
+            int ev = (int)((long)l & 0xFFFF);
+            if (ev == 0x0202 || ev == 0x0205) { manejado = true; m.Dispatcher.BeginInvoke((Action)Abrir); }   // soltar clic izquierdo o derecho
+        }
+        else if (msg == explorerReinicio) Enviar(NIM_ADD);
+        return IntPtr.Zero;
+    }
+
+    void Abrir()
+    {
+        var e = m.D.Esp;
+        string t = "Pixbeast · " + e.Nombre + (e.Etapa > 0 ? " Lv " + m.D.Nivel : "");
+        tip = t.Length > 63 ? t.Substring(0, 63) : t;
+        Actualizar();
+        Enviar(NIM_MODIFY);
+        MenuBandeja.Mostrar(m);
+    }
+
+    public void Quitar()
+    {
+        if (agregado) Enviar(NIM_DELETE);
+        agregado = false;
+        if (icono != IntPtr.Zero && icono != iconoFijo) DestroyIcon(icono);
+        if (iconoFijo != IntPtr.Zero) DestroyIcon(iconoFijo);
+        icono = IntPtr.Zero;
+        ventana.Dispose();
+    }
+}
+
+class MenuBandeja : Window
+{
+    static MenuBandeja abierto;
+    Action<int> enfocado;   // el deslizador bajo el mouse: las flechas izquierda/derecha lo mueven
+
+    // Deslizador de 16 bits: una fila de bloques. Clic o arrastrar elige el valor; también la rueda del mouse
+    // y las flechas con el mouse encima. Cada cambio se aplica al momento (sin cerrar el menú).
+    // desdeCero: el mínimo se ve con todos los bloques vacíos (para la transparencia: 0 % = nada lleno).
+    UIElement Deslizador(int icono, int min, int max, int valor, Func<int, string> texto, Action<int> cambio, bool desdeCero = false)
+    {
+        const double Bloque = 16, Hueco = 3;
+        int n = max - min + (desdeCero ? 0 : 1), actual = Math.Max(min, Math.Min(max, valor));
+        var amarillo = new SolidColorBrush(Arte.Hex("FFE45C")); var vacio = new SolidColorBrush(Arte.Hex("2A2238"));
+        var borde = new SolidColorBrush(Arte.K);
+
+        var fila = new StackPanel { Orientation = Orientation.Horizontal };
+        var cursor = Arte.Texto("►", 13, Arte.Hex("FFE45C")); cursor.Visibility = Visibility.Hidden; cursor.Margin = new Thickness(0, 0, 3, 0); cursor.VerticalAlignment = VerticalAlignment.Center;
+        var ic = Arte.Imagen(Arte.Icono(icono), 1); ic.Margin = new Thickness(0, 0, 5, 0); ic.VerticalAlignment = VerticalAlignment.Center;
+        var lbl = Arte.Texto(texto(actual), 13, Colors.White); lbl.VerticalAlignment = VerticalAlignment.Center;
+        fila.Children.Add(cursor); fila.Children.Add(ic); fila.Children.Add(lbl);
+
+        var barra = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, Margin = new Thickness(36, 3, 10, 4), Cursor = Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Left };
+        var bloques = new List<Border>();
+        for (int i = 0; i < n; i++)
+        {
+            var b = new Border { Width = Bloque, Height = 10, BorderBrush = borde, BorderThickness = new Thickness(2), Margin = new Thickness(0, 0, i < n - 1 ? Hueco : 0, 0) };
+            bloques.Add(b); barra.Children.Add(b);
+        }
+        Action pintar = () => { for (int i = 0; i < n; i++) bloques[i].Background = min + i + (desdeCero ? 1 : 0) <= actual ? amarillo : vacio; lbl.Text = texto(actual); };
+        Action<int> poner = v => { v = Math.Max(min, Math.Min(max, v)); if (v == actual) return; actual = v; pintar(); cambio(v); };
+        Action<double> desdeX = x => poner(min + (desdeCero ? (int)Math.Round(x / (Bloque + Hueco)) : (int)Math.Floor(x / (Bloque + Hueco))));
+        pintar();
+
+        var caja = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(0, 2, 0, 2) };
+        caja.Children.Add(fila); caja.Children.Add(barra);
+        Action<int> mover = d => poner(actual + d);
+        caja.MouseEnter += (s, e) => { cursor.Visibility = Visibility.Visible; lbl.Foreground = amarillo; enfocado = mover; };
+        caja.MouseLeave += (s, e) => { cursor.Visibility = Visibility.Hidden; lbl.Foreground = Brushes.White; if (enfocado == mover) enfocado = null; };
+        caja.MouseWheel += (s, e) => { mover(e.Delta > 0 ? 1 : -1); e.Handled = true; };
+        barra.MouseLeftButtonDown += (s, e) => { barra.CaptureMouse(); desdeX(e.GetPosition(barra).X); e.Handled = true; };
+        barra.MouseMove += (s, e) => { if (barra.IsMouseCaptured) desdeX(e.GetPosition(barra).X); };
+        barra.MouseLeftButtonUp += (s, e) => { barra.ReleaseMouseCapture(); e.Handled = true; };
+        return caja;
+    }
+
+    public static void Mostrar(Mascota m)
+    {
+        if (abierto != null) { abierto.Close(); return; }
+        abierto = new MenuBandeja(m);
+        abierto.Show(); abierto.Activate();
+    }
+
+    public MenuBandeja(Mascota m)
+    {
+        WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
+        ShowInTaskbar = false; Topmost = true; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
+        var e = m.D.Esp;
+        var sp = new StackPanel { MinWidth = 240 };
+
+        var cab = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
+        var ins = Arte.Imagen(Arte.Icono(Arte.Insignia(e.Linea)), 2); ins.Margin = new Thickness(0, 0, 8, 0);
+        cab.Children.Add(ins);
+        var nom = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        nom.Children.Add(Arte.Texto("PIXBEAST", 15, Colors.White));
+        nom.Children.Add(Arte.Texto(e.Nombre + (e.Etapa > 0 ? " · Lv " + m.D.Nivel : "") + (m.Escondida ? " · oculta" : ""), 11, Arte.Hex("BFC8FF")));
+        cab.Children.Add(nom);
+        sp.Children.Add(cab);
+        sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Arte.Hex("6E82FF")), Margin = new Thickness(0, 2, 0, 4) });
+
+        Action<int, string, bool, Action> op = (icono, texto, activo, accion) =>
+            sp.Children.Add(MenuMascota.Opcion(icono, texto, activo, () => { Close(); accion(); }, this));
+        bool viva = e.Etapa > 0;
+
+        if (m.Escondida) op(Arte.ISol, "Mostrar a Pixbeast", true, m.Mostrar);
+        else op(Arte.IReloj, "Ocultar 1 hora", true, () => m.Ocultar(60));
+        op(Arte.ICorazon, "Abrir su menú", !m.Escondida && !m.EnBatalla && !m.MenuAbierto, m.AbrirMenu);
+        op(Arte.IRayo, "Duelo aéreo ahora", viva && !m.Escondida && PeleaEscritorio.Actual == null, () => { var r = m.EmpezarPelea(true); if (r != null) m.Decir(r, 50); });
+        op(Arte.IPelota, "Correr en el muelle", viva && !m.Escondida, () => { var r = m.CorrerEnMuelle(true, 0); if (r != null) m.Decir(r, 50); });
+        op(Arte.ISol, "Volar en las nubes", viva && !m.Escondida && m.PuedeVolar, () => { var r = m.CorrerEnMuelle(true, 1); if (r != null) m.Decir(r, 50); });
+        op(Arte.IEstrella, "Carrera (récord " + Ajustes.Record + ")", viva && !m.MenuAbierto, () => { var r = m.PuedeCorrer(); if (r != null) m.Decir(r, 50); else m.AbrirCarrera(); });
+        op(Arte.ICorazon, "Dime algo bonito", viva && !m.Escondida, () => { var r = m.Animarte(true, null); if (r != null) m.Decir(r, 50); });
+        sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Arte.Hex("6E82FF")), Margin = new Thickness(0, 4, 0, 4) });
+        op(Arte.IEspada, "Peleas al azar: " + (Ajustes.Peleas ? "Sí" : "No"), true, () => { Ajustes.Peleas = !Ajustes.Peleas; Ajustes.Guardar(); });
+        op(Arte.INota, "Frases de ánimo: " + (Ajustes.Frases ? "Sí" : "No"), true, () => { Ajustes.Frases = !Ajustes.Frases; Ajustes.Guardar(); });
+        op(Arte.IPelota, "Carreras solas: " + (Ajustes.Correr ? "Sí" : "No"), true, () => { Ajustes.Correr = !Ajustes.Correr; Ajustes.Guardar(); });
+        string[] tam = { "", "", "Chica", "Normal", "Grande", "Grande+", "Gigante" };
+        sp.Children.Add(Deslizador(Arte.IBascula, 2, 6, Ajustes.Tamano, v => "Tamaño: " + tam[v], v => { if (v != Ajustes.Tamano) m.CambiarTamano(v); }));
+        // Transparencia de 0 a 70 % (opacidad de 100 a 30 %): más bloques llenos = más transparente.
+        sp.Children.Add(Deslizador(Arte.ISol, 0, 7, (100 - Ajustes.Opacidad) / 10, v => "Transparencia: " + (v * 10) + " %",
+            v => { if (100 - v * 10 != Ajustes.Opacidad) m.CambiarOpacidad(100 - v * 10); }, true));
+        int cw = Ajustes.ConWindows();
+        op(Arte.IEstrella, "Iniciar con Windows: " + (cw == 1 ? "Sí" : "No"), cw >= 0, Ajustes.CambiarConWindows);
+        op(Arte.ITrofeo, "Abrir su carpeta", true, () => { try { System.Diagnostics.Process.Start("explorer.exe", Mascota.Dir); } catch { } });
+        sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Arte.Hex("6E82FF")), Margin = new Thickness(0, 4, 0, 4) });
+        op(Arte.IAlerta, "Apagar Pixbeast", true, m.Apagar);
+
+        Content = Arte.Caja(sp);
+        PreviewKeyDown += (s, ev) => { if (enfocado != null && (ev.Key == Key.Left || ev.Key == Key.Right)) { enfocado(ev.Key == Key.Right ? 1 : -1); ev.Handled = true; } };
+        // Arriba del cursor, dentro de la pantalla (junto al reloj).
+        Loaded += (s, ev) =>
+        {
+            var c = Win.Cursor(); var wa = SystemParameters.WorkArea;
+            Left = Math.Max(wa.Left + 4, Math.Min(wa.Right - ActualWidth - 4, c.X - ActualWidth / 2));
+            Top = Math.Max(wa.Top + 4, Math.Min(wa.Bottom - ActualHeight - 6, c.Y - ActualHeight - 8));
+        };
+        Deactivated += (s, ev) => { if (IsVisible) Close(); };
+        KeyDown += (s, ev) => { if (ev.Key == Key.Escape) Close(); };
+        Closed += (s, ev) => { abierto = null; m.Dispatcher.BeginInvoke((Action)Win.Adelgazar, DispatcherPriority.ApplicationIdle); };
+    }
+}
+
+// ======================================================================= CARRERA (minijuego)
+// Tu mascota corre y brinca pinos, arbustos, rocas y troncos; desde los 300 puntos salen pájaros a tres alturas.
+// Espacio, flecha arriba o clic = saltar. Flecha abajo = agacharse (en el aire, baja más rápido). Esc = salir.
+// Todo se mide en píxeles del juego (1 = un píxel del sprite) y se dibuja a 2 píxeles de pantalla por píxel.
+// <especie>_correr.png: 0-3 correr, 4 sube, 5 baja, 6 agachada, 7 tropieza. Sin esa hoja usa sus cuadros de siempre.
+// carrera.png (32x32 en 4x2): 0 pino chico, 1 pino alto, 2 arbusto, 3 roca, 4 tronco, 5 dos piedras, 6-7 pájaro.
+class Carrera : Window
+{
+    const int U = 2, AnchoJ = 300, AltoJ = 104, Piso = 94, PX = 26;
+    readonly Mascota m; readonly string id; readonly bool hojaCorrer, hojaAcciones;
+    readonly double s;                                   // DIP por píxel del juego
+    readonly Canvas juego = new Canvas();
+    readonly Image yo;
+    readonly TextBlock txtPuntos, txtRecord, aviso;
+    readonly DispatcherTimer reloj = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+    readonly Random rnd = new Random();
+    class Obs { public Image I; public double X, Y; public int Tipo; public Int32Rect C; }
+    readonly List<Obs> obs = new List<Obs>();
+    readonly List<FrameworkElement> piedritas = new List<FrameworkElement>(), nubes = new List<FrameworkElement>();
+    readonly Canvas colinas = new Canvas();
+    double y = Piso, vy, vel, dist, proximo;
+    bool agachado, enJuego, perdio;
+    int t, pedidoHasta = -1, puntos, carreras, mejorSesion, totalSesion;
+    public bool Auto;                                    // juega sola (para la prueba)
+    public int Muertes;
+
+    public Carrera(Mascota mascota)
+    {
+        m = mascota; id = m.D.Id;
+        hojaCorrer = Arte.Tiene(id + "_correr"); hojaAcciones = Arte.Tiene(id + "_acciones");
+        s = Arte.Px(U);
+        WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
+        ShowInTaskbar = false; Topmost = true; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
+        Title = "Pixbeast · Carrera";
+
+        bool noche = DateTime.Now.Hour >= 20 || DateTime.Now.Hour < 7;
+        juego.Width = AnchoJ * s; juego.Height = AltoJ * s; juego.ClipToBounds = true;
+        juego.Background = new LinearGradientBrush(Arte.Hex(noche ? "101848" : "4F9BE0"), Arte.Hex(noche ? "2E44B8" : "BFE6FF"), 90);
+        if (noche)
+            for (int i = 0; i < 18; i++) Poner(Cuadro(1, 1, "FFF6C8"), rnd.Next(AnchoJ), rnd.Next(Piso - 40));
+        for (int i = 0; i < 3; i++) { var n = Nube(); nubes.Add(n); Poner(n, i * 110 + rnd.Next(40), 8 + rnd.Next(26)); }
+        // Dos tramos de colinas iguales, uno tras otro, que se recorren despacio (efecto de profundidad).
+        for (int k = 0; k < 2; k++)
+        {
+            var c = new Canvas();
+            c.Children.Add(Colina(0, 150, 26, noche ? "24406A" : "6FAF6A"));
+            c.Children.Add(Colina(110, 300, 34, noche ? "1C3458" : "5A9A58"));
+            c.Children.Add(Colina(200, 300, 20, noche ? "24406A" : "6FAF6A"));
+            Canvas.SetLeft(c, k * AnchoJ * s); colinas.Children.Add(c);
+        }
+        juego.Children.Add(colinas);
+        Poner(Cuadro(AnchoJ, AltoJ - Piso, noche ? "3B2A1E" : "8B5A2B"), 0, Piso);
+        Poner(Cuadro(AnchoJ, 2, noche ? "2E6B2A" : "5CBF4A"), 0, Piso);
+        for (int i = 0; i < 14; i++) { var p = Cuadro(1 + rnd.Next(3), 1, noche ? "2A1C12" : "6B3F1E"); piedritas.Add(p); Poner(p, rnd.Next(AnchoJ), Piso + 3 + rnd.Next(AltoJ - Piso - 4)); }
+
+        yo = Arte.Imagen(Cuadro(0), U); juego.Children.Add(yo);
+
+        txtPuntos = Arte.Texto("00000", 15, Colors.White);
+        txtRecord = Arte.Texto("REC " + Ajustes.Record.ToString("00000"), 12, Arte.Hex("FFE45C"));
+        aviso = Arte.Texto("", 13, Colors.White); aviso.TextAlignment = TextAlignment.Center;
+        var avisoCaja = new Border { Background = new SolidColorBrush(Color.FromArgb(190, 0x10, 0x18, 0x48)), Padding = new Thickness(8, 4, 8, 4), CornerRadius = new CornerRadius(3), Child = aviso, IsHitTestVisible = false };
+        avisoCaja.Loaded += (sd, ev) => { Canvas.SetLeft(avisoCaja, (juego.Width - avisoCaja.ActualWidth) / 2); Canvas.SetTop(avisoCaja, 10 * s); };
+        aviso.SizeChanged += (sd, ev) => Canvas.SetLeft(avisoCaja, (juego.Width - avisoCaja.ActualWidth) / 2);
+        juego.Children.Add(avisoCaja);
+        Canvas.SetLeft(avisoCaja, AnchoJ * s / 4); Canvas.SetTop(avisoCaja, 10 * s);
+
+        var cab = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Background = Brushes.Transparent };
+        var der = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        txtRecord.Margin = new Thickness(0, 0, 14, 0); txtRecord.VerticalAlignment = VerticalAlignment.Center;
+        der.Children.Add(txtRecord); der.Children.Add(txtPuntos);
+        DockPanel.SetDock(der, Dock.Right); cab.Children.Add(der);
+        var tit = new StackPanel { Orientation = Orientation.Horizontal };
+        var ic = Arte.Imagen(Arte.Icono(Arte.IEstrella), 1); ic.Margin = new Thickness(0, 0, 6, 0); ic.VerticalAlignment = VerticalAlignment.Center;
+        tit.Children.Add(ic); tit.Children.Add(Arte.Texto("CARRERA · " + m.D.Esp.Nombre.ToUpper(), 14, Colors.White));
+        cab.Children.Add(tit);
+        cab.MouseLeftButtonDown += (sd, ev) => { try { DragMove(); } catch { } };   // se arrastra del título
+        var pie = Arte.Texto("ESPACIO / ↑ / CLIC saltar   ↓ agacharse   ESC salir", 11, Arte.Hex("BFC8FF"));
+        pie.Margin = new Thickness(0, 6, 0, 0);
+        var sp = new StackPanel();
+        sp.Children.Add(cab);
+        sp.Children.Add(new Border { BorderBrush = new SolidColorBrush(Arte.K), BorderThickness = new Thickness(2), Child = juego });
+        sp.Children.Add(pie);
+        Content = Arte.Caja(sp);
+
+        juego.MouseLeftButtonDown += (sd, ev) => Saltar();
+        KeyDown += (sd, ev) =>
+        {
+            if (ev.Key == Key.Escape) Close();
+            else if (ev.Key == Key.Space || ev.Key == Key.Up || ev.Key == Key.W) Saltar();
+            else if (ev.Key == Key.Down || ev.Key == Key.S) agachado = true;
+            ev.Handled = true;
+        };
+        KeyUp += (sd, ev) => { if (ev.Key == Key.Down || ev.Key == Key.S) agachado = false; };
+        Loaded += (sd, ev) =>
+        {
+            var wa = SystemParameters.WorkArea;
+            Left = wa.Left + (wa.Width - ActualWidth) / 2; Top = Math.Max(wa.Top, wa.Bottom - ActualHeight - 190);
+            Activate(); Focus();
+        };
+        Closed += (sd, ev) => { reloj.Stop(); m.TrasCarrera(carreras, mejorSesion, totalSesion); };
+        reloj.Tick += (sd, ev) => Paso();
+        Esperar();
+        Dibujar();
+    }
+
+    public void Iniciar() { reloj.Start(); }
+
+    // ---------------------------------------------------------------- piezas de dibujo
+    FrameworkElement Cuadro(double w, double h, string col) { return new Border { Width = w * s, Height = h * s, Background = new SolidColorBrush(Arte.Hex(col)) }; }
+    void Poner(FrameworkElement e, double gx, double gy) { Canvas.SetLeft(e, gx * s); Canvas.SetTop(e, gy * s); juego.Children.Add(e); }
+    FrameworkElement Nube()
+    {
+        var c = new Canvas();
+        Action<double, double, double, double> r = (x, yy, w, h) => { var b = Cuadro(w, h, "F4F8FF"); Canvas.SetLeft(b, x * s); Canvas.SetTop(b, yy * s); c.Children.Add(b); };
+        r(4, 0, 10, 3); r(0, 3, 22, 4); r(12, 1, 8, 2);
+        c.Opacity = 0.85;
+        return c;
+    }
+    UIElement Colina(double x0, double x1, double alto, string col)
+    {
+        var pg = new System.Windows.Shapes.Polygon { Fill = new SolidColorBrush(Arte.Hex(col)) };
+        double mitad = (x0 + x1) / 2;
+        pg.Points.Add(new Point(x0 * s, Piso * s)); pg.Points.Add(new Point((x0 + (mitad - x0) * 0.4) * s, (Piso - alto * 0.7) * s));
+        pg.Points.Add(new Point(mitad * s, (Piso - alto) * s)); pg.Points.Add(new Point((mitad + (x1 - mitad) * 0.6) * s, (Piso - alto * 0.6) * s));
+        pg.Points.Add(new Point(x1 * s, Piso * s));
+        RenderOptions.SetEdgeMode(pg, EdgeMode.Aliased);
+        return pg;
+    }
+
+    // Cuadro del corredor: 0 quieto, 1-4 correr, 5 sube, 6 baja, 7 agachado, 8 tropieza.
+    BitmapSource Cuadro(int que)
+    {
+        if (hojaCorrer && que > 0) { int c = que <= 4 ? que - 1 : que - 1; return Arte.Recorte(id + "_correr", c * 32, 0, 32, 32, 0); }
+        if (que == 0) return Arte.Cuadro(id, 0, 0);
+        if (que <= 4) return Arte.Cuadro(id, 2 + (que - 1) % 2, 0);
+        if (que == 5 || que == 6) return hojaAcciones ? Arte.Recorte(id + "_acciones", 3 * 32, 0, 32, 32, 0) : Arte.Cuadro(id, 5, 0);
+        if (que == 7) return hojaAcciones ? Arte.Recorte(id + "_acciones", 2 * 32, 0, 32, 32, 0) : Arte.Cuadro(id, 4, 0);
+        return Arte.Cuadro(id, 6, 0);
+    }
+
+    // Rectángulo de los píxeles no transparentes (para choques justos).
+    static readonly Dictionary<BitmapSource, Int32Rect> contornos = new Dictionary<BitmapSource, Int32Rect>();
+    public static void OlvidarContornos() { contornos.Clear(); }
+    public static Int32Rect Contorno(BitmapSource b)
+    {
+        Int32Rect r;
+        if (contornos.TryGetValue(b, out r)) return r;
+        int w = b.PixelWidth, h = b.PixelHeight; var px = new int[w * h];
+        b.CopyPixels(px, w * 4, 0);
+        int x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
+            if (((px[j * w + i] >> 24) & 0xFF) > 0) { x0 = Math.Min(x0, i); y0 = Math.Min(y0, j); x1 = Math.Max(x1, i); y1 = Math.Max(y1, j); }
+        r = x1 < 0 ? new Int32Rect(0, 0, w, h) : new Int32Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+        contornos[b] = r;
+        return r;
+    }
+
+    // ---------------------------------------------------------------- juego
+    void Esperar()
+    {
+        enJuego = false; perdio = false;
+        aviso.Text = "ESPACIO o CLIC para correr";
+    }
+
+    void Saltar()
+    {
+        // Tras perder espera un momento, para que no reinicie sin querer al ir saltando.
+        if (!enJuego) { if (!perdio || t >= tPerdio + 12) Empezar(); return; }
+        pedidoHasta = t + 4;     // si lo pides un poquito antes de caer, igual salta
+    }
+
+    void Empezar()
+    {
+        foreach (var o in obs) juego.Children.Remove(o.I);
+        obs.Clear();
+        y = Piso; vy = 0; dist = 0; puntos = 0; proximo = 120; vel = 4;
+        enJuego = true; perdio = false; aviso.Text = "";
+        ((FrameworkElement)aviso.Parent).Visibility = Visibility.Collapsed;
+        carreras++;
+    }
+    int tPerdio;
+
+    void Perder()
+    {
+        enJuego = false; perdio = true; tPerdio = t; Muertes++;
+        mejorSesion = Math.Max(mejorSesion, puntos); totalSesion += puntos;
+        bool record = puntos > Ajustes.Record;
+        if (record) { Ajustes.Record = puntos; Ajustes.Guardar(); txtRecord.Text = "REC " + puntos.ToString("00000"); }
+        aviso.Text = (record ? "¡RÉCORD! " : "¡Ay! ") + puntos + " puntos\nESPACIO para otra · ESC para salir";
+        ((FrameworkElement)aviso.Parent).Visibility = Visibility.Visible;
+    }
+
+    void Nuevo()
+    {
+        int tipo;
+        if (puntos > 300 && rnd.Next(100) < 28) tipo = 6;
+        else { int[] suelo = { 0, 0, 1, 2, 3, 4, 5 }; tipo = suelo[rnd.Next(suelo.Length)]; }
+        var b = Arte.Recorte("carrera", (tipo % 4) * 32, (tipo / 4) * 32, 32, 32, 0);
+        var c = Contorno(b);
+        double gy;
+        if (tipo == 6)
+        {
+            // Pájaro: bajito (se brinca), a media altura (agáchate) o alto (pasa por debajo).
+            var agachada = Contorno(Cuadro(7));
+            int alt = rnd.Next(3);
+            double fondo = alt == 0 ? Piso - 3 : alt == 1 ? Piso - (32 - agachada.Y) - 3 : Piso - 46;
+            gy = fondo - (c.Y + c.Height);
+        }
+        else gy = Piso - (c.Y + c.Height);
+        var im = Arte.Imagen(b, U); im.IsHitTestVisible = false;
+        juego.Children.Insert(juego.Children.IndexOf(yo), im);
+        obs.Add(new Obs { I = im, X = AnchoJ + 4, Y = gy, Tipo = tipo, C = c });
+    }
+
+    public void Paso()
+    {
+        t++;
+        if (t % 60 == 0) Win.RecogerBasura();   // cada ~2 s
+        if (enJuego)
+        {
+            vel = Math.Min(9.5, 4 + dist / 2600.0);
+            dist += vel; puntos = (int)(dist / 10);
+            if (Auto) Piloto();
+            if (pedidoHasta >= t && y >= Piso) { vy = -8.4; pedidoHasta = -1; }
+            vy += (agachado && y < Piso) ? 1.6 : 0.56;
+            y = Math.Min(Piso, y + vy);
+            if (y >= Piso) vy = 0;
+            for (int i = obs.Count - 1; i >= 0; i--)
+            {
+                var o = obs[i];
+                o.X -= o.Tipo == 6 ? vel * 1.12 : vel;
+                if (o.Tipo == 6) { var b = Arte.Recorte("carrera", ((6 + (t / 5) % 2) % 4) * 32, 32, 32, 32, 0); if (!ReferenceEquals(o.I.Source, b)) o.I.Source = b; }
+                if (o.X < -40) { juego.Children.Remove(o.I); obs.RemoveAt(i); }
+            }
+            proximo -= vel;
+            if (proximo <= 0) { Nuevo(); proximo = vel * 34 + rnd.Next(10, 150); }
+            if (Choca()) Perder();
+        }
+        Dibujar();
+    }
+
+    bool Choca()
+    {
+        var c = Contorno((BitmapSource)yo.Source);
+        double ax = PX + c.X + 4, ay = y - 32 + c.Y + 4, aw = c.Width - 8, ah = c.Height - 6;
+        foreach (var o in obs)
+        {
+            double bx = o.X + o.C.X + 3, by = o.Y + o.C.Y + 3, bw = o.C.Width - 6, bh = o.C.Height - 5;
+            if (ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah) return true;
+        }
+        return false;
+    }
+
+    // Jugador automático (solo para la prueba): salta y se agacha a tiempo.
+    void Piloto()
+    {
+        agachado = false;
+        foreach (var o in obs)
+        {
+            double frente = o.X + o.C.X - (PX + 26);
+            if (frente < -o.C.Width) continue;
+            double fondo = o.Y + o.C.Y + o.C.Height;
+            if (o.Tipo == 6 && fondo < Piso - 30) break;            // alto: pasa por debajo
+            if (o.Tipo == 6 && fondo < Piso - 8) { if (frente < 30) agachado = true; break; }
+            if (frente < vel * 6 + 2 && y >= Piso) pedidoHasta = t + 1;
+            break;
+        }
+    }
+
+    void Dibujar()
+    {
+        int que = !enJuego ? (perdio ? 8 : 0) : y < Piso ? (vy < 0 ? 5 : 6) : agachado ? 7 : 1 + (t / 3) % 4;
+        var b = Cuadro(que);
+        if (!ReferenceEquals(yo.Source, b)) yo.Source = b;
+        Canvas.SetLeft(yo, PX * s); Canvas.SetTop(yo, (y - 32) * s);
+        foreach (var o in obs) { Canvas.SetLeft(o.I, Math.Round(o.X) * s); Canvas.SetTop(o.I, o.Y * s); }
+        if (enJuego)
+        {
+            for (int i = 0; i < piedritas.Count; i++)
+            {
+                double px = Canvas.GetLeft(piedritas[i]) / s - vel;
+                if (px < -4) px += AnchoJ + 8;
+                Canvas.SetLeft(piedritas[i], Math.Round(px) * s);
+            }
+            foreach (var n in nubes)
+            {
+                double nx = Canvas.GetLeft(n) / s - vel * 0.15;
+                if (nx < -26) nx += AnchoJ + 30;
+                Canvas.SetLeft(n, nx * s);
+            }
+            Canvas.SetLeft(colinas, -Math.Round((dist * 0.35) % AnchoJ) * s);
+        }
+        txtPuntos.Text = puntos.ToString("00000");
+    }
+}
