@@ -58,41 +58,44 @@ Then run `instalar_mascota.ps1` again. If your antivirus stops it, you can revie
 
 ### Its menu
 
-**Click the pet** to open its menu.
+**Click the pet** to open its menu. Care actions are at the top and play actions at the bottom. **Limpiar** (Clean) and **Curar** (Heal) only show up when they're needed.
 
-<img src="docs/capturas/menu.png" alt="The pet's menu with hunger, mood, energy and the actions" width="339">
+<img src="docs/capturas/menu.png" alt="The pet's menu with hunger, mood, energy and the actions" width="318">
 
 | Option | What it does |
 |---|---|
 | Comer (Eat) | Hunger +25, weight +1 |
 | Golosina (Treat) | Mood +20, hunger +5, weight +2 |
 | Jugar (Play) | Mood +15, uses energy and sometimes lowers weight |
-| Batalla (Battle) | Turn-based fight against a wild creature (needs 20 energy and must not be sick) |
-| Limpiar (Clean) | Removes all the poops. You can also click a single one |
-| Curar (Heal) | Only when it's sick |
 | Dormir / Despertar (Sleep / Wake up) | Turns the light off or on |
-| Ocultar 1 h (Hide 1 h) | It hides. To bring it back sooner, search for **Pixbeast** in the Start menu |
-| Colección (Collection) | Your team, the reserve, new eggs and the album of all 32 forms |
-| Ataques (Attacks) | Put together its set of up to 4 attacks |
+| Limpiar (Clean) | Removes all the poops (only when there are some). You can also click a single one |
+| Curar (Heal) | Only when it's sick |
+| Batalla (Battle) | Turn-based fight against a wild creature (needs 20 energy and must not be sick) |
 | Duelo aéreo (Air duel) | Calls a wild creature and they fight on the desktop |
 | Carrera (Race) | Minigame: run and jump over obstacles |
-| Ponerle nombre (Name it) | Give it any name you like (up to 14 characters). It keeps it when it evolves; empty = its species name |
+| Colección (Collection) | Your team, the reserve, new eggs and the album of all 32 forms. That's also where you put together its set of **Ataques** (Attacks) |
+
+**Naming it:** click its name at the top of the menu (the one with the pencil ✎). Type any name you like, up to 14 characters. It keeps the name when it evolves, and if you leave it empty it goes back to its species name.
 
 ### Tray icon
 
 Pixbeast has its icon in the system tray (the arrow next to the clock), showing your species. It updates by itself when your pet hatches, evolves or you switch pets from your team. One click opens this menu:
 
-<img src="docs/capturas/bandeja.png" alt="The tray icon menu, with the Tamaño (Size) and Transparencia (Transparency) sliders" width="294">
+<img src="docs/capturas/bandeja.png" alt="The tray icon menu: open its menu, hide, settings and turn off" width="234">
 
 | Option | What it does |
 |---|---|
-| Ocultar 1 hora / Mostrar a Pixbeast (Hide 1 hour / Show Pixbeast) | Hides it or brings it back |
 | Abrir su menú (Open its menu) | The same menu as clicking the pet |
-| Duelo aéreo ahora (Air duel now) | Starts a desktop fight |
-| Correr en el muelle (Run on the dock) | Makes it run on the taskbar right now |
-| Volar en las nubes (Fly in the clouds) | Makes it fly in the clouds right now (if its species can fly) |
-| Carrera (récord) (Race, high score) | Opens the minigame and shows your high score |
-| Dime algo bonito (Say something nice) | It says an encouraging phrase right away |
+| Ocultar 1 hora / Mostrar a Pixbeast (Hide 1 hour / Show Pixbeast) | Hides it or brings it back |
+| Ajustes... (Settings) | Opens the settings window (below) |
+| Apagar Pixbeast (Turn off Pixbeast) | Saves and closes it. To open it again, search for it in Start |
+
+### Settings
+
+<img src="docs/capturas/ajustes.png" alt="The settings window with toggles and the Tamaño (Size) and Transparencia (Transparency) sliders" width="314">
+
+| Setting | What it does |
+|---|---|
 | Peleas al azar (Random fights) | Sí / No (Yes / No): whether wild creatures show up on their own |
 | Frases de ánimo (Encouraging phrases) | Sí / No: whether it says encouraging phrases on its own |
 | Carreras solas (Solo races) | Sí / No: whether it runs or flies on its own from time to time |
@@ -100,7 +103,6 @@ Pixbeast has its icon in the system tray (the arrow next to the clock), showing 
 | Transparencia (Transparency) | Slider from 0 to 70 %. Applies instantly to the pet, its poops and any fight in progress |
 | Iniciar con Windows (Start with Windows) | Sí / No (it only renames the shortcut in the Startup folder) |
 | Abrir su carpeta (Open its folder) | Opens the Pixbeast folder |
-| Apagar Pixbeast (Turn off Pixbeast) | Saves and closes it. To open it again, search for it in Start |
 
 The sliders move with a click, by dragging, with the mouse wheel or with the ← → arrow keys (with the mouse over them). Settings are saved in `ajustes.txt`.
 
@@ -154,7 +156,7 @@ A mistake is letting hunger or mood reach 0, or leaving it sick for 2 hours with
 
 ### Race
 
-A minigame like Chrome's offline dinosaur game, starring your pet. Open it with **Carrera** from its menu or from the tray icon.
+A minigame like Chrome's offline dinosaur game, starring your pet. Open it with **Carrera** from its menu.
 
 ![Three moments of the race with Aletín: a bird, a jump over a rock and a pine tree](docs/capturas/carrera.png)
 
@@ -172,7 +174,7 @@ A minigame like Chrome's offline dinosaur game, starring your pet. Open it with 
 - It never overlaps with fights: it won't start if there's a fight, and a wild creature won't show up while it's running. If you ask for a **Duelo**, it stops running first.
 - It stops if you pick it up, if you open its menu (if it was in the air, it falls) or when a game is in full screen.
 - Everything scales with its size: at Gigante, the obstacles, the jumps and the speed are all proportional.
-- You can turn them off from the tray icon ("Carreras solas"). That's also where you can watch them right away: "Correr en el muelle" and "Volar en las nubes".
+- You can turn them off in **Ajustes** (Settings), "Carreras solas".
 
 ### Desktop fights
 

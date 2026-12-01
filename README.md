@@ -56,41 +56,44 @@ Luego vuelve a correr `instalar_mascota.ps1`. Si tu antivirus la detiene, puedes
 
 ### Su menú
 
-**Haz clic en la mascota** para abrir su menú.
+**Haz clic en la mascota** para abrir su menú. Arriba van las cosas para cuidarla y abajo las de jugar. **Limpiar** y **Curar** solo aparecen cuando hacen falta.
 
-<img src="docs/capturas/menu.png" alt="Menú de la mascota con hambre, ánimo, energía y las acciones" width="339">
+<img src="docs/capturas/menu.png" alt="Menú de la mascota con hambre, ánimo, energía y las acciones" width="318">
 
 | Opción | Qué hace |
 |---|---|
 | Comer | Hambre +25, peso +1 |
 | Golosina | Ánimo +20, hambre +5, peso +2 |
 | Jugar | Ánimo +15, gasta energía y a veces baja de peso |
-| Batalla | Pelea por turnos contra una criatura salvaje (necesita 20 de energía y no estar enferma) |
-| Limpiar | Quita todas las popós. También puedes darle clic a una sola |
-| Curar | Solo cuando está enferma |
 | Dormir / Despertar | Apaga o prende la luz |
-| Ocultar 1 h | Se esconde. Para traerla antes, busca **Pixbeast** en el menú Inicio |
-| Colección | Tu equipo, la reserva, huevos nuevos y el álbum de las 32 formas |
-| Ataques | Arma su set de hasta 4 ataques |
+| Limpiar | Quita todas las popós (solo si hay). También puedes darle clic a una sola |
+| Curar | Solo cuando está enferma |
+| Batalla | Pelea por turnos contra una criatura salvaje (necesita 20 de energía y no estar enferma) |
 | Duelo aéreo | Llama a una criatura salvaje y pelean en el escritorio |
 | Carrera | Minijuego: corre y brinca obstáculos |
-| Ponerle nombre | Le pones el nombre que quieras (hasta 14 letras). Se queda aunque evolucione; vacío = el nombre de su especie |
+| Colección | Tu equipo, la reserva, huevos nuevos y el álbum de las 32 formas. Desde ahí también armas su set de **Ataques** |
+
+**Ponerle nombre:** haz clic en su nombre, arriba del menú (el que tiene el lápiz ✎). Puedes escribir el que quieras, hasta 14 letras. Lo conserva aunque evolucione, y si lo dejas vacío vuelve a llamarse como su especie.
 
 ### Ícono junto al reloj
 
 Pixbeast tiene su ícono en la bandeja (la flecha junto al reloj), con la figura de tu especie. Cambia solo cuando tu mascota nace, evoluciona o cambias de mascota del equipo. Con un clic abre este menú:
 
-<img src="docs/capturas/bandeja.png" alt="Menú del ícono junto al reloj, con los deslizadores de Tamaño y Transparencia" width="294">
+<img src="docs/capturas/bandeja.png" alt="Menú del ícono junto al reloj: abrir su menú, ocultar, ajustes y apagar" width="234">
 
 | Opción | Qué hace |
 |---|---|
-| Ocultar 1 hora / Mostrar a Pixbeast | La esconde o la trae de vuelta |
 | Abrir su menú | El mismo menú que al darle clic |
-| Duelo aéreo ahora | Empieza una pelea en el escritorio |
-| Correr en el muelle | Que corra ahora sobre la barra de tareas |
-| Volar en las nubes | Que vuele ahora en las nubes (si su especie vuela) |
-| Carrera (récord) | Abre el minijuego y muestra tu récord |
-| Dime algo bonito | Te dice una frase de ánimo al momento |
+| Ocultar 1 hora / Mostrar a Pixbeast | La esconde o la trae de vuelta |
+| Ajustes... | Abre la ventana de ajustes (abajo) |
+| Apagar Pixbeast | Guarda y la cierra. Para abrirla otra vez, búscala en Inicio |
+
+### Ajustes
+
+<img src="docs/capturas/ajustes.png" alt="Ventana de ajustes con interruptores y los deslizadores de Tamaño y Transparencia" width="314">
+
+| Ajuste | Qué hace |
+|---|---|
 | Peleas al azar | Sí / No: si llegan salvajes solas |
 | Frases de ánimo | Sí / No: si te dice frases de ánimo sola |
 | Carreras solas | Sí / No: si a ratos corre o vuela por su cuenta |
@@ -98,7 +101,6 @@ Pixbeast tiene su ícono en la bandeja (la flecha junto al reloj), con la figura
 | Transparencia | Deslizador de 0 a 70 %. Se aplica al momento a la mascota, sus popós y la pelea en curso |
 | Iniciar con Windows | Sí / No (solo renombra el acceso de la carpeta Inicio) |
 | Abrir su carpeta | Abre la carpeta de Pixbeast |
-| Apagar Pixbeast | Guarda y la cierra. Para abrirla otra vez, búscala en Inicio |
 
 Los deslizadores se mueven con clic, arrastrando, con la rueda del mouse o con las flechas ← → (con el mouse encima). Los ajustes se guardan en `ajustes.txt`.
 
@@ -152,7 +154,7 @@ Cuenta como error dejar que el hambre o el ánimo lleguen a 0, o que pase 2 hora
 
 ### Carrera
 
-Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carrera** en su menú o en el ícono junto al reloj.
+Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carrera** en su menú.
 
 ![Tres momentos de la carrera con Aletín: un pájaro, un salto sobre una roca y un pino](docs/capturas/carrera.png)
 
@@ -170,7 +172,7 @@ Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carre
 - Nunca se cruza con las peleas: no empieza si hay una pelea, y una salvaje no llega mientras corre. Si pides un **Duelo**, deja de correr primero.
 - Se detiene si la cargas, si abres su menú (si iba en el aire, cae) o con un juego a pantalla completa.
 - Todo crece con el tamaño: en Gigante los obstáculos, los brincos y la velocidad son proporcionales.
-- Se apagan en el ícono junto al reloj ("Carreras solas"). Ahí también puedes verlas al momento: "Correr en el muelle" y "Volar en las nubes".
+- Se apagan en **Ajustes** ("Carreras solas").
 
 ### Peleas en el escritorio
 

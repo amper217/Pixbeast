@@ -1701,6 +1701,7 @@ class Mascota : Window
     public void AbrirColeccion() { AbrirVentana(new Coleccion(this, D, Reserva())); }
     public void AbrirAtaques() { AbrirVentana(new AtaquesVentana(this, D)); }
     public void AbrirNombre() { AbrirVentana(new PonerNombre(D, CambiarNombre)); }
+    public void AbrirAjustes() { AbrirVentana(new AjustesVentana(this)); }
     public void CambiarNombre(string nombre)
     {
         D.Apodo = Datos.LimpiarApodo(nombre);
@@ -2584,7 +2585,16 @@ class MenuMascota : Window
             DockPanel.SetDock(lv, Dock.Right); cab.Children.Add(lv);
         }
         var nom = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        nom.Children.Add(Arte.Texto(d.Nombre.ToUpper(), 15, Colors.White));
+        var nombre = Arte.Texto(d.Nombre.ToUpper() + (menu != null ? " ✎" : ""), 15, Colors.White);
+        if (menu != null)
+        {
+            // Clic en su nombre = ponerle nombre.
+            nombre.Cursor = Cursors.Hand; nombre.ToolTip = "Clic para ponerle nombre";
+            nombre.MouseEnter += (s, ev) => nombre.Foreground = new SolidColorBrush(Arte.Hex("FFE45C"));
+            nombre.MouseLeave += (s, ev) => nombre.Foreground = Brushes.White;
+            nombre.MouseLeftButtonUp += (s, ev) => { menu.Close(); menu.m.AbrirNombre(); };
+        }
+        nom.Children.Add(nombre);
         nom.Children.Add(Arte.Texto((string.IsNullOrEmpty(d.Apodo) ? "" : e.Nombre + " · ") + Especie.Etapas[e.Etapa] + (e.Rama == "malo" ? " · rama oscura" : "") + " · Gen " + d.Generacion, 11, claro));
         cab.Children.Add(nom);
         sp.Children.Add(cab);
@@ -2628,29 +2638,30 @@ class MenuMascota : Window
 
         sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Arte.Hex("6E82FF")), Margin = new Thickness(0, 4, 0, 6) });
 
-        var ops = new UniformGrid { Columns = 2 };
         Mascota m = menu != null ? menu.m : null;
         bool vivo = e.Etapa > 0;
-        Action<int, string, bool, Action> op = (icono, texto, activo, accion) => ops.Children.Add(Opcion(icono, texto, activo, accion, menu));
-        op(Arte.ICarne, "Comer", vivo, () => menu.Hecho(m.Comer()));
-        op(Arte.IGolosina, "Golosina", vivo, () => menu.Hecho(m.Golosina()));
-        op(Arte.IPelota, "Jugar", vivo, () => menu.Hecho(m.Jugar()));
-        op(Arte.IEspada, "Batalla", vivo, () =>
+        // Dos grupos: cuidarla y jugar. Limpiar y Curar solo salen cuando hacen falta.
+        var cuidar = new UniformGrid { Columns = 2 };
+        var jugar = new UniformGrid { Columns = 2 };
+        Action<UniformGrid, int, string, bool, Action> op = (g, icono, texto, activo, accion) => g.Children.Add(Opcion(icono, texto, activo, accion, menu));
+        op(cuidar, Arte.ICarne, "Comer", vivo, () => menu.Hecho(m.Comer()));
+        op(cuidar, Arte.IGolosina, "Golosina", vivo, () => menu.Hecho(m.Golosina()));
+        op(cuidar, Arte.IPelota, "Jugar", vivo, () => menu.Hecho(m.Jugar()));
+        op(cuidar, d.Durmiendo ? Arte.ISol : Arte.ILuna, d.Durmiendo ? "Despertar" : "Dormir", vivo, () => { m.Luz(); menu.Close(); });
+        if (d.Cacas.Count > 0) op(cuidar, Arte.IEscoba, "Limpiar (" + d.Cacas.Count + ")", true, () => { m.LimpiarTodo(); menu.Close(); });
+        if (d.Enfermo) op(cuidar, Arte.IMedicina, "Curar", true, () => { m.Curar(); menu.Close(); });
+        op(jugar, Arte.IEspada, "Batalla", vivo, () =>
         {
             if (d.Energia < 20) { menu.Hecho("Muy cansado para pelear."); return; }
             if (d.Enfermo) { menu.Hecho("Está enfermo: cúralo primero."); return; }
             menu.Close(); m.AbrirBatalla();
         });
-        op(Arte.IEscoba, d.Cacas.Count > 0 ? "Limpiar (" + d.Cacas.Count + ")" : "Limpiar", d.Cacas.Count > 0, () => { m.LimpiarTodo(); menu.Close(); });
-        op(Arte.IMedicina, "Curar", d.Enfermo, () => { m.Curar(); menu.Close(); });
-        op(d.Durmiendo ? Arte.ISol : Arte.ILuna, d.Durmiendo ? "Despertar" : "Dormir", vivo, () => { m.Luz(); menu.Close(); });
-        op(Arte.IReloj, "Ocultar 1 h", true, () => { m.Ocultar(60); menu.Close(); });
-        op(Arte.ITrofeo, "Colección", true, () => { menu.Close(); m.AbrirColeccion(); });
-        op(Arte.IEspada, "Ataques", true, () => { menu.Close(); m.AbrirAtaques(); });
-        op(Arte.IRayo, "Duelo aéreo", vivo && PeleaEscritorio.Actual == null, () => menu.Hecho(m.EmpezarPelea(true)));
-        op(Arte.IEstrella, "Carrera", vivo, () => { var r = m.PuedeCorrer(); if (r != null) { menu.Hecho(r); return; } menu.Close(); m.AbrirCarrera(); });
-        op(Arte.INota, "Ponerle nombre", true, () => { menu.Close(); m.AbrirNombre(); });
-        sp.Children.Add(ops);
+        op(jugar, Arte.IRayo, "Duelo aéreo", vivo && PeleaEscritorio.Actual == null, () => menu.Hecho(m.EmpezarPelea(true)));
+        op(jugar, Arte.IEstrella, "Carrera", vivo, () => { var r = m.PuedeCorrer(); if (r != null) { menu.Hecho(r); return; } menu.Close(); m.AbrirCarrera(); });
+        op(jugar, Arte.ITrofeo, "Colección", true, () => { menu.Close(); m.AbrirColeccion(); });
+        sp.Children.Add(cuidar);
+        sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Arte.Hex("6E82FF")), Margin = new Thickness(0, 4, 0, 4) });
+        sp.Children.Add(jugar);
         if (menu != null) { menu.aviso.Margin = new Thickness(0, 6, 0, 0); menu.aviso.Visibility = Visibility.Collapsed; sp.Children.Add(menu.aviso); }
         return Arte.Caja(sp);
     }
@@ -3146,9 +3157,10 @@ class Coleccion : Window
             album.Children.Add(img);
         }
         sp.Children.Add(album);
-        var cerrar = MenuMascota.Opcion(-1, "Cerrar", true, Close, this);
-        ((FrameworkElement)cerrar).Margin = new Thickness(0, 10, 0, 0);
-        sp.Children.Add(cerrar);
+        var abajo = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
+        if (m != null) abajo.Children.Add(MenuMascota.Opcion(Arte.IEspada, "Ataques de " + d.Nombre, true, () => { Close(); m.AbrirAtaques(); }, this));
+        abajo.Children.Add(MenuMascota.Opcion(-1, "Cerrar", true, Close, this));
+        sp.Children.Add(abajo);
         Content = Arte.Caja(sp);
     }
 
@@ -4825,9 +4837,10 @@ class Bandeja
     }
 }
 
-class MenuBandeja : Window
+// Ajustes: interruptores, tamaño y transparencia (antes estaban todos en el menú del reloj).
+class AjustesVentana : Window
 {
-    static MenuBandeja abierto;
+    readonly Mascota m;
     Action<int> enfocado;   // el deslizador bajo el mouse: las flechas izquierda/derecha lo mueven
 
     // Deslizador de 16 bits: una fila de bloques. Clic o arrastrar elige el valor; también la rueda del mouse
@@ -4870,6 +4883,51 @@ class MenuBandeja : Window
         return caja;
     }
 
+
+    public AjustesVentana(Mascota mascota)
+    {
+        m = mascota;
+        Ventanas.Estilo(this, "Ajustes");
+        PreviewKeyDown += (s, ev) => { if (enfocado != null && (ev.Key == Key.Left || ev.Key == Key.Right)) { enfocado(ev.Key == Key.Right ? 1 : -1); ev.Handled = true; } };
+        Armar();
+    }
+
+    // Los interruptores vuelven a armar la ventana para mostrar su nuevo valor.
+    void Armar()
+    {
+        enfocado = null;
+        var sp = new StackPanel { MinWidth = 280 };
+        sp.Children.Add(Ventanas.Titulo("AJUSTES", "Los cambios se guardan y se ven al momento."));
+        Action<int, string, bool, Action> op = (icono, texto, activo, accion) =>
+            sp.Children.Add(MenuMascota.Opcion(icono, texto, activo, () => { accion(); Armar(); }, this));
+
+        sp.Children.Add(Ventanas.Seccion("QUÉ HACE SOLA"));
+        op(Arte.IEspada, "Peleas al azar: " + (Ajustes.Peleas ? "Sí" : "No"), true, () => { Ajustes.Peleas = !Ajustes.Peleas; Ajustes.Guardar(); });
+        op(Arte.INota, "Frases de ánimo: " + (Ajustes.Frases ? "Sí" : "No"), true, () => { Ajustes.Frases = !Ajustes.Frases; Ajustes.Guardar(); });
+        op(Arte.IPelota, "Carreras solas: " + (Ajustes.Correr ? "Sí" : "No"), true, () => { Ajustes.Correr = !Ajustes.Correr; Ajustes.Guardar(); });
+
+        sp.Children.Add(Ventanas.Seccion("CÓMO SE VE"));
+        string[] tam = { "", "", "Chica", "Normal", "Grande", "Grande+", "Gigante" };
+        sp.Children.Add(Deslizador(Arte.IBascula, 2, 6, Ajustes.Tamano, v => "Tamaño: " + tam[v], v => { if (v != Ajustes.Tamano) m.CambiarTamano(v); }));
+        // Transparencia de 0 a 70 % (opacidad de 100 a 30 %): más bloques llenos = más transparente.
+        sp.Children.Add(Deslizador(Arte.ISol, 0, 7, (100 - Ajustes.Opacidad) / 10, v => "Transparencia: " + (v * 10) + " %",
+            v => { if (100 - v * 10 != Ajustes.Opacidad) m.CambiarOpacidad(100 - v * 10); }, true));
+
+        sp.Children.Add(Ventanas.Seccion("WINDOWS"));
+        int cw = Ajustes.ConWindows();
+        op(Arte.IEstrella, "Iniciar con Windows: " + (cw == 1 ? "Sí" : "No"), cw >= 0, Ajustes.CambiarConWindows);
+        op(Arte.ITrofeo, "Abrir su carpeta", true, () => { try { System.Diagnostics.Process.Start("explorer.exe", Mascota.Dir); } catch { } });
+
+        var cerrar = MenuMascota.Opcion(-1, "Cerrar", true, Close, this);
+        ((FrameworkElement)cerrar).Margin = new Thickness(0, 10, 0, 0);
+        sp.Children.Add(cerrar);
+        Content = Arte.Caja(sp);
+    }
+}
+
+class MenuBandeja : Window
+{
+    static MenuBandeja abierto;
     public static void Mostrar(Mascota m)
     {
         if (abierto != null) { abierto.Close(); return; }
@@ -4882,7 +4940,7 @@ class MenuBandeja : Window
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
         ShowInTaskbar = false; Topmost = true; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
         var e = m.D.Esp;
-        var sp = new StackPanel { MinWidth = 240 };
+        var sp = new StackPanel { MinWidth = 200 };
 
         var cab = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
         var ins = Arte.Imagen(Arte.Icono(Arte.Insignia(e.Linea)), 2); ins.Margin = new Thickness(0, 0, 8, 0);
@@ -4896,33 +4954,14 @@ class MenuBandeja : Window
 
         Action<int, string, bool, Action> op = (icono, texto, activo, accion) =>
             sp.Children.Add(MenuMascota.Opcion(icono, texto, activo, () => { Close(); accion(); }, this));
-        bool viva = e.Etapa > 0;
-
+        op(Arte.ICorazon, "Abrir su menú", !m.Escondida && !m.EnBatalla && !m.MenuAbierto, m.AbrirMenu);
         if (m.Escondida) op(Arte.ISol, "Mostrar a Pixbeast", true, m.Mostrar);
         else op(Arte.IReloj, "Ocultar 1 hora", true, () => m.Ocultar(60));
-        op(Arte.ICorazon, "Abrir su menú", !m.Escondida && !m.EnBatalla && !m.MenuAbierto, m.AbrirMenu);
-        op(Arte.IRayo, "Duelo aéreo ahora", viva && !m.Escondida && PeleaEscritorio.Actual == null, () => { var r = m.EmpezarPelea(true); if (r != null) m.Decir(r, 50); });
-        op(Arte.IPelota, "Correr en el muelle", viva && !m.Escondida, () => { var r = m.CorrerEnMuelle(true, 0); if (r != null) m.Decir(r, 50); });
-        op(Arte.ISol, "Volar en las nubes", viva && !m.Escondida && m.PuedeVolar, () => { var r = m.CorrerEnMuelle(true, 1); if (r != null) m.Decir(r, 50); });
-        op(Arte.IEstrella, "Carrera (récord " + Ajustes.Record + ")", viva && !m.MenuAbierto, () => { var r = m.PuedeCorrer(); if (r != null) m.Decir(r, 50); else m.AbrirCarrera(); });
-        op(Arte.ICorazon, "Dime algo bonito", viva && !m.Escondida, () => { var r = m.Animarte(true, null); if (r != null) m.Decir(r, 50); });
-        sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Arte.Hex("6E82FF")), Margin = new Thickness(0, 4, 0, 4) });
-        op(Arte.IEspada, "Peleas al azar: " + (Ajustes.Peleas ? "Sí" : "No"), true, () => { Ajustes.Peleas = !Ajustes.Peleas; Ajustes.Guardar(); });
-        op(Arte.INota, "Frases de ánimo: " + (Ajustes.Frases ? "Sí" : "No"), true, () => { Ajustes.Frases = !Ajustes.Frases; Ajustes.Guardar(); });
-        op(Arte.IPelota, "Carreras solas: " + (Ajustes.Correr ? "Sí" : "No"), true, () => { Ajustes.Correr = !Ajustes.Correr; Ajustes.Guardar(); });
-        string[] tam = { "", "", "Chica", "Normal", "Grande", "Grande+", "Gigante" };
-        sp.Children.Add(Deslizador(Arte.IBascula, 2, 6, Ajustes.Tamano, v => "Tamaño: " + tam[v], v => { if (v != Ajustes.Tamano) m.CambiarTamano(v); }));
-        // Transparencia de 0 a 70 % (opacidad de 100 a 30 %): más bloques llenos = más transparente.
-        sp.Children.Add(Deslizador(Arte.ISol, 0, 7, (100 - Ajustes.Opacidad) / 10, v => "Transparencia: " + (v * 10) + " %",
-            v => { if (100 - v * 10 != Ajustes.Opacidad) m.CambiarOpacidad(100 - v * 10); }, true));
-        int cw = Ajustes.ConWindows();
-        op(Arte.IEstrella, "Iniciar con Windows: " + (cw == 1 ? "Sí" : "No"), cw >= 0, Ajustes.CambiarConWindows);
-        op(Arte.ITrofeo, "Abrir su carpeta", true, () => { try { System.Diagnostics.Process.Start("explorer.exe", Mascota.Dir); } catch { } });
+        op(Arte.IBascula, "Ajustes...", !m.MenuAbierto, m.AbrirAjustes);
         sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Arte.Hex("6E82FF")), Margin = new Thickness(0, 4, 0, 4) });
         op(Arte.IAlerta, "Apagar Pixbeast", true, m.Apagar);
 
         Content = Arte.Caja(sp);
-        PreviewKeyDown += (s, ev) => { if (enfocado != null && (ev.Key == Key.Left || ev.Key == Key.Right)) { enfocado(ev.Key == Key.Right ? 1 : -1); ev.Handled = true; } };
         // Arriba del cursor, dentro de la pantalla (junto al reloj).
         Loaded += (s, ev) =>
         {
