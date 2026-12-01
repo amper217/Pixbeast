@@ -90,6 +90,10 @@ Pixbeast tiene su ícono en la bandeja (la flecha junto al reloj), con la figura
 
 ### Ajustes
 
+Arriba, cómo se ven las criaturas con el estilo **Pixel**; abajo, con el estilo **Suave** (el que viene por defecto). Los dos usan el mismo arte:
+
+<img src="docs/capturas/estilos.png" alt="Seis criaturas con el estilo Pixel arriba y con el estilo Suave abajo" width="864">
+
 <img src="docs/capturas/ajustes.png" alt="Ventana de ajustes con interruptores y los deslizadores de Tamaño y Transparencia" width="314">
 
 | Ajuste | Qué hace |
@@ -97,6 +101,7 @@ Pixbeast tiene su ícono en la bandeja (la flecha junto al reloj), con la figura
 | Peleas al azar | Sí / No: si llegan salvajes solas |
 | Frases de ánimo | Sí / No: si te dice frases de ánimo sola |
 | Carreras solas | Sí / No: si a ratos corre o vuela por su cuenta |
+| Estilo | Suave (por defecto) o Pixel. Suave redondea las escaleras de píxeles y suaviza la orilla de las criaturas; Pixel las deja como en un juego de 16 bits. Cambia al momento |
 | Tamaño | Deslizador: Chica, Normal, Grande, Grande+ o Gigante. Cambia al momento, también en una pelea. Si estaba corriendo o volando, termina la carrera (si iba arriba, cae) |
 | Transparencia | Deslizador de 0 a 70 %. Se aplica al momento a la mascota, sus popós y la pelea en curso |
 | Iniciar con Windows | Sí / No (solo renombra el acceso de la carpeta Inicio) |

@@ -22,8 +22,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.14.0.0")]
-[assembly: AssemblyFileVersion("4.14.0.0")]
+[assembly: AssemblyVersion("4.15.0.0")]
+[assembly: AssemblyFileVersion("4.15.0.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -59,10 +59,66 @@ static class Arte
         return b;
     }
 
-    // variante: 0 normal, 2 enfermo (verdoso), 3 silueta blanca (evolución)
+    // Estilo de dibujo: suave (por defecto) redondea las escaleras de píxeles (Scale2x dos veces = x4) y suaviza la orilla.
+    // Los cuadros suaves miden 4 veces más en píxeles, pero lo mismo en DIP (96 x 4 ppp): quien los muestra no cambia.
+    public static bool Suave = true;
+    public const int Crudo = 16;          // bandera de variante: el cuadro sin suavizar (para leer sus píxeles)
+    public static BitmapScalingMode Escalado { get { return Suave ? BitmapScalingMode.HighQuality : BitmapScalingMode.NearestNeighbor; } }
+    public static void Escalar(UIElement e) { RenderOptions.SetBitmapScalingMode(e, Escalado); }
+    public static void CambiarEstilo(bool suave) { Suave = suave; recortes.Clear(); Carrera.OlvidarContornos(); }
+
+    static int[] Scale2x(int[] s, int w, int h)
+    {
+        var o = new int[w * h * 4]; int W = w * 2;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int P = s[y * w + x];
+                int A = y > 0 ? s[(y - 1) * w + x] : P, D = y < h - 1 ? s[(y + 1) * w + x] : P;
+                int C = x > 0 ? s[y * w + x - 1] : P, B = x < w - 1 ? s[y * w + x + 1] : P;
+                int e0 = P, e1 = P, e2 = P, e3 = P;
+                if (C == A && C != D && A != B) e0 = A;
+                if (A == B && A != C && B != D) e1 = B;
+                if (D == C && D != B && C != A) e2 = C;
+                if (B == D && B != A && D != C) e3 = D;
+                o[2 * y * W + 2 * x] = e0; o[2 * y * W + 2 * x + 1] = e1; o[(2 * y + 1) * W + 2 * x] = e2; o[(2 * y + 1) * W + 2 * x + 1] = e3;
+            }
+        return o;
+    }
+
+    // x4 redondeado y orilla suave: el alfa se promedia con sus vecinos (1-2-1) y lo transparente toma el color del vecino opaco.
+    static int[] Suavizar(int[] px, int w, int h)
+    {
+        var s = Scale2x(Scale2x(px, w, h), w * 2, h * 2);
+        int W = w * 4, H = h * 4;
+        var o = new int[W * H];
+        int[] k = { 1, 2, 1 };
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                int suma = 0, col = s[y * W + x], peso = 0;
+                bool opaco = ((col >> 24) & 0xFF) != 0;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int xx = x + dx, yy = y + dy, q = 0;
+                        if (xx >= 0 && yy >= 0 && xx < W && yy < H) q = s[yy * W + xx];
+                        int wgt = k[dx + 1] * k[dy + 1];
+                        if (((q >> 24) & 0xFF) != 0) { suma += wgt; if (!opaco && wgt > peso) { peso = wgt; col = q; } }
+                    }
+                int a = suma * 255 / 16;
+                if (opaco) a = Math.Max(a, 150);   // lo de adentro no se transparenta de más
+                o[y * W + x] = a == 0 ? 0 : (a << 24) | (col & 0xFFFFFF);
+            }
+        return o;
+    }
+
+    // variante: 0 normal, 2 enfermo (verdoso), 3 silueta blanca (evolución); + Crudo = sin suavizar
     public static BitmapSource Recorte(string hoja, int x, int y, int w, int h, int variante)
     {
-        long clave = (long)(uint)x | ((long)(uint)y << 16) | ((long)(uint)w << 32) | ((long)(uint)h << 42) | ((long)(uint)variante << 52);
+        bool crudo = !Suave || (variante & Crudo) != 0;
+        variante &= ~Crudo;
+        long clave = (long)(uint)x | ((long)(uint)y << 16) | ((long)(uint)w << 32) | ((long)(uint)h << 42) | ((long)(uint)variante << 52) | (crudo ? 1L << 60 : 0);
         Dictionary<long, BitmapSource> deHoja;
         if (!recortes.TryGetValue(hoja, out deHoja)) recortes[hoja] = deHoja = new Dictionary<long, BitmapSource>();
         BitmapSource b;
@@ -81,7 +137,8 @@ static class Arte
                 else if (variante == 2) { r = (int)(r * 0.55 + 0x7C * 0.45); g = (int)(g * 0.55 + 0xC4 * 0.45); bl = (int)(bl * 0.55 + 0x5A * 0.45); }
                 px[i] = (255 << 24) | (r << 16) | (g << 8) | bl;
             }
-        b = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
+        if (crudo) b = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
+        else b = BitmapSource.Create(w * 4, h * 4, 384, 384, PixelFormats.Bgra32, null, Suavizar(px, w, h), w * 16);
         b.Freeze();
         deHoja[clave] = b;
         return b;
@@ -123,8 +180,8 @@ static class Arte
     // Imagen con escala entera en píxeles físicos (nítida a cualquier escala de Windows).
     public static Image Imagen(BitmapSource bmp, int fisicosPorPixel)
     {
-        var i = new Image { Source = bmp, Width = Px(bmp.PixelWidth * fisicosPorPixel), Height = Px(bmp.PixelHeight * fisicosPorPixel), Stretch = Stretch.Fill };
-        RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.NearestNeighbor);
+        var i = new Image { Source = bmp, Width = Px(Math.Round(bmp.Width) * fisicosPorPixel), Height = Px(Math.Round(bmp.Height) * fisicosPorPixel), Stretch = Stretch.Fill };
+        Escalar(i);
         return i;
     }
 
@@ -527,6 +584,7 @@ class Mascota : Window
     static void Main(string[] args)
     {
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;   // sin GPU: el driver pesaría cientos de MB
+        Arte.Suave = Ajustes.Suave;
         try { Arte.Dpi = Win.GetDpiForSystem() / 96.0; } catch { }
         if (args.Length > 0 && args[0] == "--vista") { Vista.Generar(); return; }
         if (args.Length > 0 && args[0] == "--prueba") { Vista.ProbarBatalla(); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
@@ -676,7 +734,7 @@ class Mascota : Window
         Opacity = Ajustes.Alfa;
         AjustarMedidas();
 
-        RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+        Arte.Escalar(img);
         img.RenderTransformOrigin = new Point(0.5, 0.5);
         img.RenderTransform = voltear;
         img.Cursor = Cursors.Hand;
@@ -704,7 +762,7 @@ class Mascota : Window
             Brotar(Arte.OCorazon, -1, Ancho / 2 + dir * 10, Alto - img.Height - 4, dir * 0.3, -1.2, 26);
         };
         lienzo.Children.Add(img);
-        RenderOptions.SetBitmapScalingMode(accesorio, BitmapScalingMode.NearestNeighbor);
+        Arte.Escalar(accesorio);
         accesorio.Width = accesorio.Height = Arte.Px(32);
         lienzo.Children.Add(accesorio);
 
@@ -1702,6 +1760,15 @@ class Mascota : Window
     public void AbrirAtaques() { AbrirVentana(new AtaquesVentana(this, D)); }
     public void AbrirNombre() { AbrirVentana(new PonerNombre(D, CambiarNombre)); }
     public void AbrirAjustes() { AbrirVentana(new AjustesVentana(this)); }
+    // Suave o pixel: se ve al momento (los cuadros se vuelven a armar con el estilo nuevo).
+    public void CambiarEstilo(bool suave)
+    {
+        Ajustes.Suave = suave; Ajustes.Guardar();
+        Arte.CambiarEstilo(suave);
+        Arte.Escalar(img); Arte.Escalar(accesorio);
+        Animar();
+        Log("estilo: " + (suave ? "suave" : "pixel"));
+    }
     public void CambiarNombre(string nombre)
     {
         D.Apodo = Datos.LimpiarApodo(nombre);
@@ -2770,7 +2837,7 @@ class Batalla : Window
         Info(arena, yo, lado - 186, 68 * k);
 
         efecto.Width = efecto.Height = 32 * k;
-        RenderOptions.SetBitmapScalingMode(efecto, BitmapScalingMode.NearestNeighbor);
+        Arte.Escalar(efecto);
         efecto.RenderTransformOrigin = new Point(0.5, 0.5);
         efecto.RenderTransform = efectoVoltear;
         arena.Children.Add(efecto);
@@ -2786,7 +2853,7 @@ class Batalla : Window
     void Colocar(Canvas c, Peleador p, double pieX, double pieY)
     {
         p.Img = new Image { Stretch = Stretch.Fill, Width = 32 * k, Height = 32 * k };
-        RenderOptions.SetBitmapScalingMode(p.Img, BitmapScalingMode.NearestNeighbor);
+        Arte.Escalar(p.Img);
         var tg = new TransformGroup();
         tg.Children.Add(new ScaleTransform(p.Volteado ? -1 : 1, 1, 16 * k, 16 * k));
         tg.Children.Add(p.Mov);
@@ -3546,7 +3613,7 @@ class Flotante : Window
         if (escala != 1) Lienzo.RenderTransform = new ScaleTransform(escala, escala);
         Lado = Arte.Px(pixeles * fis);
         Img.Width = Img.Height = Lado;
-        RenderOptions.SetBitmapScalingMode(Img, BitmapScalingMode.NearestNeighbor);
+        Arte.Escalar(Img);
         Img.RenderTransformOrigin = new Point(0.5, 0.5);
         var tg = new TransformGroup(); tg.Children.Add(this.escala); tg.Children.Add(rota); Img.RenderTransform = tg;
         Canvas.SetLeft(Img, (ancho - Lado) / 2); Canvas.SetTop(Img, (alto - Lado) / 2);
@@ -4550,6 +4617,7 @@ static class Ajustes
     public static int Record;             // mejor puntaje de la carrera
     public static bool Frases = true;     // te dice frases de ánimo de vez en cuando
     public static bool Correr = true;     // a ratos corre sola en el muelle
+    public static bool Suave = true;      // estilo de dibujo: suave (redondeado) o pixel
     public static int Opacidad = 100;     // 30 a 100 %: qué tanto se ve (la mascota, sus cacas y las peleas)
     public static double Alfa { get { return Opacidad / 100.0; } }
     static string Ruta { get { return Path.Combine(Mascota.Dir, "ajustes.txt"); } }
@@ -4570,6 +4638,7 @@ static class Ajustes
                 else if (k == "record" && int.TryParse(v, out n) && n >= 0) Record = n;
                 else if (k == "correr") Correr = v != "no";
                 else if (k == "frases") Frases = v != "no";
+                else if (k == "estilo") Suave = v != "pixel";
                 else if (k == "opacidad" && int.TryParse(v, out n) && n >= 30 && n <= 100) Opacidad = n;
             }
         }
@@ -4578,7 +4647,7 @@ static class Ajustes
 
     public static void Guardar()
     {
-        try { File.WriteAllLines(Ruta, new[] { "# Ajustes de Pixbeast. Se cambian desde su ícono junto al reloj.", "peleas=" + (Peleas ? "si" : "no"), "tamano=" + Tamano, "record=" + Record, "correr=" + (Correr ? "si" : "no"), "frases=" + (Frases ? "si" : "no"), "opacidad=" + Opacidad }); }
+        try { File.WriteAllLines(Ruta, new[] { "# Ajustes de Pixbeast. Se cambian desde su ícono junto al reloj.", "peleas=" + (Peleas ? "si" : "no"), "tamano=" + Tamano, "record=" + Record, "correr=" + (Correr ? "si" : "no"), "frases=" + (Frases ? "si" : "no"), "opacidad=" + Opacidad, "estilo=" + (Suave ? "suave" : "pixel") }); }
         catch (Exception ex) { Mascota.Log("error: no pude guardar ajustes: " + ex.Message); }
     }
 
@@ -4731,7 +4800,7 @@ class Bandeja
     public static int[] Pixeles(string especie, int tam)
     {
         if (string.IsNullOrEmpty(especie) || tam < 1 || !Arte.Tiene(especie)) return null;
-        var src = Arte.Cuadro(especie, 0, 0);
+        var src = Arte.Cuadro(especie, 0, Arte.Crudo);
         int w = src.PixelWidth, h = src.PixelHeight;
         var px = new int[w * h];
         src.CopyPixels(px, w * 4, 0);
@@ -4907,6 +4976,7 @@ class AjustesVentana : Window
         op(Arte.IPelota, "Carreras solas: " + (Ajustes.Correr ? "Sí" : "No"), true, () => { Ajustes.Correr = !Ajustes.Correr; Ajustes.Guardar(); });
 
         sp.Children.Add(Ventanas.Seccion("CÓMO SE VE"));
+        op(Arte.IBrillo, "Estilo: " + (Ajustes.Suave ? "Suave" : "Pixel"), true, () => m.CambiarEstilo(!Ajustes.Suave));
         string[] tam = { "", "", "Chica", "Normal", "Grande", "Grande+", "Gigante" };
         sp.Children.Add(Deslizador(Arte.IBascula, 2, 6, Ajustes.Tamano, v => "Tamaño: " + tam[v], v => { if (v != Ajustes.Tamano) m.CambiarTamano(v); }));
         // Transparencia de 0 a 70 % (opacidad de 100 a 30 %): más bloques llenos = más transparente.
@@ -5133,7 +5203,9 @@ class Carrera : Window
         int x0 = w, y0 = h, x1 = -1, y1 = -1;
         for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
             if (((px[j * w + i] >> 24) & 0xFF) > 0) { x0 = Math.Min(x0, i); y0 = Math.Min(y0, j); x1 = Math.Max(x1, i); y1 = Math.Max(y1, j); }
-        r = x1 < 0 ? new Int32Rect(0, 0, w, h) : new Int32Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+        // En píxeles del sprite (un cuadro suave mide 4 veces más en píxeles).
+        int f = Math.Max(1, (int)Math.Round(w / Math.Max(1.0, b.Width)));
+        r = x1 < 0 ? new Int32Rect(0, 0, w / f, h / f) : new Int32Rect(x0 / f, y0 / f, x1 / f - x0 / f + 1, y1 / f - y0 / f + 1);
         contornos[b] = r;
         return r;
     }

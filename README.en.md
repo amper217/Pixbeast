@@ -92,6 +92,10 @@ Pixbeast has its icon in the system tray (the arrow next to the clock), showing 
 
 ### Settings
 
+Top row: the creatures in **Pixel** style; bottom row: in **Suave** (Smooth) style, the default. Both use the same art:
+
+<img src="docs/capturas/estilos.png" alt="Six creatures in Pixel style on top and in Smooth style below" width="864">
+
 <img src="docs/capturas/ajustes.png" alt="The settings window with toggles and the Tamaño (Size) and Transparencia (Transparency) sliders" width="314">
 
 | Setting | What it does |
@@ -99,6 +103,7 @@ Pixbeast has its icon in the system tray (the arrow next to the clock), showing 
 | Peleas al azar (Random fights) | Sí / No (Yes / No): whether wild creatures show up on their own |
 | Frases de ánimo (Encouraging phrases) | Sí / No: whether it says encouraging phrases on its own |
 | Carreras solas (Solo races) | Sí / No: whether it runs or flies on its own from time to time |
+| Estilo (Style) | Suave (Smooth, the default) or Pixel. Smooth rounds off the pixel staircases and softens the creatures' outlines; Pixel keeps them like a 16-bit game. Changes instantly |
 | Tamaño (Size) | Slider: Chica, Normal, Grande, Grande+ or Gigante (Small, Normal, Large, Large+ or Giant). Changes instantly, even during a fight. If it was running or flying, the race ends (if it was up in the air, it falls) |
 | Transparencia (Transparency) | Slider from 0 to 70 %. Applies instantly to the pet, its poops and any fight in progress |
 | Iniciar con Windows (Start with Windows) | Sí / No (it only renames the shortcut in the Startup folder) |
