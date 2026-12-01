@@ -1,6 +1,8 @@
 # Partidas y registro: son tuyos, no código
 mascota.txt
 mascota.txt.bak
+mascota.txt.bak2
+*.dañado
 reserva/
 *.tmp
 log.txt
@@ -23,3 +25,6 @@ herramientas/medir_*/
 
 # El zip del Release (lo arma empaquetar.ps1)
 dist/
+
+# Borradores de Codex (grandes; se convierten con herramientas/normalizar_borradores.py)
+arte/borradores/
