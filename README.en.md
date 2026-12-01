@@ -21,7 +21,7 @@ What makes it special:
 - **Collection.** Raise several: up to 8 rest in the reserve, and an album keeps track of all 32 forms.
 - **Lightweight.** It uses about 5 MB of RAM according to Task Manager, and no CPU while you play games or watch a full-screen video (it hides by itself).
 
-![Desktop fight between Dracoryx and Corálix: flight, fire breath, a hit and a clash](docs/capturas/pelea.png)
+![Desktop fight between Solarion and Dracoryx: fire attacks, hits and a clash](docs/capturas/pelea.png)
 
 ## Download and install
 
@@ -185,7 +185,7 @@ A minigame like Chrome's offline dinosaur game, starring your pet. Open it with 
 
 Roughly once an hour (during the day and if you're at the PC) a wild creature flies in. If your pet has fight sheets (every one from the adult stage on: all 20 adult, perfect and ultimate forms), it goes out to fight; if not, you watch two wild ones fight. You can also call one with **Duelo aéreo**.
 
-![Animation of the close-range clash between Dracoryx and Corálix](docs/capturas/pelea.gif)
+![Animation of a desktop fight between Solarion and Dracoryx](docs/capturas/pelea.gif)
 
 - They fly all over the screen: they throw balls of their element, rocks, logs, coconuts and bombs; they catch projectiles and throw them back, or bat them away with their tails.
 - Combos of punches, kicks and tail whips, grabs (the propeller, the slam, the headlock, the bear hug), struggle clashes, heavy objects (rocks, logs, trees, crystals), elemental specials and kicks bouncing off the edges of the screen.

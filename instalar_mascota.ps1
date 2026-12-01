@@ -51,10 +51,21 @@ catch {
 }
 
 $ws = New-Object -ComObject WScript.Shell
+# Lee a dónde apunta un acceso (también los .lnk.desactivado).
+function Get-Destino($ruta) {
+    $tmp = $null
+    try {
+        if ([IO.Path]::GetExtension($ruta) -ne '.lnk') { $tmp = Join-Path $env:TEMP ("pixbeast_" + [guid]::NewGuid() + ".lnk"); Copy-Item $ruta $tmp; $ruta = $tmp }
+        return $ws.CreateShortcut($ruta).TargetPath
+    } catch { return $null } finally { if ($tmp) { Remove-Item $tmp -ErrorAction SilentlyContinue } }
+}
 foreach ($carpeta in $inicio, [Environment]::GetFolderPath('Programs')) {
+    # Los accesos viejos solo se quitan si apuntan a esta carpeta (o a una que ya no existe).
     foreach ($nombre in 'Mascota.lnk', 'DeskPet.lnk', 'DeskPet.lnk.desactivado', 'Pixbeast.lnk.desactivado') {
         $viejo = Join-Path $carpeta $nombre
-        if (Test-Path $viejo) { Remove-Item $viejo }
+        if (-not (Test-Path $viejo)) { continue }
+        $destino = Get-Destino $viejo
+        if ((-not $destino) -or ((Split-Path $destino) -eq $dir) -or (-not (Test-Path (Split-Path $destino)))) { Remove-Item $viejo }
     }
     $lnk = $ws.CreateShortcut((Join-Path $carpeta 'Pixbeast.lnk'))
     $lnk.TargetPath = $exe

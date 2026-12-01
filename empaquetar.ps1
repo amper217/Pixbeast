@@ -26,6 +26,16 @@ $sueltos = 'mascota.ico', 'instalar_mascota.ps1', 'desinstalar_mascota.ps1', 'LI
 foreach ($f in $sueltos + 'sprites') {
     if (-not (Test-Path (Join-Path $dir $f))) { throw "Falta $f en la carpeta del proyecto." }
 }
+# Cada sprite tiene que abrirse como imagen, y cada hoja de criatura necesita su versión HD.
+Add-Type -AssemblyName System.Drawing
+$malos = @()
+foreach ($png in Get-ChildItem (Join-Path $dir 'sprites\*.png'), (Join-Path $dir 'sprites_hd\*.png') -ErrorAction SilentlyContinue) {
+    try { $img = [System.Drawing.Image]::FromFile($png.FullName); $img.Dispose() } catch { $malos += $png.Name }
+}
+if ($malos) { throw "Sprites que no se pueden abrir: $($malos -join ', ')" }
+$criaturas = Get-ChildItem (Join-Path $dir 'sprites\*.png') | Where-Object { $_.BaseName -match '^(brasa|marea|bosque|tormenta)_\d_' -and $_.BaseName -notmatch '_efectos$' }
+$sinHd = @($criaturas | Where-Object { -not (Test-Path (Join-Path $dir "sprites_hd\$($_.Name)")) } | ForEach-Object BaseName)
+if ($sinHd) { throw "Faltan en sprites_hd\ (corre herramientas\preparar_hd.py): $($sinHd -join ', ')" }
 if (-not (Test-Path $plantilla)) { throw 'Falta docs\LEEME_paquete.txt (la plantilla del LEEME.txt).' }
 
 # 4. Arma una carpeta temporal dist\Pixbeast con el contenido (se rehace cada vez).

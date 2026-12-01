@@ -22,8 +22,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.16.0.0")]
-[assembly: AssemblyFileVersion("4.16.0.0")]
+[assembly: AssemblyVersion("4.17.0.0")]
+[assembly: AssemblyFileVersion("4.17.0.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -436,7 +436,7 @@ class Datos
         return l.ToArray();
     }
 
-    public static Datos LeerArchivo(string ruta) { return Leer(ruta); }
+    public static Datos LeerArchivo(string ruta) { return Leer(ruta, true) ?? Leer(ruta, false); }
 
     // Lee mascota.txt; si falta o está dañado, el respaldo (.bak) y luego el respaldo anterior (.bak2).
     // Huevo nuevo solo si no hay ningún archivo. Si todos están dañados, los aparta (.dañado) antes de empezar de cero,
@@ -446,30 +446,48 @@ class Datos
         string[] rutas = { ruta, ruta + ".bak", ruta + ".bak2" };
         string[] nombres = { "principal", "respaldo", "respaldo2" };
         bool alguno = false;
-        for (int i = 0; i < rutas.Length; i++)
-        {
-            if (!File.Exists(rutas[i])) continue;
-            alguno = true;
-            var d = Leer(rutas[i]);
-            if (d != null) { origen = nombres[i]; return d; }
-        }
+        // Primero solo archivos completos (un archivo cortado a la mitad no cuenta); si ninguno lo está,
+        // el primero que se pueda leer aunque le falten datos (mejor que perder la mascota).
+        foreach (bool estricto in new[] { true, false })
+            for (int i = 0; i < rutas.Length; i++)
+            {
+                if (!File.Exists(rutas[i])) continue;
+                alguno = true;
+                var d = Leer(rutas[i], estricto);
+                if (d != null) { origen = nombres[i] + (estricto ? "" : "-incompleto"); return d; }
+            }
         if (!alguno) { origen = "nuevo"; return NuevoHuevo(1); }
+        // Todo dañado: se aparta una copia antes de empezar de cero. Si no se puede apartar, no se guarda nada
+        // encima (origen "dañado-sin-copia": la mascota avisa y no escribe su partida).
+        bool apartado = true;
+        string sello = DateTime.Now.ToString("yyyyMMdd_HHmmss");
         foreach (var r in rutas)
-            try { if (File.Exists(r)) File.Copy(r, r + ".dañado", true); } catch { }
-        origen = "dañado"; return NuevoHuevo(1);
+        {
+            if (!File.Exists(r)) continue;
+            bool ok = false;
+            foreach (var destino in new[] { r + ".dañado", r + "." + sello + ".dañado" })
+                try { if (!Directory.Exists(destino)) { File.Copy(r, destino, true); ok = true; break; } } catch { }
+            if (!ok) apartado = false;
+        }
+        origen = apartado ? "dañado" : "dañado-sin-copia"; return NuevoHuevo(1);
     }
 
-    static Datos Leer(string ruta)
+    static Datos Leer(string ruta) { return Leer(ruta, false); }
+    // Claves que toda partida guardada trae: si falta alguna, el archivo quedó cortado.
+    static readonly string[] Esenciales = { "especie", "nacio", "ultimaEvo", "guardado", "hambre", "animo", "energia", "peso", "nivel", "xp" };
+    static Datos Leer(string ruta, bool estricto)
     {
         if (!File.Exists(ruta)) return null;
         var d = new Datos();
         string[] lineas;
         try { lineas = File.ReadAllLines(ruta); } catch { return null; }
+        var vistas = new HashSet<string>();
         foreach (var linea in lineas)
             {
                 int i = linea.IndexOf('=');
                 if (i < 0) continue;
                 string k = linea.Substring(0, i), v = linea.Substring(i + 1);
+                vistas.Add(k);
                 try
                 {
                     switch (k)
@@ -504,6 +522,7 @@ class Datos
                 }
                 catch { return null; }   // un dato que no se entiende = archivo dañado: mejor usar el respaldo
             }
+        if (estricto) foreach (var k in Esenciales) if (!vistas.Contains(k)) return null;
         if (!d.Validar()) return null;
         // Mascotas de la primera versión: todas eran de la línea Brasa.
         if (d.Id != null && !Especie.Todas.ContainsKey(d.Id))
@@ -562,7 +581,9 @@ class Datos
             "cacas=" + string.Join(";", cacas.ToArray()), "album=" + string.Join(";", Album.ToArray()), "set=" + string.Join(";", Set.ToArray()) };
         var tmp = ruta + ".tmp";
         File.WriteAllLines(tmp, l);
-        if (File.Exists(ruta)) File.Replace(tmp, ruta, null); else File.Move(tmp, ruta);
+        for (int intento = 1; ; intento++)
+            try { if (File.Exists(ruta)) File.Replace(tmp, ruta, null); else File.Move(tmp, ruta); break; }
+            catch (IOException) { if (intento >= 5) throw; Thread.Sleep(60 * intento); }
     }
 
     public Especie Esp { get { return Especie.Todas[Id]; } }
@@ -639,7 +660,16 @@ class Mascota : Window
         }
         var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
         // Un error raro no debe matarla en silencio: se anota y sigue viva.
-        app.DispatcherUnhandledException += (s, e) => { Log("error: " + e.Exception.GetType().Name + ": " + e.Exception.Message + " @ " + e.Exception.StackTrace); e.Handled = true; };
+        // Un error suelto se anota y sigue viva; si caen más de 20 en un minuto, algo quedó roto: guarda y se cierra.
+        var erroresSeguidos = new Queue<DateTime>();
+        app.DispatcherUnhandledException += (s, e) =>
+        {
+            Log("error: " + e.Exception.GetType().Name + ": " + e.Exception.Message + " @ " + e.Exception.StackTrace);
+            e.Handled = true;
+            erroresSeguidos.Enqueue(DateTime.Now);
+            while (erroresSeguidos.Count > 0 && (DateTime.Now - erroresSeguidos.Peek()).TotalSeconds > 60) erroresSeguidos.Dequeue();
+            if (erroresSeguidos.Count > 20 && app.MainWindow != null) { Log("error: demasiados errores seguidos; se cierra guardando"); try { app.MainWindow.Close(); } catch { app.Shutdown(); } }
+        };
         AppDomain.CurrentDomain.UnhandledException += (s, e) => Log("error fatal: " + e.ExceptionObject);
         var ventana = new Mascota();
         app.SessionEnding += (s, e) => ventana.Guardar();   // apagar o cerrar sesión
@@ -740,8 +770,10 @@ class Mascota : Window
     Mascota()
     {
         D = Datos.Cargar(RutaDatos, out origen);
-        if (origen == "principal") ultimoRespaldo = DateTime.MinValue;   // se respalda en el primer guardado
-        else ultimoRespaldo = DateTime.Now;                              // no pisar el respaldo con algo dudoso
+        // Respaldo en el primer guardado solo si todavía no hay ninguno; si no, el primero sale a las 6 h
+        // (así una partida rara al arrancar no pisa enseguida el respaldo bueno).
+        ultimoRespaldo = origen == "principal" && !File.Exists(RutaDatos + ".bak") ? DateTime.MinValue : DateTime.Now;
+        sinGuardar = origen == "dañado-sin-copia";
         D.OcultoHasta = DateTime.MinValue;                               // al arrancar siempre se ve
         PonerseAlDia();
 
@@ -871,9 +903,14 @@ class Mascota : Window
     // Guarda cada minuto; cada 6 h deja una copia (.bak) por si el archivo se daña en un apagón,
     // y antes pasa la copia anterior a .bak2 (así un error nunca se lleva los dos respaldos de un golpe).
     // Devuelve false si no pudo; la primera vez lo avisa en pantalla (por ejemplo, si la carpeta no deja escribir).
-    bool avisoSinGuardar;
+    bool avisoSinGuardar, sinGuardar;   // sinGuardar: la partida dañada no se pudo apartar; no se escribe encima
     public bool Guardar()
     {
+        if (sinGuardar)
+        {
+            if (!avisoSinGuardar) { avisoSinGuardar = true; Log("error: partida dañada sin copia: no se guarda encima"); }
+            return false;
+        }
         try
         {
             D.Guardar(RutaDatos);
@@ -1511,16 +1548,19 @@ class Mascota : Window
     }
 
     // Liberar no borra: la mueve a reserva\liberadas por si te arrepientes.
-    public void Liberar(string ruta)
+    public string Liberar(string ruta)
     {
         try
         {
             var dir = Path.Combine(DirReserva, "liberadas");
             Directory.CreateDirectory(dir);
-            File.Move(ruta, Path.Combine(dir, Path.GetFileName(ruta)));
+            var destino = Path.Combine(dir, Path.GetFileName(ruta));
+            if (File.Exists(destino)) destino = Path.Combine(dir, DateTime.Now.ToString("HHmmss_fff_") + Path.GetFileName(ruta));
+            File.Move(ruta, destino);
             Log("liberada " + Path.GetFileName(ruta));
+            return null;
         }
-        catch (Exception ex) { Log("error: no pude liberar: " + ex.Message); }
+        catch (Exception ex) { Log("error: no pude liberar: " + ex.Message); return "No pude liberarla. Sigue en la reserva."; }
     }
 
     // Elegir entre 3 huevos. guardarActual = la mascota de ahora pasa a la reserva (desde la colección).
@@ -1624,9 +1664,9 @@ class Mascota : Window
     // Las pruebas que crean partidas necesitan una carpeta vacía (solo el exe, sprites\ y mascota.ico).
     static bool CarpetaLimpia(string salida)
     {
-        if (!File.Exists(RutaDatos) && !Directory.Exists(DirReserva)) return true;
+        if (!File.Exists(RutaDatos) && !File.Exists(RutaDatos + ".bak") && !File.Exists(RutaDatos + ".bak2") && !Directory.Exists(DirReserva)) return true;
         Fallas++;
-        File.WriteAllText(Path.Combine(Dir, salida), "FALLA esta carpeta ya tiene partida (mascota.txt o reserva\\): corre la prueba en una carpeta vacía con solo el exe, sprites\\ y mascota.ico.\r\n");
+        File.WriteAllText(Path.Combine(Dir, salida), "FALLA esta carpeta ya tiene partida (mascota.txt, sus respaldos o reserva\\): corre la prueba en una carpeta vacía con solo el exe, sprites\\ y mascota.ico.\r\n");
         return false;
     }
 
@@ -1661,12 +1701,18 @@ class Mascota : Window
             p = Path.Combine(dir, "rangos.txt"); File.WriteAllText(p, "especie=marea_3_coralix\nnivel=-100\npeso=-10\nhambre=500\nxp=-5\nultimaEvo=9999-12-31T23:59:59\ncacas=5;6\n");
             d = Datos.Cargar(p, out o);
             bool sinError = true; try { d.Falta(); } catch { sinError = false; }
-            ok(o == "principal" && d.Nivel == 1 && d.Peso >= 1 && d.Hambre == 100 && d.Xp == 0 && d.UltimaEvo <= DateTime.Now.AddDays(1) && sinError,
+            ok(o == "principal-incompleto" && d.Nivel == 1 && d.Peso >= 1 && d.Hambre == 100 && d.Xp == 0 && d.UltimaEvo <= DateTime.Now.AddDays(1) && sinError,
                 "valores fuera de rango se acomodan y una fecha extrema no truena");
             p = Path.Combine(dir, "bak2.txt"); buena.Guardar(p + ".bak2"); File.WriteAllText(p, "basura"); File.WriteAllText(p + ".bak", "especie=no_existe\n");
             d = Datos.Cargar(p, out o); ok(o == "respaldo2" && d.Nivel == 42, "si el .bak también está dañado usa el .bak2");
             p = Path.Combine(dir, "todo_mal.txt"); File.WriteAllText(p, "basura");
             d = Datos.Cargar(p, out o); ok(o == "dañado" && File.Exists(p + ".dañado"), "todo dañado: lo aparta (.dañado) antes de empezar de cero");
+            p = Path.Combine(dir, "cortado.txt"); var buena2 = new Datos { Id = "marea_3_coralix", Nivel = 42, Victorias = 25 }; buena2.Anotar(buena2.Id); buena2.Guardar(p + ".bak"); File.WriteAllText(p, "especie=marea_3_coralix\n");
+            d = Datos.Cargar(p, out o); ok(o == "respaldo" && d.Nivel == 42 && d.Victorias == 25, "un archivo cortado (le faltan datos) = usa el respaldo completo");
+            p = Path.Combine(dir, "solo_cortado.txt"); File.WriteAllText(p, "especie=marea_3_coralix\nnivel=9\n");
+            d = Datos.Cargar(p, out o); ok(o == "principal-incompleto" && d.Nivel == 9, "si solo hay un archivo cortado, se rescata lo que tiene");
+            p = Path.Combine(dir, "sin_copia.txt"); File.WriteAllText(p, "basura"); Directory.CreateDirectory(p + ".dañado");
+            d = Datos.Cargar(p, out o); ok(o == "dañado" && Directory.GetFiles(dir, "sin_copia.txt.*.dañado").Length == 1, "si no se puede apartar con el nombre de siempre, usa otro");
             p = Path.Combine(dir, "apodo.txt"); var conApodo = new Datos { Id = "marea_3_coralix", Apodo = Datos.LimpiarApodo("  Mi\r\nbicho=lindo  muy largo de verdad ") }; conApodo.Anotar(conApodo.Id); conApodo.Guardar(p);
             d = Datos.Cargar(p, out o); ok(o == "principal" && d.Apodo == conApodo.Apodo && d.Apodo != null && d.Apodo.Length <= Datos.MaxApodo && d.Apodo.IndexOf('\n') < 0 && d.Nombre == d.Apodo, "el apodo se limpia, se guarda y se lee igual (" + d.Apodo + ")");
             ok(Datos.LimpiarApodo("   ") == null && new Datos { Id = "marea_3_coralix" }.Nombre == "Corálix", "sin apodo se llama como su especie");
@@ -2390,6 +2436,7 @@ class Mascota : Window
                         bool hayAlgo = m.obsMuelle.Count > 0 && (modo == 1 || m.altura > 0);
                         if ((hayAlgo && k % 23 == 0 && fotos.Count - fotosAntes < 3 || m.ChoquesMuelle > antes) && fotos.Count < 32) fotos.Add(m.FotoMuelle(wa, modo == 1));
                     }
+                    if (m.ChoquesMuelle > 0 || m.estado == Estado.Corriendo) { Fallas++; r.Add("FALLA (abajo: choques o no terminó)"); }
                     r.Add(string.Format("tamaño {0}, {1}, {2}: {3} saltos, {4} tics con choque, terminó {5} (tic {6})", tam, modo == 1 ? "aire" : "tierra", id, m.SaltosMuelle, m.ChoquesMuelle, m.estado != Estado.Corriendo, k));
                     r.AddRange(m.DetalleChoques); m.DetalleChoques.Clear();
                 }
@@ -3200,7 +3247,7 @@ class ElegirHuevo : Window
 class Coleccion : Window
 {
     readonly Mascota m; readonly Datos d; readonly List<KeyValuePair<string, Datos>> reserva;
-    string porLiberar;
+    string porLiberar, aviso;
 
     public Coleccion(Mascota mascota, Datos datos, List<KeyValuePair<string, Datos>> enReserva)
     {
@@ -3213,6 +3260,7 @@ class Coleccion : Window
     {
         var sp = new StackPanel { Width = 488 };
         sp.Children.Add(Ventanas.Titulo("COLECCIÓN", "Sacar una de la reserva guarda la que tienes ahora. En la reserva no les da hambre ni envejecen."));
+        if (aviso != null) { var a = Arte.Texto(aviso, 12, Arte.Hex("FF8080")); a.Margin = new Thickness(0, 0, 0, 6); sp.Children.Add(a); }
 
         sp.Children.Add(Ventanas.Seccion(string.Format("EQUIPO · {0}/{1} en reserva", reserva.Count, Mascota.MaxReserva)));
         var equipo = new WrapPanel();
@@ -3264,14 +3312,18 @@ class Coleccion : Window
         acciones.Children.Add(MenuMascota.Opcion(-1, "Sacar", true, () =>
         {
             Close();
-            if (m != null) m.Intercambiar(ruta);
+            if (m == null) return;
+            var r = m.Intercambiar(ruta);
+            if (r != null) m.Decir(r, 90);   // si no se pudo, lo dice y nada cambió
         }, this));
         acciones.Children.Add(MenuMascota.Opcion(-1, porLiberar == ruta ? "¿Seguro?" : "Liberar", true, () =>
         {
             if (porLiberar != ruta) { porLiberar = ruta; Construir(); return; }
-            if (m != null) m.Liberar(ruta);
-            reserva.RemoveAll(k => k.Key == ruta);
-            porLiberar = null; Construir();
+            porLiberar = null;
+            var r = m != null ? m.Liberar(ruta) : null;
+            if (r == null) reserva.RemoveAll(k => k.Key == ruta);
+            else aviso = r;
+            Construir();
         }, this));
         c.Children.Add(acciones);
         return Ventanas.Tarjeta(c, false, null);

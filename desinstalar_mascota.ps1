@@ -16,11 +16,24 @@ if ($mias) {
     }
 }
 
+# Solo quita los accesos que apuntan a ESTA carpeta (o a una que ya no existe): si tienes otra copia
+# de Pixbeast en otro lado, sus accesos se quedan.
+$ws = New-Object -ComObject WScript.Shell
+function Get-Destino($ruta) {
+    $tmp = $null
+    try {
+        if ([IO.Path]::GetExtension($ruta) -ne '.lnk') { $tmp = Join-Path $env:TEMP ("pixbeast_" + [guid]::NewGuid() + ".lnk"); Copy-Item $ruta $tmp; $ruta = $tmp }
+        return $ws.CreateShortcut($ruta).TargetPath
+    } catch { return $null } finally { if ($tmp) { Remove-Item $tmp -ErrorAction SilentlyContinue } }
+}
 foreach ($carpeta in [Environment]::GetFolderPath('Startup'), [Environment]::GetFolderPath('Programs')) {
     # DeskPet y Mascota son sus nombres de antes; .desactivado es el acceso con "Iniciar con Windows" apagado.
     foreach ($nombre in 'Pixbeast.lnk', 'Pixbeast.lnk.desactivado', 'DeskPet.lnk', 'DeskPet.lnk.desactivado', 'Mascota.lnk') {
         $lnk = Join-Path $carpeta $nombre
-        if (Test-Path $lnk) { Remove-Item $lnk; "quitado: $lnk" }
+        if (-not (Test-Path $lnk)) { continue }
+        $destino = Get-Destino $lnk
+        $suyo = (-not $destino) -or ((Split-Path $destino) -eq $dir) -or (-not (Test-Path (Split-Path $destino)))
+        if ($suyo) { Remove-Item $lnk; "quitado: $lnk" } else { "se queda (es de otra copia en $(Split-Path $destino)): $lnk" }
     }
 }
 Write-Host "`nListo. La carpeta de Pixbeast y tus partidas siguen ahí." -ForegroundColor Cyan

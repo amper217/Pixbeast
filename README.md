@@ -19,7 +19,7 @@ Lo que la hace especial:
 - **Colección.** Cría varias: hasta 8 descansan en la reserva, y un álbum guarda las 32 formas.
 - **Ligera.** Usa unos 5 MB de RAM según el Administrador de tareas, y nada de CPU mientras juegas o ves un video en pantalla completa (se esconde sola).
 
-![Pelea en el escritorio entre Dracoryx y Corálix: vuelo, aliento de fuego, golpe y choque](docs/capturas/pelea.png)
+![Pelea en el escritorio entre Solarion y Dracoryx: ataques de fuego, golpes y choque](docs/capturas/pelea.png)
 
 ## Descargar e instalar
 
@@ -183,7 +183,7 @@ Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carre
 
 Más o menos una vez por hora (de día y si estás en la PC) llega volando una criatura salvaje. Si tu mascota tiene hojas de pelea (todas desde el adulto: las 20 formas adultas, perfectas y definitivas), sale a pelear ella; si no, miras cómo pelean dos salvajes. También puedes llamarla con **Duelo aéreo**.
 
-![Animación del choque cuerpo a cuerpo entre Dracoryx y Corálix](docs/capturas/pelea.gif)
+![Animación de una pelea en el escritorio entre Solarion y Dracoryx](docs/capturas/pelea.gif)
 
 - Vuelan por toda la pantalla: se lanzan bolas de su elemento, rocas, troncos, cocos y bombas; se atrapan y se regresan los proyectiles, o los batean con la cola.
 - Combos de puños, patadas y coletazos, agarres (la hélice, el azotón, la llave al cuello, el abrazo de oso), choques de forcejeo, objetos pesados (rocas, troncos, árboles, cristales), especiales elementales y patadas rebotando en las orillas de la pantalla.
