@@ -76,6 +76,7 @@ Then run `instalar_mascota.ps1` again. If your antivirus stops it, you can revie
 | Ataques (Attacks) | Put together its set of up to 4 attacks |
 | Duelo aéreo (Air duel) | Calls a wild creature and they fight on the desktop |
 | Carrera (Race) | Minigame: run and jump over obstacles |
+| Ponerle nombre (Name it) | Give it any name you like (up to 14 characters). It keeps it when it evolves; empty = its species name |
 
 ### Tray icon
 

@@ -74,6 +74,7 @@ Luego vuelve a correr `instalar_mascota.ps1`. Si tu antivirus la detiene, puedes
 | Ataques | Arma su set de hasta 4 ataques |
 | Duelo aéreo | Llama a una criatura salvaje y pelean en el escritorio |
 | Carrera | Minijuego: corre y brinca obstáculos |
+| Ponerle nombre | Le pones el nombre que quieras (hasta 14 letras). Se queda aunque evolucione; vacío = el nombre de su especie |
 
 ### Ícono junto al reloj
 

@@ -22,8 +22,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.13.0.0")]
-[assembly: AssemblyFileVersion("4.13.0.0")]
+[assembly: AssemblyVersion("4.14.0.0")]
+[assembly: AssemblyFileVersion("4.14.0.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -319,6 +319,20 @@ class Datos
     }
 
     public string Id;
+    public string Apodo;   // el nombre que le pusiste (null = el de su especie)
+    public const int MaxApodo = 14;
+    // Su nombre: el que le pusiste o, si no, el de su especie.
+    public string Nombre { get { return string.IsNullOrEmpty(Apodo) ? Esp.Nombre : Apodo; } }
+    // Deja el apodo listo para guardar: sin saltos de línea ni caracteres de control, sin espacios de sobra, máximo 14.
+    public static string LimpiarApodo(string s)
+    {
+        if (s == null) return null;
+        var sb = new System.Text.StringBuilder();
+        foreach (var c in s) sb.Append(char.IsControl(c) ? ' ' : c);
+        var r = System.Text.RegularExpressions.Regex.Replace(sb.ToString(), "\\s+", " ").Trim();
+        if (r.Length > MaxApodo) r = r.Substring(0, MaxApodo).TrimEnd();
+        return r.Length == 0 ? null : r;
+    }
     public DateTime Nacio = DateTime.Now, UltimaEvo = DateTime.Now, Guardado = DateTime.Now, DespiertoHasta = DateTime.MinValue, OcultoHasta = DateTime.MinValue;
     public double Hambre = 80, Animo = 80, Energia = 100;
     public int Peso = 5, Errores = 0, Victorias = 0, Derrotas = 0, Nivel = 1, Xp = 0, Generacion = 1;
@@ -387,6 +401,7 @@ class Datos
                     switch (k)
                     {
                         case "especie": d.Id = v; break;
+                        case "apodo": d.Apodo = v; break;
                         case "nacio": d.Nacio = DateTime.Parse(v, C); break;
                         case "ultimaEvo": d.UltimaEvo = DateTime.Parse(v, C); break;
                         case "guardado": d.Guardado = DateTime.Parse(v, C); break;
@@ -433,6 +448,7 @@ class Datos
             if (double.IsNaN(x) || double.IsInfinity(x)) return false;
         foreach (var x in Cacas)
             if (double.IsNaN(x) || double.IsInfinity(x)) return false;
+        Apodo = LimpiarApodo(Apodo);
         Hambre = Lim(Hambre); Animo = Lim(Animo); Energia = Lim(Energia);
         MinEnfermo = Math.Max(0, Math.Min(100000, MinEnfermo)); MinCacaSucia = Math.Max(0, Math.Min(100000, MinCacaSucia));
         Peso = Math.Max(1, Math.Min(99, Peso));
@@ -462,7 +478,7 @@ class Datos
         foreach (var c in Cacas) cacas.Add(c.ToString("0", C));
         var l = new[] {
             "# Estado de la mascota. Para un huevo nuevo usa la opción del menú (o borra este archivo y mascota.txt.bak).",
-            "especie=" + Id, "nacio=" + Nacio.ToString("s", C), "ultimaEvo=" + UltimaEvo.ToString("s", C),
+            "especie=" + Id, "apodo=" + (Apodo ?? ""), "nacio=" + Nacio.ToString("s", C), "ultimaEvo=" + UltimaEvo.ToString("s", C),
             "guardado=" + Guardado.ToString("s", C), "despiertoHasta=" + DespiertoHasta.ToString("s", C), "ocultoHasta=" + OcultoHasta.ToString("s", C),
             "hambre=" + Hambre.ToString("0.##", C), "animo=" + Animo.ToString("0.##", C), "energia=" + Energia.ToString("0.##", C),
             "peso=" + Peso, "errores=" + Errores, "victorias=" + Victorias, "derrotas=" + Derrotas, "nivel=" + Nivel, "xp=" + Xp, "generacion=" + Generacion,
@@ -907,7 +923,8 @@ class Mascota : Window
         Festejar(evoDestino.Etapa >= 5 ? Arte.OMedalla : -1);
         siesta = false;
         estado = Estado.Saltando; tEstado = 0;
-        Decir(antes.Etapa == 0 ? "¡Nació " + D.Esp.Nombre + "!" : "¡" + antes.Nombre + " evolucionó a " + D.Esp.Nombre + "!", 90);
+        string quien = string.IsNullOrEmpty(D.Apodo) ? antes.Nombre : D.Apodo;
+        Decir(antes.Etapa == 0 ? "¡Nació " + D.Nombre + "!" : "¡" + quien + " evolucionó a " + D.Esp.Nombre + "!", 90);
         Arte.Olvidar(D.Id);
         Guardar();
         Despues(3000, Win.Adelgazar);
@@ -1575,6 +1592,9 @@ class Mascota : Window
             d = Datos.Cargar(p, out o); ok(o == "respaldo2" && d.Nivel == 42, "si el .bak también está dañado usa el .bak2");
             p = Path.Combine(dir, "todo_mal.txt"); File.WriteAllText(p, "basura");
             d = Datos.Cargar(p, out o); ok(o == "dañado" && File.Exists(p + ".dañado"), "todo dañado: lo aparta (.dañado) antes de empezar de cero");
+            p = Path.Combine(dir, "apodo.txt"); var conApodo = new Datos { Id = "marea_3_coralix", Apodo = Datos.LimpiarApodo("  Mi\r\nbicho=lindo  muy largo de verdad ") }; conApodo.Anotar(conApodo.Id); conApodo.Guardar(p);
+            d = Datos.Cargar(p, out o); ok(o == "principal" && d.Apodo == conApodo.Apodo && d.Apodo != null && d.Apodo.Length <= Datos.MaxApodo && d.Apodo.IndexOf('\n') < 0 && d.Nombre == d.Apodo, "el apodo se limpia, se guarda y se lee igual (" + d.Apodo + ")");
+            ok(Datos.LimpiarApodo("   ") == null && new Datos { Id = "marea_3_coralix" }.Nombre == "Corálix", "sin apodo se llama como su especie");
             p = Path.Combine(dir, "ida_vuelta.txt"); buena.Guardar(p);
             d = Datos.Cargar(p, out o); ok(o == "principal" && d.Id == buena.Id && d.Nivel == 42, "guardar y volver a leer da lo mismo");
 
@@ -1680,6 +1700,14 @@ class Mascota : Window
     }
     public void AbrirColeccion() { AbrirVentana(new Coleccion(this, D, Reserva())); }
     public void AbrirAtaques() { AbrirVentana(new AtaquesVentana(this, D)); }
+    public void AbrirNombre() { AbrirVentana(new PonerNombre(D, CambiarNombre)); }
+    public void CambiarNombre(string nombre)
+    {
+        D.Apodo = Datos.LimpiarApodo(nombre);
+        Log("nombre: " + (D.Apodo ?? "(el de su especie)"));
+        Guardar();
+        Decir("¡Me llamo " + D.Nombre + "!", 70);
+    }
     public void CambiarSet(List<string> set) { D.Set = set; Guardar(); DecirIcono(Arte.IEspada, 30); }
 
     void LimpiarUna(Window w)
@@ -2556,8 +2584,8 @@ class MenuMascota : Window
             DockPanel.SetDock(lv, Dock.Right); cab.Children.Add(lv);
         }
         var nom = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        nom.Children.Add(Arte.Texto(e.Nombre.ToUpper(), 15, Colors.White));
-        nom.Children.Add(Arte.Texto(Especie.Etapas[e.Etapa] + (e.Rama == "malo" ? " · rama oscura" : "") + " · Gen " + d.Generacion, 11, claro));
+        nom.Children.Add(Arte.Texto(d.Nombre.ToUpper(), 15, Colors.White));
+        nom.Children.Add(Arte.Texto((string.IsNullOrEmpty(d.Apodo) ? "" : e.Nombre + " · ") + Especie.Etapas[e.Etapa] + (e.Rama == "malo" ? " · rama oscura" : "") + " · Gen " + d.Generacion, 11, claro));
         cab.Children.Add(nom);
         sp.Children.Add(cab);
 
@@ -2621,6 +2649,7 @@ class MenuMascota : Window
         op(Arte.IEspada, "Ataques", true, () => { menu.Close(); m.AbrirAtaques(); });
         op(Arte.IRayo, "Duelo aéreo", vivo && PeleaEscritorio.Actual == null, () => menu.Hecho(m.EmpezarPelea(true)));
         op(Arte.IEstrella, "Carrera", vivo, () => { var r = m.PuedeCorrer(); if (r != null) { menu.Hecho(r); return; } menu.Close(); m.AbrirCarrera(); });
+        op(Arte.INota, "Ponerle nombre", true, () => { menu.Close(); m.AbrirNombre(); });
         sp.Children.Add(ops);
         if (menu != null) { menu.aviso.Margin = new Thickness(0, 6, 0, 0); menu.aviso.Visibility = Visibility.Collapsed; sp.Children.Add(menu.aviso); }
         return Arte.Caja(sp);
@@ -2695,7 +2724,7 @@ class Batalla : Window
 
         var me = d.Esp;
         set = d.SetActivo();
-        yo = new Peleador { E = me, Nombre = me.Nombre, Nivel = d.Nivel };
+        yo = new Peleador { E = me, Nombre = d.Nombre, Nivel = d.Nivel };
         var re = Especie.Rival(me, rnd);
         rival = new Peleador { E = re, Nombre = re.Nombre, Nivel = Math.Max(1, d.Nivel + rnd.Next(-1, 2)), Volteado = true };
         Stats(yo, me.Etapa, 0.8 + d.Animo / 250.0);
@@ -2996,6 +3025,38 @@ static class Ventanas
     }
 }
 
+// Ponerle nombre: un cuadro de texto de 16 bits. Enter guarda, Esc cancela. Vacío = el nombre de su especie.
+class PonerNombre : Window
+{
+    public PonerNombre(Datos d, Action<string> guardar)
+    {
+        Ventanas.Estilo(this, "Ponerle nombre");
+        var sp = new StackPanel { MinWidth = 320 };
+        sp.Children.Add(Ventanas.Titulo("PONLE NOMBRE",
+            "Hasta " + Datos.MaxApodo + " letras. Si lo dejas vacío, se llama como su especie (" + d.Esp.Nombre + "). El nombre se queda aunque evolucione."));
+        var fila = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 8) };
+        var img = Arte.Imagen(Arte.Cuadro(d.Id, 0, 0), 2); img.Margin = new Thickness(0, 0, 10, 0); img.VerticalAlignment = VerticalAlignment.Center;
+        fila.Children.Add(img);
+        var caja = new TextBox
+        {
+            Text = d.Apodo ?? "", MaxLength = Datos.MaxApodo, Width = 220, FontFamily = Arte.Fuente, FontSize = 16, FontWeight = FontWeights.Bold,
+            Foreground = Brushes.White, Background = new SolidColorBrush(Arte.Hex("101436")), CaretBrush = new SolidColorBrush(Ventanas.Amarillo),
+            BorderBrush = new SolidColorBrush(Ventanas.Amarillo), BorderThickness = new Thickness(2), Padding = new Thickness(6, 4, 6, 4),
+            VerticalAlignment = VerticalAlignment.Center, AcceptsReturn = false
+        };
+        fila.Children.Add(caja);
+        sp.Children.Add(fila);
+        var botones = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        Action ok = () => { guardar(caja.Text); Close(); };
+        botones.Children.Add(MenuMascota.Opcion(Arte.IFeliz, "Guardar", true, ok, this));
+        botones.Children.Add(MenuMascota.Opcion(-1, "Cancelar", true, Close, this));
+        sp.Children.Add(botones);
+        Content = Arte.Caja(sp);
+        caja.KeyDown += (s, e) => { if (e.Key == Key.Enter) { e.Handled = true; ok(); } };
+        Loaded += (s, e) => { caja.Focus(); caja.SelectAll(); };
+    }
+}
+
 // Elegir entre 3 huevos (la primera vez, y cada vez que pides uno nuevo).
 class ElegirHuevo : Window
 {
@@ -3098,7 +3159,8 @@ class Coleccion : Window
         var c = new StackPanel { Width = 92 };
         var img = Arte.Imagen(Arte.Cuadro(e.Id, 0, 0), 2); img.HorizontalAlignment = HorizontalAlignment.Center;
         c.Children.Add(img);
-        c.Children.Add(Ventanas.Centro(Arte.Texto(e.Nombre, 12, Colors.White)));
+        c.Children.Add(Ventanas.Centro(Arte.Texto(x.Nombre, 12, Colors.White)));
+        if (!string.IsNullOrEmpty(x.Apodo)) c.Children.Add(Ventanas.Centro(Arte.Texto(e.Nombre, 11, Ventanas.Claro)));
         c.Children.Add(Ventanas.Centro(Arte.Texto((e.Etapa > 0 ? "Lv " + x.Nivel + " · " : "") + Especie.Etapas[e.Etapa], 11, Ventanas.Claro)));
         if (activa) { c.Children.Add(Ventanas.Centro(Arte.Texto("EN USO", 11, Ventanas.Amarillo))); return Ventanas.Tarjeta(c, true, null); }
 
@@ -4745,7 +4807,7 @@ class Bandeja
     void Abrir()
     {
         var e = m.D.Esp;
-        string t = "Pixbeast · " + e.Nombre + (e.Etapa > 0 ? " Lv " + m.D.Nivel : "");
+        string t = "Pixbeast · " + m.D.Nombre + (e.Etapa > 0 ? " Lv " + m.D.Nivel : "");
         tip = t.Length > 63 ? t.Substring(0, 63) : t;
         Actualizar();
         Enviar(NIM_MODIFY);
@@ -4827,7 +4889,7 @@ class MenuBandeja : Window
         cab.Children.Add(ins);
         var nom = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         nom.Children.Add(Arte.Texto("PIXBEAST", 15, Colors.White));
-        nom.Children.Add(Arte.Texto(e.Nombre + (e.Etapa > 0 ? " · Lv " + m.D.Nivel : "") + (m.Escondida ? " · oculta" : ""), 11, Arte.Hex("BFC8FF")));
+        nom.Children.Add(Arte.Texto(m.D.Nombre + (e.Etapa > 0 ? " · Lv " + m.D.Nivel : "") + (m.Escondida ? " · oculta" : ""), 11, Arte.Hex("BFC8FF")));
         cab.Children.Add(nom);
         sp.Children.Add(cab);
         sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Arte.Hex("6E82FF")), Margin = new Thickness(0, 2, 0, 4) });
@@ -4947,7 +5009,7 @@ class Carrera : Window
         DockPanel.SetDock(der, Dock.Right); cab.Children.Add(der);
         var tit = new StackPanel { Orientation = Orientation.Horizontal };
         var ic = Arte.Imagen(Arte.Icono(Arte.IEstrella), 1); ic.Margin = new Thickness(0, 0, 6, 0); ic.VerticalAlignment = VerticalAlignment.Center;
-        tit.Children.Add(ic); tit.Children.Add(Arte.Texto("CARRERA · " + m.D.Esp.Nombre.ToUpper(), 14, Colors.White));
+        tit.Children.Add(ic); tit.Children.Add(Arte.Texto("CARRERA · " + m.D.Nombre.ToUpper(), 14, Colors.White));
         cab.Children.Add(tit);
         cab.MouseLeftButtonDown += (sd, ev) => { try { DragMove(); } catch { } };   // se arrastra del título
         var pie = Arte.Texto("ESPACIO / ↑ / CLIC saltar   ↓ agacharse   ESC salir", 11, Arte.Hex("BFC8FF"));
