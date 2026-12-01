@@ -22,8 +22,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.15.0.0")]
-[assembly: AssemblyFileVersion("4.15.0.0")]
+[assembly: AssemblyVersion("4.16.0.0")]
+[assembly: AssemblyFileVersion("4.16.0.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -36,15 +36,17 @@ static class Arte
     // Recortes por hoja, con la clave en un número (x, y, ancho, alto, variante): buscarlos no crea basura.
     static readonly Dictionary<string, Dictionary<long, BitmapSource>> recortes = new Dictionary<string, Dictionary<long, BitmapSource>>();
 
-    public static BitmapSource Hoja(string nombre)
+    public static BitmapSource Hoja(string nombre) { return Hoja(nombre, false); }
+    static BitmapSource Hoja(string nombre, bool hd)
     {
         BitmapSource b;
-        if (hojas.TryGetValue(nombre, out b)) return b;
+        var cache = hd ? hojasHd : hojas;
+        if (cache.TryGetValue(nombre, out b)) return b;
         try
         {
             var bi = new BitmapImage();
             bi.BeginInit();
-            bi.UriSource = new Uri(Path.Combine(Mascota.Dir, "sprites", nombre + ".png"));
+            bi.UriSource = new Uri(Path.Combine(Mascota.Dir, hd ? "sprites_hd" : "sprites", nombre + ".png"));
             bi.CacheOption = BitmapCacheOption.OnLoad;
             bi.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
             bi.EndInit();
@@ -55,17 +57,27 @@ static class Arte
         }
         catch { b = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new int[1], 4); }
         b.Freeze();
-        hojas[nombre] = b;
+        cache[nombre] = b;
         return b;
     }
 
     // Estilo de dibujo: suave (por defecto) redondea las escaleras de píxeles (Scale2x dos veces = x4) y suaviza la orilla.
     // Los cuadros suaves miden 4 veces más en píxeles, pero lo mismo en DIP (96 x 4 ppp): quien los muestra no cambia.
     public static bool Suave = true;
+    // HD: las criaturas salen de sprites_hd\ (64x64 por cuadro, sacadas de los originales de Codex), redondeadas a 128x128.
+    public static bool Hd = true;
+    static readonly Dictionary<string, BitmapSource> hojasHd = new Dictionary<string, BitmapSource>();
+    static readonly Dictionary<string, bool> existeHd = new Dictionary<string, bool>();
+    static bool TieneHd(string nombre)
+    {
+        bool b;
+        if (!existeHd.TryGetValue(nombre, out b)) existeHd[nombre] = b = File.Exists(Path.Combine(Mascota.Dir, "sprites_hd", nombre + ".png"));
+        return b;
+    }
     public const int Crudo = 16;          // bandera de variante: el cuadro sin suavizar (para leer sus píxeles)
     public static BitmapScalingMode Escalado { get { return Suave ? BitmapScalingMode.HighQuality : BitmapScalingMode.NearestNeighbor; } }
     public static void Escalar(UIElement e) { RenderOptions.SetBitmapScalingMode(e, Escalado); }
-    public static void CambiarEstilo(bool suave) { Suave = suave; recortes.Clear(); Carrera.OlvidarContornos(); }
+    public static void CambiarEstilo(string estilo) { Hd = estilo == "hd"; Suave = estilo != "pixel"; recortes.Clear(); hojasHd.Clear(); Carrera.OlvidarContornos(); }
 
     static int[] Scale2x(int[] s, int w, int h)
     {
@@ -87,10 +99,11 @@ static class Arte
     }
 
     // x4 redondeado y orilla suave: el alfa se promedia con sus vecinos (1-2-1) y lo transparente toma el color del vecino opaco.
-    static int[] Suavizar(int[] px, int w, int h)
+    static int[] Suavizar(int[] px, int w, int h) { return Suavizar(px, w, h, 2); }
+    static int[] Suavizar(int[] px, int w, int h, int pasos)
     {
-        var s = Scale2x(Scale2x(px, w, h), w * 2, h * 2);
-        int W = w * 4, H = h * 4;
+        var s = px; int W = w, H = h;
+        for (int i = 0; i < pasos; i++) { s = Scale2x(s, W, H); W *= 2; H *= 2; }
         var o = new int[W * H];
         int[] k = { 1, 2, 1 };
         for (int y = 0; y < H; y++)
@@ -123,9 +136,12 @@ static class Arte
         if (!recortes.TryGetValue(hoja, out deHoja)) recortes[hoja] = deHoja = new Dictionary<long, BitmapSource>();
         BitmapSource b;
         if (deHoja.TryGetValue(clave, out b)) return b;
-        var src = Hoja(hoja);
-        var px = new int[w * h];
-        if (x + w <= src.PixelWidth && y + h <= src.PixelHeight) src.CopyPixels(new Int32Rect(x, y, w, h), px, w * 4, 0);
+        // En estilo HD las criaturas salen de sprites_hd (el doble de detalle): se recorta el doble y se redondea una vez.
+        int k = !crudo && Hd && TieneHd(hoja) ? 2 : 1;
+        var src = Hoja(hoja, k == 2);
+        int x2 = x * k, y2 = y * k, w2 = w * k, h2 = h * k;
+        var px = new int[w2 * h2];
+        if (x2 + w2 <= src.PixelWidth && y2 + h2 <= src.PixelHeight) src.CopyPixels(new Int32Rect(x2, y2, w2, h2), px, w2 * 4, 0);
         if (variante != 0)
             for (int i = 0; i < px.Length; i++)
             {
@@ -138,7 +154,7 @@ static class Arte
                 px[i] = (255 << 24) | (r << 16) | (g << 8) | bl;
             }
         if (crudo) b = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
-        else b = BitmapSource.Create(w * 4, h * 4, 384, 384, PixelFormats.Bgra32, null, Suavizar(px, w, h), w * 16);
+        else b = BitmapSource.Create(w * 4, h * 4, 384, 384, PixelFormats.Bgra32, null, Suavizar(px, w2, h2, k == 2 ? 1 : 2), w * 16);
         b.Freeze();
         deHoja[clave] = b;
         return b;
@@ -173,6 +189,7 @@ static class Arte
     {
         Func<string, bool> sirve = k => { foreach (var c in conservar) if (k == c || k.StartsWith(c + "_")) return true; return k == "iconos" || k.StartsWith("objetos"); };
         foreach (var k in new List<string>(hojas.Keys)) if (!sirve(k)) hojas.Remove(k);
+        foreach (var k in new List<string>(hojasHd.Keys)) if (!sirve(k)) hojasHd.Remove(k);
         foreach (var k in new List<string>(recortes.Keys)) if (!sirve(k)) recortes.Remove(k);
         Carrera.OlvidarContornos();
     }
@@ -584,7 +601,7 @@ class Mascota : Window
     static void Main(string[] args)
     {
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;   // sin GPU: el driver pesaría cientos de MB
-        Arte.Suave = Ajustes.Suave;
+        Arte.CambiarEstilo(Ajustes.Estilo);
         try { Arte.Dpi = Win.GetDpiForSystem() / 96.0; } catch { }
         if (args.Length > 0 && args[0] == "--vista") { Vista.Generar(); return; }
         if (args.Length > 0 && args[0] == "--prueba") { Vista.ProbarBatalla(); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
@@ -1761,13 +1778,13 @@ class Mascota : Window
     public void AbrirNombre() { AbrirVentana(new PonerNombre(D, CambiarNombre)); }
     public void AbrirAjustes() { AbrirVentana(new AjustesVentana(this)); }
     // Suave o pixel: se ve al momento (los cuadros se vuelven a armar con el estilo nuevo).
-    public void CambiarEstilo(bool suave)
+    public void CambiarEstilo(string estilo)
     {
-        Ajustes.Suave = suave; Ajustes.Guardar();
-        Arte.CambiarEstilo(suave);
+        Ajustes.Estilo = estilo; Ajustes.Guardar();
+        Arte.CambiarEstilo(estilo);
         Arte.Escalar(img); Arte.Escalar(accesorio);
         Animar();
-        Log("estilo: " + (suave ? "suave" : "pixel"));
+        Log("estilo: " + estilo);
     }
     public void CambiarNombre(string nombre)
     {
@@ -4617,7 +4634,7 @@ static class Ajustes
     public static int Record;             // mejor puntaje de la carrera
     public static bool Frases = true;     // te dice frases de ánimo de vez en cuando
     public static bool Correr = true;     // a ratos corre sola en el muelle
-    public static bool Suave = true;      // estilo de dibujo: suave (redondeado) o pixel
+    public static string Estilo = "hd";   // estilo de dibujo: hd (más detalle), suave (redondeado) o pixel
     public static int Opacidad = 100;     // 30 a 100 %: qué tanto se ve (la mascota, sus cacas y las peleas)
     public static double Alfa { get { return Opacidad / 100.0; } }
     static string Ruta { get { return Path.Combine(Mascota.Dir, "ajustes.txt"); } }
@@ -4638,7 +4655,7 @@ static class Ajustes
                 else if (k == "record" && int.TryParse(v, out n) && n >= 0) Record = n;
                 else if (k == "correr") Correr = v != "no";
                 else if (k == "frases") Frases = v != "no";
-                else if (k == "estilo") Suave = v != "pixel";
+                else if (k == "estilo" && (v == "hd" || v == "suave" || v == "pixel")) Estilo = v;
                 else if (k == "opacidad" && int.TryParse(v, out n) && n >= 30 && n <= 100) Opacidad = n;
             }
         }
@@ -4647,7 +4664,7 @@ static class Ajustes
 
     public static void Guardar()
     {
-        try { File.WriteAllLines(Ruta, new[] { "# Ajustes de Pixbeast. Se cambian desde su ícono junto al reloj.", "peleas=" + (Peleas ? "si" : "no"), "tamano=" + Tamano, "record=" + Record, "correr=" + (Correr ? "si" : "no"), "frases=" + (Frases ? "si" : "no"), "opacidad=" + Opacidad, "estilo=" + (Suave ? "suave" : "pixel") }); }
+        try { File.WriteAllLines(Ruta, new[] { "# Ajustes de Pixbeast. Se cambian desde su ícono junto al reloj.", "peleas=" + (Peleas ? "si" : "no"), "tamano=" + Tamano, "record=" + Record, "correr=" + (Correr ? "si" : "no"), "frases=" + (Frases ? "si" : "no"), "opacidad=" + Opacidad, "estilo=" + Estilo }); }
         catch (Exception ex) { Mascota.Log("error: no pude guardar ajustes: " + ex.Message); }
     }
 
@@ -4976,7 +4993,9 @@ class AjustesVentana : Window
         op(Arte.IPelota, "Carreras solas: " + (Ajustes.Correr ? "Sí" : "No"), true, () => { Ajustes.Correr = !Ajustes.Correr; Ajustes.Guardar(); });
 
         sp.Children.Add(Ventanas.Seccion("CÓMO SE VE"));
-        op(Arte.IBrillo, "Estilo: " + (Ajustes.Suave ? "Suave" : "Pixel"), true, () => m.CambiarEstilo(!Ajustes.Suave));
+        string[] estilos = { "hd", "suave", "pixel" }, nombres = { "HD", "Suave", "Pixel" };
+        int ie = Math.Max(0, Array.IndexOf(estilos, Ajustes.Estilo));
+        op(Arte.IBrillo, "Estilo: " + nombres[ie], true, () => m.CambiarEstilo(estilos[(ie + 1) % 3]));
         string[] tam = { "", "", "Chica", "Normal", "Grande", "Grande+", "Gigante" };
         sp.Children.Add(Deslizador(Arte.IBascula, 2, 6, Ajustes.Tamano, v => "Tamaño: " + tam[v], v => { if (v != Ajustes.Tamano) m.CambiarTamano(v); }));
         // Transparencia de 0 a 70 % (opacidad de 100 a 30 %): más bloques llenos = más transparente.

@@ -37,6 +37,11 @@ Copy-Item $exe (Join-Path $carpeta 'Pixbeast.exe')          # se renombra a Pixb
 foreach ($f in $sueltos) { Copy-Item (Join-Path $dir $f) $carpeta }
 New-Item -ItemType Directory (Join-Path $carpeta 'sprites') | Out-Null
 Copy-Item (Join-Path $dir 'sprites\*.png') (Join-Path $carpeta 'sprites')   # solo los PNG
+# Criaturas en alta definición (estilo HD). Si faltan, el juego usa sprites\.
+if (Test-Path (Join-Path $dir 'sprites_hd')) {
+    New-Item -ItemType Directory (Join-Path $carpeta 'sprites_hd') | Out-Null
+    Copy-Item (Join-Path $dir 'sprites_hd\*.png') (Join-Path $carpeta 'sprites_hd')
+}
 
 # El LEEME.txt sale de la plantilla con la versión puesta. Va en UTF-8 con BOM y fin de línea
 # de Windows, para que el Bloc de notas muestre bien los acentos.

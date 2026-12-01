@@ -90,9 +90,9 @@ Pixbeast tiene su ícono en la bandeja (la flecha junto al reloj), con la figura
 
 ### Ajustes
 
-Arriba, cómo se ven las criaturas con el estilo **Pixel**; abajo, con el estilo **Suave** (el que viene por defecto). Los dos usan el mismo arte:
+De arriba abajo, las mismas criaturas con los estilos **Pixel**, **Suave** y **HD** (el que viene por defecto):
 
-<img src="docs/capturas/estilos.png" alt="Seis criaturas con el estilo Pixel arriba y con el estilo Suave abajo" width="864">
+<img src="docs/capturas/estilos.png" alt="Seis criaturas con los estilos Pixel, Suave y HD" width="864">
 
 <img src="docs/capturas/ajustes.png" alt="Ventana de ajustes con interruptores y los deslizadores de Tamaño y Transparencia" width="314">
 
@@ -101,7 +101,7 @@ Arriba, cómo se ven las criaturas con el estilo **Pixel**; abajo, con el estilo
 | Peleas al azar | Sí / No: si llegan salvajes solas |
 | Frases de ánimo | Sí / No: si te dice frases de ánimo sola |
 | Carreras solas | Sí / No: si a ratos corre o vuela por su cuenta |
-| Estilo | Suave (por defecto) o Pixel. Suave redondea las escaleras de píxeles y suaviza la orilla de las criaturas; Pixel las deja como en un juego de 16 bits. Cambia al momento |
+| Estilo | **HD** (por defecto): las criaturas con todo el detalle de su dibujo original. **Suave**: el sprite de 32×32 con las escaleras de píxeles redondeadas. **Pixel**: como un juego de 16 bits. Cambia al momento |
 | Tamaño | Deslizador: Chica, Normal, Grande, Grande+ o Gigante. Cambia al momento, también en una pelea. Si estaba corriendo o volando, termina la carrera (si iba arriba, cae) |
 | Transparencia | Deslizador de 0 a 70 %. Se aplica al momento a la mascota, sus popós y la pelea en curso |
 | Iniciar con Windows | Sí / No (solo renombra el acceso de la carpeta Inicio) |
@@ -317,6 +317,7 @@ Los dos scripts cierran solo la Pixbeast que corre desde su propia carpeta: prim
 | `arte\` | Las hojas originales (1024 px) de cada criatura, efecto y arena |
 | `arte\registros\` | Los prompts y las revisiones de cada hoja generada (Pixbeast no los lee) |
 | `sprites\` | Los sprites a tamaño real (32×32 por cuadro) que usa el programa |
+| `sprites_hd\` | Las criaturas con el doble de detalle (64×64 por cuadro) para el estilo HD. Las arma `herramientas\preparar_hd.py` a partir de las imágenes originales de Codex |
 | `prompts_codex.md` | La guía para crear criaturas, con los prompts de cada hoja |
 | `herramientas\` | Scripts para medir la memoria y revisar las hojas de pelea |
 | `docs\capturas\` | Las imágenes de este README |
@@ -329,6 +330,6 @@ Al compilar y jugar se crean también `Pixbeast_nueva.exe`, `vista\`, `dist\` y 
 ## Licencia y créditos
 
 - **Código** (`Mascota.cs`, scripts `.ps1` y `.py`): [MIT](LICENSE).
-- **Arte** (`arte\`, `sprites\` y `mascota.ico`): [CC BY 4.0](LICENSE-ARTE.md). Puedes usarlo y modificarlo dando crédito.
+- **Arte** (`arte\`, `sprites\`, `sprites_hd\` y `mascota.ico`): [CC BY 4.0](LICENSE-ARTE.md). Puedes usarlo y modificarlo dando crédito.
 
 Pixbeast es un proyecto de **amper217**. Las criaturas son diseños originales del proyecto; las imágenes se generaron con el generador de imágenes de ChatGPT/Codex (OpenAI) a partir de los prompts originales que vienen en [prompts_codex.md](prompts_codex.md) y en `arte\registros\`.

@@ -7,6 +7,7 @@ El texto legal completo está en <https://creativecommons.org/licenses/by/4.0/le
 **Qué cubre:**
 - la carpeta `arte\` (hojas originales de 1024 px);
 - la carpeta `sprites\` (las hojas ya reducidas que usa el programa);
+- la carpeta `sprites_hd\` (las criaturas con más detalle del estilo HD);
 - `mascota.ico`.
 
 El código (`Mascota.cs`, los `.ps1` y los `.py`) va aparte, con la licencia MIT de `LICENSE`.

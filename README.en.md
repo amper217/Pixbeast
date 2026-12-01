@@ -92,9 +92,9 @@ Pixbeast has its icon in the system tray (the arrow next to the clock), showing 
 
 ### Settings
 
-Top row: the creatures in **Pixel** style; bottom row: in **Suave** (Smooth) style, the default. Both use the same art:
+Top to bottom, the same creatures in the **Pixel**, **Suave** (Smooth) and **HD** styles (HD is the default):
 
-<img src="docs/capturas/estilos.png" alt="Six creatures in Pixel style on top and in Smooth style below" width="864">
+<img src="docs/capturas/estilos.png" alt="Six creatures in the Pixel, Smooth and HD styles" width="864">
 
 <img src="docs/capturas/ajustes.png" alt="The settings window with toggles and the Tamaño (Size) and Transparencia (Transparency) sliders" width="314">
 
@@ -103,7 +103,7 @@ Top row: the creatures in **Pixel** style; bottom row: in **Suave** (Smooth) sty
 | Peleas al azar (Random fights) | Sí / No (Yes / No): whether wild creatures show up on their own |
 | Frases de ánimo (Encouraging phrases) | Sí / No: whether it says encouraging phrases on its own |
 | Carreras solas (Solo races) | Sí / No: whether it runs or flies on its own from time to time |
-| Estilo (Style) | Suave (Smooth, the default) or Pixel. Smooth rounds off the pixel staircases and softens the creatures' outlines; Pixel keeps them like a 16-bit game. Changes instantly |
+| Estilo (Style) | **HD** (the default): the creatures with all the detail of their original drawing. **Suave** (Smooth): the 32×32 sprite with its pixel staircases rounded off. **Pixel**: like a 16-bit game. Changes instantly |
 | Tamaño (Size) | Slider: Chica, Normal, Grande, Grande+ or Gigante (Small, Normal, Large, Large+ or Giant). Changes instantly, even during a fight. If it was running or flying, the race ends (if it was up in the air, it falls) |
 | Transparencia (Transparency) | Slider from 0 to 70 %. Applies instantly to the pet, its poops and any fight in progress |
 | Iniciar con Windows (Start with Windows) | Sí / No (it only renames the shortcut in the Startup folder) |
@@ -319,6 +319,7 @@ Both scripts close only the Pixbeast running from their own folder: first they a
 | `arte\` | The original sheets (1024 px) for every creature, effect and arena |
 | `arte\registros\` | The prompts and reviews for each generated sheet (Pixbeast doesn't read them) |
 | `sprites\` | The real-size sprites (32×32 per frame) the program uses |
+| `sprites_hd\` | The creatures with twice the detail (64×64 per frame) for the HD style. Built by `herramientas\preparar_hd.py` from the original Codex images |
 | `prompts_codex.md` | The guide for creating creatures, with the prompts for every sheet |
 | `herramientas\` | Scripts to measure memory and review the fight sheets |
 | `docs\capturas\` | The images in this README |
@@ -331,6 +332,6 @@ Building and playing also creates `Pixbeast_nueva.exe`, `vista\`, `dist\` and yo
 ## License and credits
 
 - **Code** (`Mascota.cs`, `.ps1` and `.py` scripts): [MIT](LICENSE).
-- **Art** (`arte\`, `sprites\` and `mascota.ico`): [CC BY 4.0](LICENSE-ARTE.md). You can use and modify it as long as you give credit.
+- **Art** (`arte\`, `sprites\`, `sprites_hd\` and `mascota.ico`): [CC BY 4.0](LICENSE-ARTE.md). You can use and modify it as long as you give credit.
 
 Pixbeast is a project by **amper217**. The creatures are original designs made for the project; the images were generated with the ChatGPT/Codex (OpenAI) image generator from the original prompts found in [prompts_codex.md](prompts_codex.md) and in `arte\registros\`.
