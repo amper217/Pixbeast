@@ -160,12 +160,12 @@ Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carre
 - Cada vez va más rápido. El récord se guarda en `ajustes.txt`.
 - De día el cielo es azul; de 8 pm a 7 am, de noche con estrellas.
 - Al salir le sube el ánimo y le gasta energía según cuánto corrió. Necesita estar despierta, sana y con 10 de energía.
-- Las que tienen hoja `_correr` (Dracoryx, Aurodrake, Corálix, Truenox y Silvacorn) tienen su animación de carrera; las demás usan sus cuadros de caminar, brincar y agacharse.
+- Desde el adulto, todas tienen hoja `_correr` con su animación de carrera; los bebés y niños usan sus cuadros de caminar, brincar y agacharse.
 
 **Carreras solas.** A ratos (más o menos cada 2-3 minutos que está sin hacer nada) se pone a correr por su cuenta. Hay dos, y sale una al azar:
 
 - **En el muelle** (la barra de tareas): primero corre a su lugar, a la izquierda (al 30 % de la pantalla), y ahí corre mirando a la derecha. Del lado derecho le aparecen de 5 a 10 obstáculos (pinos, arbustos, rocas, troncos; sin pájaros) que se deslizan hacia ella, y ella sola calcula el brinco: normal, alto o, para el pino grande, **volando** si su especie vuela. De vez en cuando se tropieza con uno.
-- **En las nubes** (solo las que vuelan: Dracoryx, Aurodrake, Corálix, Truenox y Silvacorn): despega y vuela en diagonal hasta la franja de arriba de la pantalla, a la izquierda. Por el borde derecho entran pájaros, rocas, bolas de fuego, nubes de tormenta y bolas eléctricas, y ella los esquiva cambiando entre 3 carriles. Al final baja al muelle.
+- **En las nubes** (todas desde el adulto, cada una a su manera: alas, olas, nubes, hojas o chispas): despega y vuela en diagonal hasta la franja de arriba de la pantalla, a la izquierda. Por el borde derecho entran pájaros, rocas, bolas de fuego, nubes de tormenta y bolas eléctricas, y ella los esquiva cambiando entre 3 carriles. Al final baja al muelle.
 - Nunca se cruza con las peleas: no empieza si hay una pelea, y una salvaje no llega mientras corre. Si pides un **Duelo**, deja de correr primero.
 - Se detiene si la cargas, si abres su menú (si iba en el aire, cae) o con un juego a pantalla completa.
 - Todo crece con el tamaño: en Gigante los obstáculos, los brincos y la velocidad son proporcionales.
@@ -173,7 +173,7 @@ Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carre
 
 ### Peleas en el escritorio
 
-Más o menos una vez por hora (de día y si estás en la PC) llega volando una criatura salvaje. Si tu mascota tiene hojas de pelea (hoy: Dracoryx, Aurodrake, Corálix, Truenox y Silvacorn), sale a pelear ella; si no, miras cómo pelean dos salvajes. También puedes llamarla con **Duelo aéreo**.
+Más o menos una vez por hora (de día y si estás en la PC) llega volando una criatura salvaje. Si tu mascota tiene hojas de pelea (todas desde el adulto: las 20 formas adultas, perfectas y definitivas), sale a pelear ella; si no, miras cómo pelean dos salvajes. También puedes llamarla con **Duelo aéreo**.
 
 ![Animación del choque cuerpo a cuerpo entre Dracoryx y Corálix](docs/capturas/pelea.gif)
 
