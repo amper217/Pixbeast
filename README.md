@@ -310,7 +310,7 @@ Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la mem
 
 ## Crear criaturas
 
-¿Quieres rehacer una criatura o agregar una nueva? La guía [Cómo crear criaturas para Pixbeast](prompts_codex.md) explica el formato de las hojas de sprites, el flujo completo (generar la imagen, guardarla en `arte\`, compilar con `-Sprites`) y trae los prompts de cada hoja.
+¿Quieres rehacer una criatura o agregar una nueva? La guía [Cómo crear criaturas para Pixbeast](prompts_codex.md) explica el formato de las hojas de sprites, el flujo completo (generar la imagen, guardarla en `arte\`, compilar con `-Sprites`, armar la versión HD) y trae los prompts de cada hoja. También está en PDF: [Guia_crear_criaturas_Pixbeast.pdf](docs/Guia_crear_criaturas_Pixbeast.pdf).
 
 **Hojas opcionales por especie:** `<especie>_reposo.png` (sentada, bostezo, estirarse, baile ×2, colgando, aplastada) y `<especie>_acciones.png` (comer ×2, agazaparse, salto, estornudo, saludo, enojo, susto). Si una falta, esa especie usa sus cuadros normales. Una especie entra a las peleas en el escritorio en cuanto tiene sus hojas `_vuelo`, `_punos`, `_recibir`, `_combate` y `_danio`.
 

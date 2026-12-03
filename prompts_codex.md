@@ -23,7 +23,14 @@ Las hojas extra que también viven en `arte\` (por ejemplo `*_reposo`, `*_accion
    ```
 
    Esto corre `preparar_arte.py`, regenera `sprites\`, compila `Pixbeast_nueva.exe` y deja vistas previas en `vista\`.
-4. **Si es una especie nueva**, agrégala en `Mascota.cs` (ver "Especies nuevas" más abajo).
+4. **Arma su versión HD** (el estilo que el juego usa por defecto). Guarda también la imagen original, tal como salió del generador y antes de escalarla, en una carpeta aparte con el mismo nombre (por ejemplo `originales\brasa_2_brasito.png`), y corre:
+
+   ```
+   python herramientas\preparar_hd.py --extra originales brasa_2_brasito
+   ```
+
+   Esto escribe su hoja de 64×64 por cuadro en `sprites_hd\`. Sin el original, usa la de `sprites\` al doble y en HD se verá igual que en Pixel. Para rehacer una hoja HD que ya existe, agrega `--forzar`.
+5. **Si es una especie nueva**, agrégala en `Mascota.cs` (ver "Especies nuevas" más abajo).
 
 Las hojas que todavía no existan no rompen nada: el juego sigue usando los sprites que ya están en `sprites\`.
 

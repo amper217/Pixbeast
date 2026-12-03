@@ -312,7 +312,7 @@ It collects recent .NET garbage every ~2 s (otherwise .NET lets it grow and the 
 
 ## Creating creatures
 
-Want to redo a creature or add a new one? The guide [Cómo crear criaturas para Pixbeast](prompts_codex.md) (How to create creatures for Pixbeast, in Spanish) explains the sprite sheet format and the full workflow (generate the image, save it in `arte\`, build with `-Sprites`), and includes the prompts for every sheet.
+Want to redo a creature or add a new one? The guide [Cómo crear criaturas para Pixbeast](prompts_codex.md) (How to create creatures for Pixbeast, in Spanish) explains the sprite sheet format and the full workflow (generate the image, save it in `arte\`, build with `-Sprites`, make the HD version), and includes the prompts for every sheet. Also available as a PDF: [Guia_crear_criaturas_Pixbeast.pdf](docs/Guia_crear_criaturas_Pixbeast.pdf).
 
 **Optional sheets per species:** `<species>_reposo.png` (sitting, yawning, stretching, dancing ×2, hanging, squashed) and `<species>_acciones.png` (eating ×2, crouching, jumping, sneezing, waving, angry, scared). If one is missing, that species uses its normal frames. A species joins the desktop fights as soon as it has its `_vuelo`, `_punos`, `_recibir`, `_combate` and `_danio` sheets.
 
