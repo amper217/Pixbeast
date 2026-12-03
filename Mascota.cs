@@ -22,8 +22,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.17.0.0")]
-[assembly: AssemblyFileVersion("4.17.0.0")]
+[assembly: AssemblyVersion("4.18.0.0")]
+[assembly: AssemblyFileVersion("4.18.0.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -802,6 +802,8 @@ class Mascota : Window
             burbuja.Visibility = Visibility.Collapsed;
         };
         img.MouseLeftButtonUp += (s, e) => { bool clic = apretado && !arrastrando; Soltar(); if (clic) AbrirMenu(); };
+        // Clic derecho mientras corre o vuela sola = que pare (si iba arriba, baja).
+        img.MouseRightButtonUp += (s, e) => { if (estado == Estado.Corriendo) { e.Handled = true; DetenerCarrera("clic derecho"); } };
         img.LostMouseCapture += (s, e) => { if (arrastrando) Soltar(); apretado = false; };
         // Pasarle el mouse por encima = cariño.
         img.MouseEnter += (s, e) =>
@@ -1758,7 +1760,8 @@ class Mascota : Window
             pe.CambiarEscala(2);
             var zona = (Rect)typeof(PeleaEscritorio).GetField("wa", bf).GetValue(pe);
             ok(Math.Abs(zona.Width - pe.A.Zona.Width) < 0.5, "cambiar el tamaño a media pelea actualiza el área de la pelea");
-            pe.Terminar(true);
+            pe.Cortar("prueba");
+            ok(PeleaEscritorio.Actual == null && pe.Terminada, "cortar la pelea (clic derecho) la termina");
 
             m.D = new Datos { Id = "brasa_3_dracoryx", Energia = 100 }; m.D.Anotar(m.D.Id);
             string vuelo = m.CorrerEnMuelle(true, 1);
@@ -1766,6 +1769,12 @@ class Mascota : Window
             int nubes = m.nubesMuelle.Count;
             m.MenuAbierto = true; m.Animar();
             ok(vuelo == null && nubes > 0 && m.nubesMuelle.Count == 0 && m.obsMuelle.Count == 0, "interrumpir un vuelo limpia las nubes (" + nubes + " antes)");
+            m.MenuAbierto = false; m.estado = Estado.Quieto; m.altura = 0;
+            string tierra = m.CorrerEnMuelle(true, 0);
+            for (int i = 0; i < 3; i++) m.Animar();
+            bool corria = m.estado == Estado.Corriendo;
+            m.DetenerCarrera("prueba");
+            ok(tierra == null && corria && m.estado != Estado.Corriendo && m.obsMuelle.Count == 0, "detener la carrera (clic derecho) la para y limpia los obstáculos (" + (tierra ?? "ok") + ", corría " + corria + ", estado " + m.estado + ")");
         }
         catch (Exception ex) { Fallas++; r.Add("FALLA la prueba tronó: " + ex.GetType().Name + ": " + ex.Message); }
         File.WriteAllLines(Path.Combine(Dir, "prueba_datos.txt"), r.ToArray());
@@ -2091,6 +2100,14 @@ class Mascota : Window
     // ------------------------------------------------------------ carreras solas: en el muelle y en las nubes
     // Tierra: corre en su lugar mirando a la derecha; los obstáculos llegan deslizándose desde la derecha y ella
     // los brinca (o los vuela, si su especie vuela). Aire: sube a las nubes y esquiva cambiando entre 3 carriles.
+    public void DetenerCarrera(string por)
+    {
+        if (estado != Estado.Corriendo) return;
+        Log("carrera sola: detenida por " + por);
+        if (altura > 0) { estado = Estado.Cayendo; vy = 0; }
+        TerminarMuelle(false);
+    }
+
     public bool PuedeVolar { get { return D.Esp.Etapa > 0 && Arte.Tiene(D.Id + "_vuelo"); } }
 
     // modo: -1 al azar, 0 tierra, 1 aire.
@@ -3903,6 +3920,9 @@ class PeleaEscritorio
             var yo = f;
             // Clic sobre un luchador = le das un zape (a la salvaje; o a cualquiera si solo miras).
             f.MouseLeftButtonDown += (s, e) => Zape(yo);
+            // Clic derecho = basta: termina la pelea sin ganador ni perdedor.
+            f.MouseRightButtonUp += (s, e) => { e.Handled = true; Cortar("clic derecho"); };
+            f.ToolTip = "Clic derecho: terminar la pelea";
         }
         guion = Guion().GetEnumerator();
         Actual = this;
@@ -3957,6 +3977,14 @@ class PeleaEscritorio
             if (!SinVentanas) { if (!A.IsVisible) A.Show(); if (!B.IsVisible) B.Show(); }
         }
         catch (Exception ex) { Mascota.Log("error pelea: " + ex.Message + " @ " + ex.StackTrace); Terminar(true); }
+    }
+
+    // La cortaste tú (clic derecho, o apagaste las peleas en Ajustes): nadie gana ni pierde.
+    public void Cortar(string por)
+    {
+        if (Terminada) return;
+        Mascota.Log("pelea en el escritorio: cortada por " + por);
+        Terminar(true);
     }
 
     public void Terminar(bool abortada)
@@ -5040,9 +5068,17 @@ class AjustesVentana : Window
             sp.Children.Add(MenuMascota.Opcion(icono, texto, activo, () => { accion(); Armar(); }, this));
 
         sp.Children.Add(Ventanas.Seccion("QUÉ HACE SOLA"));
-        op(Arte.IEspada, "Peleas al azar: " + (Ajustes.Peleas ? "Sí" : "No"), true, () => { Ajustes.Peleas = !Ajustes.Peleas; Ajustes.Guardar(); });
+        op(Arte.IEspada, "Peleas al azar: " + (Ajustes.Peleas ? "Sí" : "No"), true, () =>
+        {
+            Ajustes.Peleas = !Ajustes.Peleas; Ajustes.Guardar();
+            if (!Ajustes.Peleas && PeleaEscritorio.Actual != null) PeleaEscritorio.Actual.Cortar("Ajustes");
+        });
         op(Arte.INota, "Frases de ánimo: " + (Ajustes.Frases ? "Sí" : "No"), true, () => { Ajustes.Frases = !Ajustes.Frases; Ajustes.Guardar(); });
-        op(Arte.IPelota, "Carreras solas: " + (Ajustes.Correr ? "Sí" : "No"), true, () => { Ajustes.Correr = !Ajustes.Correr; Ajustes.Guardar(); });
+        op(Arte.IPelota, "Carreras solas: " + (Ajustes.Correr ? "Sí" : "No"), true, () =>
+        {
+            Ajustes.Correr = !Ajustes.Correr; Ajustes.Guardar();
+            if (!Ajustes.Correr) m.DetenerCarrera("Ajustes");
+        });
 
         sp.Children.Add(Ventanas.Seccion("CÓMO SE VE"));
         string[] estilos = { "hd", "suave", "pixel" }, nombres = { "HD", "Suave", "Pixel" };

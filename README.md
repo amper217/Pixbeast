@@ -175,9 +175,9 @@ Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carre
 - **En el muelle** (la barra de tareas): primero corre a su lugar, a la izquierda (al 30 % de la pantalla), y ahí corre mirando a la derecha. Del lado derecho le aparecen de 5 a 10 obstáculos (pinos, arbustos, rocas, troncos; sin pájaros) que se deslizan hacia ella, y ella sola calcula el brinco: normal, alto o, para el pino grande, **volando** si su especie vuela. De vez en cuando se tropieza con uno.
 - **En las nubes** (todas desde el adulto, cada una a su manera: alas, olas, nubes, hojas o chispas): despega y vuela en diagonal hasta la franja de arriba de la pantalla, a la izquierda. Por el borde derecho entran pájaros, rocas, bolas de fuego, nubes de tormenta y bolas eléctricas, y ella los esquiva cambiando entre 3 carriles. Al final baja al muelle.
 - Nunca se cruza con las peleas: no empieza si hay una pelea, y una salvaje no llega mientras corre. Si pides un **Duelo**, deja de correr primero.
-- Se detiene si la cargas, si abres su menú (si iba en el aire, cae) o con un juego a pantalla completa.
+- Se detiene con **clic derecho sobre tu mascota**, si la cargas, si abres su menú (si iba en el aire, cae) o con un juego a pantalla completa.
 - Todo crece con el tamaño: en Gigante los obstáculos, los brincos y la velocidad son proporcionales.
-- Se apagan en **Ajustes** ("Carreras solas").
+- Se apagan en **Ajustes** ("Carreras solas"); si una va en curso, también se detiene.
 
 ### Peleas en el escritorio
 
@@ -191,6 +191,7 @@ Más o menos una vez por hora (de día y si estás en la PC) llega volando una c
 - Al final el perdedor queda noqueado con estrellitas, el ganador festeja y se dan la mano. La salvaje se va volando.
 - Si pelea la tuya, cuenta como batalla: ganar da XP y victoria; perder baja ánimo y energía. La ventaja elemental también cuenta.
 - **Haz clic en la salvaje** para darle un zape (o en cualquiera, si solo miras).
+- **Clic derecho sobre cualquier luchador** termina la pelea al momento, sin ganador ni perdedor. Apagar "Peleas al azar" en **Ajustes** también termina la que esté en curso.
 - Un juego o video a pantalla completa corta la pelea al instante.
 
 ### Batallas por turnos y ataques

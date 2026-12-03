@@ -70,11 +70,16 @@ Luego vuelve a correr instalar_mascota.ps1.
 CÓMO SE JUEGA
 -------------
 
-- Haz clic en la mascota para abrir su menú: comer, jugar, batalla,
-  limpiar, curar, dormir, colección, ataques y más.
+- Haz clic en la mascota para abrir su menú: comer, golosina, jugar,
+  dormir, batalla, duelo aéreo, carrera y colección. Para ponerle nombre,
+  haz clic en su nombre, arriba del menú.
 - Junto al reloj (en la flecha de la barra de tareas) está su ícono, con
-  la figura de tu especie. Ahí cambias el tamaño y la transparencia,
-  apagas las peleas o carreras solas, y la ocultas o la apagas.
+  la figura de tu especie: abre su menú, la oculta, la apaga y abre
+  Ajustes. En Ajustes cambias el estilo (HD, Suave o Pixel), el tamaño y
+  la transparencia, y apagas las peleas, frases o carreras que hace sola.
+- Para terminar una pelea en el escritorio: clic derecho sobre cualquiera
+  de los luchadores. Para que deje de correr o volar sola: clic derecho
+  sobre tu mascota.
 - Si la ocultas o la apagas, búscala como "Pixbeast" en el menú Inicio.
 
 
@@ -84,7 +89,7 @@ DÓNDE SE GUARDA TU PARTIDA
 Todo queda en la carpeta de Pixbeast:
 
 - mascota.txt       la mascota en pantalla (se guarda cada minuto)
-- mascota.txt.bak   una copia de respaldo cada 6 horas
+- mascota.txt.bak   copias de respaldo cada 6 horas (también .bak2)
 - reserva\          las demás mascotas de tu equipo; en reserva\liberadas\
                     quedan las que liberaste, por si te arrepientes
 - ajustes.txt       tamaño, transparencia, récord de la carrera y opciones

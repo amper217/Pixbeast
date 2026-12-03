@@ -177,9 +177,9 @@ A minigame like Chrome's offline dinosaur game, starring your pet. Open it with 
 - **On the dock** (the taskbar): first it runs to its spot on the left (at 30 % of the screen), and runs there facing right. From the right side, 5 to 10 obstacles (pine trees, bushes, rocks, logs; no birds) slide toward it, and it works out the jump by itself: normal, high or, for the big pine tree, **flying** if its species can fly. Every now and then it trips over one.
 - **In the clouds** (every one from the adult stage on, each in its own way: wings, waves, clouds, leaves or sparks): it takes off and flies diagonally up to the top strip of the screen, on the left. Birds, rocks, fireballs, storm clouds and electric balls come in from the right edge, and it dodges them by switching between 3 lanes. At the end it lands back on the dock.
 - It never overlaps with fights: it won't start if there's a fight, and a wild creature won't show up while it's running. If you ask for a **Duelo**, it stops running first.
-- It stops if you pick it up, if you open its menu (if it was in the air, it falls) or when a game is in full screen.
+- It stops when you **right-click your pet**, if you pick it up, if you open its menu (if it was in the air, it falls) or when a game is in full screen.
 - Everything scales with its size: at Gigante, the obstacles, the jumps and the speed are all proportional.
-- You can turn them off in **Ajustes** (Settings), "Carreras solas".
+- You can turn them off in **Ajustes** (Settings), "Carreras solas"; if one is running, it stops too.
 
 ### Desktop fights
 
@@ -193,6 +193,7 @@ Roughly once an hour (during the day and if you're at the PC) a wild creature fl
 - At the end the loser is knocked out with little stars, the winner celebrates and they shake hands. The wild one flies away.
 - If your pet is the one fighting, it counts as a battle: winning gives XP and a victory; losing lowers mood and energy. Elemental advantage also counts.
 - **Click the wild one** to give it a smack (or either one, if you're only watching).
+- **Right-click either fighter** to end the fight right away, with no winner or loser. Turning off "Peleas al azar" (Random fights) in **Ajustes** also ends the one in progress.
 - A game or video in full screen ends the fight instantly.
 
 ### Turn-based battles and attacks
