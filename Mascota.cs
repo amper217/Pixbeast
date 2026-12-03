@@ -18,12 +18,17 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using System.Reflection;
+using System.Net;
+using System.Text;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.18.0.0")]
-[assembly: AssemblyFileVersion("4.18.0.0")]
+[assembly: AssemblyVersion("4.19.0.0")]
+[assembly: AssemblyFileVersion("4.19.0.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -624,6 +629,8 @@ class Mascota : Window
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;   // sin GPU: el driver pesaría cientos de MB
         Arte.CambiarEstilo(Ajustes.Estilo);
         try { Arte.Dpi = Win.GetDpiForSystem() / 96.0; } catch { }
+        Actualizada = args.Length > 0 && args[0] == "--actualizada";
+        if (args.Length > 0 && args[0] == "--buscar-actualizacion") { File.WriteAllText(Path.Combine(Dir, "prueba_actualizacion.txt"), Actualizador.Buscar(false) + "\r\n"); return; }
         if (args.Length > 0 && args[0] == "--vista") { Vista.Generar(); return; }
         if (args.Length > 0 && args[0] == "--prueba") { Vista.ProbarBatalla(); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
         if (args.Length > 0 && args[0] == "--prueba-datos") { ProbarDatos(); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
@@ -674,6 +681,13 @@ class Mascota : Window
         var ventana = new Mascota();
         app.SessionEnding += (s, e) => ventana.Guardar();   // apagar o cerrar sesión
         app.Run(ventana);
+        if (Actualizador.Reiniciar)
+        {
+            // Suelta el seguro de una sola copia y abre la versión nueva (ya quedó como Pixbeast.exe).
+            try { if (unico != null) { unico.ReleaseMutex(); unico.Dispose(); unico = null; } } catch { }
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(Dir, "Pixbeast.exe"), "--actualizada") { WorkingDirectory = Dir }); }
+            catch (Exception ex) { Log("error: no pude abrir la versión nueva: " + ex.Message); }
+        }
         GC.KeepAlive(unico);
     }
 
@@ -686,6 +700,7 @@ class Mascota : Window
     static bool MedirSinBandeja;
     static int MedirCarrera = -1;
     static bool MedirTamanos;
+    static bool Actualizada;                 // se abrió tras actualizarse sola
 
     // log.txt nunca pasa de ~64 KB y no se llena si un error se repite.
     public static void Log(string texto)
@@ -837,6 +852,7 @@ class Mascota : Window
             foreach (var cx in D.Cacas) CrearCaca(cx);
             Animar();
             if (origen == "nuevo") { D.Album.Clear(); eligiendo = true; Vigilar(); PedirHuevo(false); }
+            else if (Actualizada) Decir("¡Me actualicé a la " + Actualizador.Actual.ToString(2) + "!", 90);
             else if (D.Esp.Etapa == 0) Decir("¡Un huevo!", 60);
             Log(string.Format("inicio {0} nivel {1} (datos: {2})", D.Id, D.Nivel, origen));
             if (!MedirSinBandeja) try { bandeja = new Bandeja(this); } catch (Exception ex) { Log("error: sin ícono en la bandeja: " + ex.Message); }
@@ -1005,6 +1021,28 @@ class Mascota : Window
         if (Ajustes.Peleas && !ausente && !EsDeNoche() && rnd.NextDouble() < min / 60.0) EmpezarPelea(false);
         RevisarEvolucion();
         Guardar();
+        Actualizador.Revisar(this, false);
+        if (Actualizador.Pendiente != null) InstalarActualizacion();
+    }
+
+    // Resultado de buscar: si la activaste hace un momento, te dice qué encontró; si no, solo queda en log.txt.
+    public void TrasBuscar(string res, bool ahora)
+    {
+        if (Actualizador.Pendiente != null) { if (ahora) Decir("¡Hay versión nueva! Me actualizo en un momento", 90); InstalarActualizacion(); return; }
+        if (!ahora) return;
+        Decir(res.StartsWith("al día") ? "Estoy al día" : res.StartsWith("error") ? "No pude revisar: sin internet?" : "No hay versión firmada nueva", 80);
+    }
+
+    // Instala cuando está libre (sin pelea, carrera ni ventanas abiertas) y se reinicia en la versión nueva.
+    void InstalarActualizacion()
+    {
+        if (Actualizador.Pendiente == null || EnBatalla || MenuAbierto || PeleaEscritorio.Actual != null || estado == Estado.Corriendo) return;
+        string err = Actualizador.Instalar(Actualizador.Pendiente, Dir);
+        Actualizador.Pendiente = null;
+        if (err != null) { Log("error: actualización: " + err); return; }
+        Log("actualización: instalada la " + Actualizador.VersionPendiente + "; reinicio");
+        Actualizador.Reiniciar = true;
+        Apagar();
     }
 
     static bool EsDeNoche() { int h = DateTime.Now.Hour; return h >= 23 || h < 7; }
@@ -1715,6 +1753,29 @@ class Mascota : Window
             d = Datos.Cargar(p, out o); ok(o == "principal-incompleto" && d.Nivel == 9, "si solo hay un archivo cortado, se rescata lo que tiene");
             p = Path.Combine(dir, "sin_copia.txt"); File.WriteAllText(p, "basura"); Directory.CreateDirectory(p + ".dañado");
             d = Datos.Cargar(p, out o); ok(o == "dañado" && Directory.GetFiles(dir, "sin_copia.txt.*.dañado").Length == 1, "si no se puede apartar con el nombre de siempre, usa otro");
+            using (var rsa = Actualizador.NuevoRsa())
+            {
+                rsa.KeySize.ToString();
+                string pub = rsa.ToXmlString(false);
+                var paquete = Encoding.UTF8.GetBytes("Pixbeast 9.9 de prueba");
+                var firma = rsa.SignData(paquete, "SHA256");
+                ok(Actualizador.FirmaValida(paquete, firma, pub), "una firma buena se acepta");
+                paquete[3] ^= 1;
+                ok(!Actualizador.FirmaValida(paquete, firma, pub), "un zip cambiado después de firmar se rechaza");
+                paquete[3] ^= 1;
+                using (var otra = Actualizador.NuevoRsa())
+                    ok(!Actualizador.FirmaValida(paquete, otra.SignData(paquete, "SHA256"), pub), "una firma de otra llave se rechaza");
+                ok(!Actualizador.FirmaValida(paquete, firma, ""), "sin llave pública no se acepta nada");
+            }
+            ok(Actualizador.LeerVersion("v4.19") > new Version(4, 18, 0, 0) && Actualizador.LeerVersion("basura") == null, "lee el número de versión de GitHub");
+            string inst = Path.Combine(dir, "instalada"), nueva = Path.Combine(dir, "nueva");
+            Directory.CreateDirectory(Path.Combine(nueva, "sprites")); Directory.CreateDirectory(inst);
+            File.WriteAllText(Path.Combine(inst, "Pixbeast.exe"), "vieja"); File.WriteAllText(Path.Combine(inst, "mascota.txt"), "mi partida");
+            File.WriteAllText(Path.Combine(nueva, "Pixbeast.exe"), "nueva"); File.WriteAllText(Path.Combine(nueva, "sprites", "x.png"), "png");
+            string ie = Actualizador.Instalar(nueva, inst);
+            ok(ie == null && File.ReadAllText(Path.Combine(inst, "Pixbeast.exe")) == "nueva" && File.ReadAllText(Path.Combine(inst, "Pixbeast_anterior.exe")) == "vieja"
+               && File.Exists(Path.Combine(inst, "sprites", "x.png")) && File.ReadAllText(Path.Combine(inst, "mascota.txt")) == "mi partida",
+               "instalar deja la versión nueva, guarda la anterior y no toca la partida");
             p = Path.Combine(dir, "apodo.txt"); var conApodo = new Datos { Id = "marea_3_coralix", Apodo = Datos.LimpiarApodo("  Mi\r\nbicho=lindo  muy largo de verdad ") }; conApodo.Anotar(conApodo.Id); conApodo.Guardar(p);
             d = Datos.Cargar(p, out o); ok(o == "principal" && d.Apodo == conApodo.Apodo && d.Apodo != null && d.Apodo.Length <= Datos.MaxApodo && d.Apodo.IndexOf('\n') < 0 && d.Nombre == d.Apodo, "el apodo se limpia, se guarda y se lee igual (" + d.Apodo + ")");
             ok(Datos.LimpiarApodo("   ") == null && new Datos { Id = "marea_3_coralix" }.Nombre == "Corálix", "sin apodo se llama como su especie");
@@ -4707,6 +4768,138 @@ class PeleaEscritorio
 }
 
 // ======================================================================= AJUSTES (ajustes.txt)
+// ======================================================================= ACTUALIZACIÓN AUTOMÁTICA (opcional)
+// Apagada de inicio. Si la activas en Ajustes, una vez al día le pregunta a GitHub por la versión más reciente
+// de Pixbeast (solo a github.com/amper217/Pixbeast). Únicamente instala un zip FIRMADO con la llave privada
+// del autor: la firma se revisa con la llave pública de abajo ANTES de abrir el zip. Un zip sin firma, con otra
+// firma, de otra dirección o con la llave pública vacía se ignora y se anota en log.txt.
+static class Actualizador
+{
+    public const string Repo = "amper217/Pixbeast";
+    // Llave pública del autor (la privada nunca sale de su PC). Vacía = no se instala nada.
+    public const string LlavePublica = "<RSAKeyValue><Modulus>4Yux7nVFYANTC2rWa0dzznLNqD7/TNbCjBbbCg9DcPC/zUDAsXBZaHY3KpmwGQllxN2ob9LlSV456s+rk+sRxtgXpSQaGt+CuvCqlTemZRMCyjkDaG6mWJi0zIKyUIpTV0dQJP2UssRt5/Dz9PUf3ggaEjDdXPD/+0IV4clu4XgZfC3PEiMLBLk/MGatt5yco5OO1WQnZ5LWFtrJ+9K+Hp9ps4fSsB2W/Hp8ZEpNTo297M/SE+WK5semY1kr5dpdcIhYasHioQM052i5TTkUw+WQ9aWb3QqekCJ6VT/28X8kBdgZnxew7rxIj3eNAkzSpFrzpaKcHcEnYjU8C+APBffLNFTchyoj37cZISiEttpBV3LTw3Cl6Fgwtu1MuracNBdB06LFm69pk/wDd0VXQXP1ogzCqa5YztmuPk/dgkhMQPvly2jfKO4Ya0jYmiG3bCEwJUePRK60cTaM/x9UaY8By0Oh+zttVAKj5xEhZheRU3r27dCpaA2/lY4Onop9</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
+    public static volatile string Pendiente;            // carpeta con la versión nueva ya verificada
+    public static volatile string VersionPendiente;
+    public static bool Reiniciar;                       // al cerrar, abre la versión nueva
+    static volatile bool buscando;
+
+    public static Version Actual { get { return Assembly.GetExecutingAssembly().GetName().Version; } }
+    static string ExeActual { get { return Assembly.GetExecutingAssembly().Location; } }
+
+    public static Version LeerVersion(string tag)
+    {
+        tag = (tag ?? "").Trim().TrimStart('v', 'V');
+        Version v;
+        return Version.TryParse(tag, out v) ? v : null;
+    }
+
+    // RSA de 3072 bits con SHA-256 (proveedor 24 = el que sabe SHA-256; llave temporal, no se guarda en Windows).
+    public static RSACryptoServiceProvider NuevoRsa()
+    {
+        var cp = new CspParameters(24) { Flags = CspProviderFlags.CreateEphemeralKey };
+        return new RSACryptoServiceProvider(cp);
+    }
+
+    public static bool FirmaValida(byte[] datos, byte[] firma, string llaveXml)
+    {
+        if (string.IsNullOrEmpty(llaveXml) || datos == null || firma == null) return false;
+        try
+        {
+            using (var rsa = NuevoRsa())
+            {
+                rsa.FromXmlString(llaveXml);
+                return rsa.VerifyData(datos, "SHA256", firma);
+            }
+        }
+        catch { return false; }
+    }
+
+    // Solo la copia instalada (Pixbeast.exe) se actualiza; las de prueba (Pixbeast_nueva.exe) no.
+    static bool EsInstalada { get { return string.Equals(Path.GetFileName(ExeActual), "Pixbeast.exe", StringComparison.OrdinalIgnoreCase); } }
+
+    // Se llama cada minuto: busca una vez al día, o al momento si acabas de activarla.
+    public static void Revisar(Mascota m, bool ahora)
+    {
+        if (!Ajustes.Actualizar || buscando || Pendiente != null) return;
+        if (!ahora && (DateTime.Now - Ajustes.UltimaBusqueda).TotalHours < 24) return;
+        if (!EsInstalada) { if (ahora) m.Decir("Solo se actualiza la copia instalada", 80); return; }
+        buscando = true;
+        Ajustes.UltimaBusqueda = DateTime.Now; Ajustes.Guardar();
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            string res;
+            try { res = Buscar(true); } catch (Exception ex) { res = "error: " + ex.Message; }
+            m.Dispatcher.BeginInvoke((Action)(() => { buscando = false; Mascota.Log("actualización: " + res); m.TrasBuscar(res, ahora); }));
+        });
+    }
+
+    // Pregunta a GitHub; si hay una versión más nueva, la baja, revisa su firma y la deja lista en una carpeta temporal.
+    public static string Buscar(bool preparar)
+    {
+        if (string.IsNullOrEmpty(LlavePublica)) return "sin llave pública: no se instala nada";
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        using (var wc = new WebClient())
+        {
+            wc.Headers[HttpRequestHeader.UserAgent] = "Pixbeast/" + Actual;
+            wc.Headers[HttpRequestHeader.Accept] = "application/vnd.github+json";
+            string json = wc.DownloadString("https://api.github.com/repos/" + Repo + "/releases/latest");
+            string tag = Regex.Match(json, "\"tag_name\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+            var v = LeerVersion(tag);
+            if (v == null) return "no entendí la versión publicada";
+            if (v <= Actual) return "al día (" + tag + ")";
+            string zip = null, sig = null, base_ = "https://github.com/" + Repo + "/releases/download/";
+            foreach (Match mm in Regex.Matches(json, "\"browser_download_url\"\\s*:\\s*\"([^\"]+)\""))
+            {
+                string u = mm.Groups[1].Value;
+                if (!u.StartsWith(base_, StringComparison.Ordinal)) continue;
+                if (u.EndsWith(".zip.sig", StringComparison.Ordinal)) sig = u;
+                else if (u.EndsWith(".zip", StringComparison.Ordinal)) zip = u;
+            }
+            if (zip == null || sig == null) return "la " + tag + " no trae zip firmado: no se instala";
+            if (!preparar) return "hay versión nueva: " + tag;
+            byte[] datos = wc.DownloadData(zip), firma;
+            try { firma = Convert.FromBase64String(wc.DownloadString(sig).Trim()); } catch { return "firma ilegible en la " + tag + ": no se instala"; }
+            if (!FirmaValida(datos, firma, LlavePublica)) return "FIRMA INVÁLIDA en la " + tag + ": no se instala";
+            string dir = Path.Combine(Path.GetTempPath(), "pixbeast_actualizacion_" + v);
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+            string archivo = Path.Combine(dir, "paquete.zip");
+            File.WriteAllBytes(archivo, datos);
+            ZipFile.ExtractToDirectory(archivo, Path.Combine(dir, "x"));   // no deja escribir fuera de la carpeta
+            string raiz = Path.Combine(dir, "x", "Pixbeast");
+            if (!File.Exists(Path.Combine(raiz, "Pixbeast.exe"))) return "el zip de la " + tag + " no trae Pixbeast.exe";
+            VersionPendiente = tag; Pendiente = raiz;
+            return "lista la " + tag;
+        }
+    }
+
+    // Copia la versión nueva sobre la carpeta de Pixbeast. El exe en uso no se puede pisar pero sí renombrar:
+    // queda como Pixbeast_anterior.exe (por si hay que regresar). Las partidas no se tocan (el zip no las trae).
+    public static string Instalar(string nueva, string dir)
+    {
+        string exe = Path.Combine(dir, "Pixbeast.exe"), ant = Path.Combine(dir, "Pixbeast_anterior.exe");
+        try
+        {
+            string raiz = Path.GetFullPath(nueva).TrimEnd('\\') + "\\";
+            foreach (var f in Directory.GetFiles(raiz, "*", SearchOption.AllDirectories))
+            {
+                string rel = Path.GetFullPath(f).Substring(raiz.Length);
+                if (rel.Equals("Pixbeast.exe", StringComparison.OrdinalIgnoreCase)) continue;
+                string dest = Path.GetFullPath(Path.Combine(dir, rel));
+                if (!dest.StartsWith(Path.GetFullPath(dir).TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) continue;
+                Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                File.Copy(f, dest, true);
+            }
+            if (File.Exists(ant)) File.Delete(ant);
+            if (File.Exists(exe)) File.Move(exe, ant);
+            try { File.Copy(Path.Combine(raiz, "Pixbeast.exe"), exe); }
+            catch { if (!File.Exists(exe) && File.Exists(ant)) File.Move(ant, exe); throw; }
+            return null;
+        }
+        catch (Exception ex) { return ex.Message; }
+    }
+}
+
 static class Ajustes
 {
     public static bool Peleas = true;     // llegan Pixbeasts salvajes a pelear de vez en cuando
@@ -4715,6 +4908,8 @@ static class Ajustes
     public static bool Frases = true;     // te dice frases de ánimo de vez en cuando
     public static bool Correr = true;     // a ratos corre sola en el muelle
     public static string Estilo = "hd";   // estilo de dibujo: hd (más detalle), suave (redondeado) o pixel
+    public static bool Actualizar;        // actualización automática (apagada de inicio)
+    public static DateTime UltimaBusqueda = DateTime.MinValue;
     public static int Opacidad = 100;     // 30 a 100 %: qué tanto se ve (la mascota, sus cacas y las peleas)
     public static double Alfa { get { return Opacidad / 100.0; } }
     static string Ruta { get { return Path.Combine(Mascota.Dir, "ajustes.txt"); } }
@@ -4736,6 +4931,8 @@ static class Ajustes
                 else if (k == "correr") Correr = v != "no";
                 else if (k == "frases") Frases = v != "no";
                 else if (k == "estilo" && (v == "hd" || v == "suave" || v == "pixel")) Estilo = v;
+                else if (k == "actualizar") Actualizar = v == "si";
+                else if (k == "ultimaBusqueda") { DateTime f; if (DateTime.TryParse(v, CultureInfo.InvariantCulture, DateTimeStyles.None, out f)) UltimaBusqueda = f; }
                 else if (k == "opacidad" && int.TryParse(v, out n) && n >= 30 && n <= 100) Opacidad = n;
             }
         }
@@ -4744,7 +4941,7 @@ static class Ajustes
 
     public static void Guardar()
     {
-        try { File.WriteAllLines(Ruta, new[] { "# Ajustes de Pixbeast. Se cambian desde su ícono junto al reloj.", "peleas=" + (Peleas ? "si" : "no"), "tamano=" + Tamano, "record=" + Record, "correr=" + (Correr ? "si" : "no"), "frases=" + (Frases ? "si" : "no"), "opacidad=" + Opacidad, "estilo=" + Estilo }); }
+        try { File.WriteAllLines(Ruta, new[] { "# Ajustes de Pixbeast. Se cambian desde su ícono junto al reloj.", "peleas=" + (Peleas ? "si" : "no"), "tamano=" + Tamano, "record=" + Record, "correr=" + (Correr ? "si" : "no"), "frases=" + (Frases ? "si" : "no"), "opacidad=" + Opacidad, "estilo=" + Estilo, "actualizar=" + (Actualizar ? "si" : "no"), "ultimaBusqueda=" + UltimaBusqueda.ToString("s", CultureInfo.InvariantCulture) }); }
         catch (Exception ex) { Mascota.Log("error: no pude guardar ajustes: " + ex.Message); }
     }
 
@@ -5093,6 +5290,13 @@ class AjustesVentana : Window
         sp.Children.Add(Ventanas.Seccion("WINDOWS"));
         int cw = Ajustes.ConWindows();
         op(Arte.IEstrella, "Iniciar con Windows: " + (cw == 1 ? "Sí" : "No"), cw >= 0, Ajustes.CambiarConWindows);
+        op(Arte.IRayo, "Actualizar solo: " + (Ajustes.Actualizar ? "Sí" : "No"), true, () =>
+        {
+            Ajustes.Actualizar = !Ajustes.Actualizar; Ajustes.Guardar();
+            if (Ajustes.Actualizar) Actualizador.Revisar(m, true);
+        });
+        var nota = Arte.Texto("Una vez al día busca en GitHub. Solo instala\nversiones firmadas por el autor.", 10, Ventanas.Claro);
+        nota.Margin = new Thickness(36, 0, 0, 4); sp.Children.Add(nota);
         op(Arte.ITrofeo, "Abrir su carpeta", true, () => { try { System.Diagnostics.Process.Start("explorer.exe", Mascota.Dir); } catch { } });
 
         var cerrar = MenuMascota.Opcion(-1, "Cerrar", true, Close, this);

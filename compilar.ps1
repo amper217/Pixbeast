@@ -17,6 +17,7 @@ if (-not (Test-Path "$dir\mascota.ico")) { python "$dir\hacer_icono.py" }
 
 & "$fw\csc.exe" /nologo /target:winexe /optimize+ /win32icon:"$dir\mascota.ico" /out:$out `
     /r:"$fw\WPF\PresentationFramework.dll" /r:"$fw\WPF\PresentationCore.dll" /r:"$fw\WPF\WindowsBase.dll" /r:"$fw\System.Xaml.dll" `
+    /r:"$fw\System.IO.Compression.dll" /r:"$fw\System.IO.Compression.FileSystem.dll" `
     "$dir\Mascota.cs"
 if ($LASTEXITCODE) { throw 'No compiló: revisa los errores de arriba.' }
 

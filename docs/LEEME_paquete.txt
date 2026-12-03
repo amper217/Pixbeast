@@ -77,6 +77,9 @@ CÓMO SE JUEGA
   la figura de tu especie: abre su menú, la oculta, la apaga y abre
   Ajustes. En Ajustes cambias el estilo (HD, Suave o Pixel), el tamaño y
   la transparencia, y apagas las peleas, frases o carreras que hace sola.
+  Ahí también puedes encender "Actualizar solo" (viene apagado): una vez
+  al día revisa si hay versión nueva y solo instala las que vienen
+  firmadas por el autor.
 - Para terminar una pelea en el escritorio: clic derecho sobre cualquiera
   de los luchadores. Para que deje de correr o volar sola: clic derecho
   sobre tu mascota.

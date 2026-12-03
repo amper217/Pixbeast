@@ -96,7 +96,7 @@ Top to bottom, the same creatures in the **Pixel**, **Suave** (Smooth) and **HD*
 
 <img src="docs/capturas/estilos.png" alt="Six creatures in the Pixel, Smooth and HD styles" width="864">
 
-<img src="docs/capturas/ajustes.png" alt="The settings window with toggles and the Tamaño (Size) and Transparencia (Transparency) sliders" width="314">
+<img src="docs/capturas/ajustes.png" alt="The settings window with toggles and the Tamaño (Size) and Transparencia (Transparency) sliders" width="317">
 
 | Setting | What it does |
 |---|---|
@@ -107,6 +107,7 @@ Top to bottom, the same creatures in the **Pixel**, **Suave** (Smooth) and **HD*
 | Tamaño (Size) | Slider: Chica, Normal, Grande, Grande+ or Gigante (Small, Normal, Large, Large+ or Giant). Changes instantly, even during a fight. If it was running or flying, the race ends (if it was up in the air, it falls) |
 | Transparencia (Transparency) | Slider from 0 to 70 %. Applies instantly to the pet, its poops and any fight in progress |
 | Iniciar con Windows (Start with Windows) | Sí / No (it only renames the shortcut in the Startup folder) |
+| Actualizar solo (Update automatically) | **No** by default. With **Sí** (Yes), once a day it asks GitHub whether there is a new version of Pixbeast and, if there is, installs it by itself when it is not fighting or running, and restarts. It only installs versions **signed by the author** (see [Safe updates](#safe-updates)). Your save game is not touched and the previous version stays as `Pixbeast_anterior.exe` |
 | Abrir su carpeta (Open its folder) | Opens the Pixbeast folder |
 
 The sliders move with a click, by dragging, with the mouse wheel or with the ← → arrow keys (with the mouse over them). Settings are saved in `ajustes.txt`.
@@ -248,6 +249,16 @@ If you delete the folder, the save game is lost. To back it up, copy those files
 - If you change the Windows display scaling (100 %, 125 %…), it will look bigger or smaller until you sign out or restart the PC.
 - When a battle opens, RAM goes up for a moment (about 20 MB) and then comes back down on its own.
 
+### Safe updates
+
+Automatic updates come **turned off**; you turn them on in Ajustes (Settings). When they are on:
+
+- It only asks `api.github.com` about this repository (`amper217/Pixbeast`) and only downloads from its Releases page.
+- Every Release has, next to the zip, a `.zip.sig` file: the zip's **digital signature**, made with a private key that only the author has on their computer. Pixbeast carries the matching public key and **checks the signature before opening the zip**.
+- If the signature doesn't match (the zip was changed, another key signed it or it has no signature), it **installs nothing** and writes it to `log.txt`.
+
+So even if someone proposed code changes, or even got into the GitHub account, they couldn't make your Pixbeast install something the author didn't sign. Other people's changes only reach the code if the author reviews and accepts them.
+
 ## Building from source
 
 The whole program is in a single file, `Mascota.cs` (C# with WPF, .NET Framework 4.x). It's built with the `csc.exe` that already comes with Windows: you don't need Visual Studio.
@@ -313,6 +324,7 @@ Want to redo a creature or add a new one? The guide [Cómo crear criaturas para 
 | `desinstalar_mascota.ps1` | Removes it from startup and the Start menu (deletes nothing else) |
 
 Both scripts close only the Pixbeast running from their own folder: first they ask it to close (so it saves the game) and only force it closed if it doesn't respond. The installer stops on any error and, if replacing the `.exe` fails, it puts the previous version back.
+| `herramientas\firmar_release.ps1` | Creates the signing key (only once) and signs each Release zip. `empaquetar.ps1` calls it if it finds the key |
 | `empaquetar.ps1` | Builds the Release zip in `dist\` |
 | `preparar_arte.py` | Turns the sheets in `arte\` into `sprites\` |
 | `hacer_icono.py` | Creates `mascota.ico` from a sprite (Brasito by default) |

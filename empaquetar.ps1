@@ -77,4 +77,14 @@ Remove-Item $carpeta -Recurse -Force
 $n  = (Get-ChildItem (Join-Path $dir 'sprites\*.png')).Count
 $mb = [math]::Round((Get-Item $zip).Length / 1MB, 2)
 Write-Host "`nListo: dist\Pixbeast-$version.zip ($mb MB, $n sprites)." -ForegroundColor Cyan
+
+# Firma para la actualización automática (si la llave privada está en esta PC).
+$firmar = Join-Path $dir 'herramientas\firmar_release.ps1'
+$llave = if ($env:PIXBEAST_LLAVE) { $env:PIXBEAST_LLAVE } else { Join-Path $env:USERPROFILE '.pixbeast\firma_privada.xml' }
+if (Test-Path $llave) {
+    & $firmar -Zip $zip -Llave $llave
+    Write-Host "Sube al Release los DOS archivos: Pixbeast-$version.zip y Pixbeast-$version.zip.sig" -ForegroundColor Cyan
+} else {
+    Write-Warning "Sin llave privada: el zip no quedó firmado y la actualización automática no lo instalará."
+}
 Write-Host 'No se publicó nada: súbelo tú al Release de GitHub cuando quieras.' -ForegroundColor Cyan

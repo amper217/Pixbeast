@@ -94,7 +94,7 @@ De arriba abajo, las mismas criaturas con los estilos **Pixel**, **Suave** y **H
 
 <img src="docs/capturas/estilos.png" alt="Seis criaturas con los estilos Pixel, Suave y HD" width="864">
 
-<img src="docs/capturas/ajustes.png" alt="Ventana de ajustes con interruptores y los deslizadores de Tamaño y Transparencia" width="314">
+<img src="docs/capturas/ajustes.png" alt="Ventana de ajustes con interruptores y los deslizadores de Tamaño y Transparencia" width="317">
 
 | Ajuste | Qué hace |
 |---|---|
@@ -105,6 +105,7 @@ De arriba abajo, las mismas criaturas con los estilos **Pixel**, **Suave** y **H
 | Tamaño | Deslizador: Chica, Normal, Grande, Grande+ o Gigante. Cambia al momento, también en una pelea. Si estaba corriendo o volando, termina la carrera (si iba arriba, cae) |
 | Transparencia | Deslizador de 0 a 70 %. Se aplica al momento a la mascota, sus popós y la pelea en curso |
 | Iniciar con Windows | Sí / No (solo renombra el acceso de la carpeta Inicio) |
+| Actualizar solo | **No** de inicio. Con **Sí**, una vez al día le pregunta a GitHub si hay una versión nueva de Pixbeast y, si la hay, la instala sola cuando no estás peleando ni corriendo, y se reinicia. Solo instala versiones **firmadas por el autor** (ver [Actualizaciones seguras](#actualizaciones-seguras)). Tu partida no se toca y la versión anterior queda como `Pixbeast_anterior.exe` |
 | Abrir su carpeta | Abre la carpeta de Pixbeast |
 
 Los deslizadores se mueven con clic, arrastrando, con la rueda del mouse o con las flechas ← → (con el mouse encima). Los ajustes se guardan en `ajustes.txt`.
@@ -246,6 +247,16 @@ Si borras la carpeta, se pierde la partida. Para respaldarla, copia esos archivo
 - Si cambias la escala de pantalla de Windows (100 %, 125 %…), se verá más grande o más chica hasta que cierres sesión o reinicies la PC.
 - Al abrir una batalla, la RAM sube por un momento (unos 20 MB) y luego baja sola.
 
+### Actualizaciones seguras
+
+La actualización automática viene **apagada**; la enciendes tú en Ajustes. Cuando está encendida:
+
+- Solo le pregunta a `api.github.com` por este repositorio (`amper217/Pixbeast`) y solo descarga de su página de Releases.
+- Cada Release trae, junto al zip, un archivo `.zip.sig`: la **firma digital** del zip, hecha con una llave privada que solo tiene el autor en su computadora. Pixbeast lleva dentro la llave pública correspondiente y **revisa la firma antes de abrir el zip**.
+- Si la firma no coincide (el zip se cambió, lo firmó otra llave o no trae firma), **no instala nada** y lo anota en `log.txt`.
+
+Así, aunque alguien proponga cambios al código o incluso entrara a la cuenta de GitHub, no podría hacer que tu Pixbeast instale algo que el autor no firmó. Los cambios de otras personas solo llegan al código si el autor los revisa y los acepta.
+
 ## Compilar desde el código
 
 Todo el programa está en un solo archivo, `Mascota.cs` (C# con WPF, .NET Framework 4.x). Se compila con el `csc.exe` que ya trae Windows: no necesitas Visual Studio.
@@ -311,6 +322,7 @@ Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la mem
 | `desinstalar_mascota.ps1` | La quita del inicio y del menú Inicio (no borra nada más) |
 
 Los dos scripts cierran solo la Pixbeast que corre desde su propia carpeta: primero le piden cerrarse (así guarda la partida) y solo la cierran a la fuerza si no responde. El instalador se detiene ante cualquier error y, si la sustitución del `.exe` falla, regresa la versión anterior.
+| `herramientas\firmar_release.ps1` | Crea la llave de firma (una sola vez) y firma el zip de cada Release. `empaquetar.ps1` lo llama solo si encuentra la llave |
 | `empaquetar.ps1` | Arma el zip del Release en `dist\` |
 | `preparar_arte.py` | Convierte las hojas de `arte\` en `sprites\` |
 | `hacer_icono.py` | Crea `mascota.ico` a partir de un sprite (por defecto Brasito) |
