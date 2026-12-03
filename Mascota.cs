@@ -27,8 +27,8 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.19.0.0")]
-[assembly: AssemblyFileVersion("4.19.0.0")]
+[assembly: AssemblyVersion("4.20.0.0")]
+[assembly: AssemblyFileVersion("4.20.0.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -1041,6 +1041,14 @@ class Mascota : Window
         Actualizador.Pendiente = null;
         if (err != null) { Log("error: actualización: " + err); return; }
         Log("actualización: instalada la " + Actualizador.VersionPendiente + "; reinicio");
+        // Si se instaló con Pixbeast-Setup.exe, "Agregar o quitar programas" también muestra la versión nueva.
+        try
+        {
+            using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Pixbeast", true))
+                if (k != null && string.Equals(((k.GetValue("InstallLocation") as string) ?? "").TrimEnd('\\'), Dir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    k.SetValue("DisplayVersion", Actualizador.VersionPendiente.TrimStart('v'));
+        }
+        catch { }
         Actualizador.Reiniciar = true;
         Apagar();
     }

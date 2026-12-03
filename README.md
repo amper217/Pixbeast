@@ -23,30 +23,32 @@ Lo que la hace especial:
 
 ## Descargar e instalar
 
-**Requisitos:** Windows 10 u 11 con .NET Framework 4.x (ya viene con Windows, no hay que instalar nada).
+**[⬇ Descargar Pixbeast-Setup.exe](https://github.com/amper217/Pixbeast/releases/latest/download/Pixbeast-Setup.exe)** · Windows 10 u 11
 
-1. Ve a [Releases](https://github.com/amper217/Pixbeast/releases) y baja el zip más reciente (`Pixbeast-<versión>.zip`).
-2. Recomendado: antes de descomprimir, clic derecho en el zip > **Propiedades**. Si abajo dice **Desbloquear**, marca la casilla y dale **Aceptar**.
-3. Descomprímelo en una carpeta fija, por ejemplo **Documentos**. Queda `Documentos\Pixbeast\`. No la dejes en Descargas: tu partida se guarda en esa misma carpeta.
-4. Abre la carpeta, da clic derecho en `instalar_mascota.ps1` y elige **Ejecutar con PowerShell**. Si no aparece esa opción, abre PowerShell en la carpeta y escribe:
+1. Da doble clic en `Pixbeast-Setup.exe`.
+2. Da clic en **Instalar**. Listo: tu mascota aparece en tu escritorio.
+
+<img src="docs/capturas/instalador.png" alt="El instalador de Pixbeast con el botón Instalar" width="436">
+
+- **Si Windows dice "Windows protegió tu PC":** da clic en **Más información** y luego en **Ejecutar de todas formas**. Sale porque Pixbeast es un proyecto libre y su programa no tiene firma digital de pago; el código completo está aquí para que cualquiera lo revise.
+- Se instala en tu usuario (no pide permisos de administrador), en el menú Inicio y, si quieres, en el inicio de Windows.
+- **Actualizar:** baja el instalador nuevo y vuelve a correrlo; tu mascota se conserva. O enciende **Ajustes > Actualizar solo** y se actualiza sin que hagas nada.
+- **Desinstalar:** en Windows, **Configuración > Aplicaciones**, busca **Pixbeast** y da clic en **Desinstalar**. Te pregunta si también quieres borrar tu mascota.
+
+<details>
+<summary>Instalación manual con el zip (si prefieres no usar el instalador)</summary>
+
+1. En [Releases](https://github.com/amper217/Pixbeast/releases) baja `Pixbeast-<versión>.zip`. Recomendado: clic derecho en el zip > **Propiedades** > marca **Desbloquear**.
+2. Descomprímelo en una carpeta fija, por ejemplo **Documentos** (no en Descargas: tu partida se guarda en esa carpeta).
+3. Clic derecho en `instalar_mascota.ps1` > **Ejecutar con PowerShell**. Si no aparece, abre PowerShell en la carpeta y escribe:
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\instalar_mascota.ps1
    ```
-   El instalador la pone en el inicio de Windows y en el menú Inicio, y la abre.
+   Si el script no corre o avisa que viene de Internet: `Get-ChildItem -Recurse | Unblock-File` y vuelve a correrlo.
+4. Para desinstalar: clic derecho en `desinstalar_mascota.ps1` > **Ejecutar con PowerShell** (no borra la carpeta ni tu partida).
 
-**Si Windows la bloquea:** `Pixbeast.exe` no tiene firma digital. Si SmartScreen dice "Windows protegió tu PC", da clic en **Más información** y luego en **Ejecutar de todas formas**. Si el script no corre o avisa que el archivo viene de Internet, abre PowerShell en la carpeta de Pixbeast y escribe:
-
-```powershell
-Get-ChildItem -Recurse | Unblock-File
-```
-
-Luego vuelve a correr `instalar_mascota.ps1`. Si tu antivirus la detiene, puedes revisar el código aquí y compilarla tú (ver [Compilar desde el código](#compilar-desde-el-código)).
-
-**Actualizar:** apágala (ícono junto al reloj > **Apagar Pixbeast**), descomprime el zip nuevo en el mismo lugar y corre otra vez `instalar_mascota.ps1`. Tu partida no se toca: el zip no trae `mascota.txt` ni `reserva\`.
-
-**Si ya usabas DeskPet:** Pixbeast es su nombre nuevo. Copia lo que viene dentro de la carpeta `Pixbeast` del zip a tu carpeta de DeskPet (donde está tu `mascota.txt`) y corre ahí `instalar_mascota.ps1`. Tu partida se conserva.
-
-**Desinstalar:** clic derecho en `desinstalar_mascota.ps1` > **Ejecutar con PowerShell**. La cierra y la quita del inicio de Windows y del menú Inicio. No borra la carpeta ni tu partida: si ya no la quieres, borra la carpeta a mano.
+**Si ya usabas DeskPet:** copia lo que viene dentro de la carpeta `Pixbeast` del zip a tu carpeta de DeskPet (donde está tu `mascota.txt`) y corre ahí `instalar_mascota.ps1`.
+</details>
 
 ## Cómo se juega
 
@@ -323,7 +325,8 @@ Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la mem
 
 Los dos scripts cierran solo la Pixbeast que corre desde su propia carpeta: primero le piden cerrarse (así guarda la partida) y solo la cierran a la fuerza si no responde. El instalador se detiene ante cualquier error y, si la sustitución del `.exe` falla, regresa la versión anterior.
 | `herramientas\firmar_release.ps1` | Crea la llave de firma (una sola vez) y firma el zip de cada Release. `empaquetar.ps1` lo llama solo si encuentra la llave |
-| `empaquetar.ps1` | Arma el zip del Release en `dist\` |
+| `empaquetar.ps1` | Arma en `dist\` el zip del Release, su firma y el instalador `Pixbeast-Setup.exe` |
+| `Instalador.cs` | El código del instalador de un clic (lo compila `empaquetar.ps1`) |
 | `preparar_arte.py` | Convierte las hojas de `arte\` en `sprites\` |
 | `hacer_icono.py` | Crea `mascota.ico` a partir de un sprite (por defecto Brasito) |
 | `mascota.ico` | El ícono del `.exe` |

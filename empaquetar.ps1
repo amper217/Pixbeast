@@ -78,6 +78,15 @@ $n  = (Get-ChildItem (Join-Path $dir 'sprites\*.png')).Count
 $mb = [math]::Round((Get-Item $zip).Length / 1MB, 2)
 Write-Host "`nListo: dist\Pixbeast-$version.zip ($mb MB, $n sprites)." -ForegroundColor Cyan
 
+# Instalador de un clic: Pixbeast-Setup.exe con el zip adentro (lo que baja la gente).
+$fw = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
+$setup = Join-Path $dist 'Pixbeast-Setup.exe'
+& "$fw\csc.exe" /nologo /target:winexe /optimize+ /win32icon:"$dir\mascota.ico" /out:$setup "/resource:$zip,paquete.zip" `
+    /r:"$fw\WPF\PresentationFramework.dll" /r:"$fw\WPF\PresentationCore.dll" /r:"$fw\WPF\WindowsBase.dll" /r:"$fw\System.Xaml.dll" `
+    /r:"$fw\System.IO.Compression.dll" /r:"$fw\System.IO.Compression.FileSystem.dll" "$dir\Instalador.cs"
+if ($LASTEXITCODE) { throw 'No compiló el instalador (Instalador.cs).' }
+Write-Host ("Instalador: dist\Pixbeast-Setup.exe ({0:N2} MB)" -f ((Get-Item $setup).Length / 1MB)) -ForegroundColor Cyan
+
 # Firma para la actualización automática (si la llave privada está en esta PC).
 $firmar = Join-Path $dir 'herramientas\firmar_release.ps1'
 $llave = if ($env:PIXBEAST_LLAVE) { $env:PIXBEAST_LLAVE } else { Join-Path $env:USERPROFILE '.pixbeast\firma_privada.xml' }

@@ -25,30 +25,32 @@ What makes it special:
 
 ## Download and install
 
-**Requirements:** Windows 10 or 11 with .NET Framework 4.x (it already comes with Windows, nothing to install).
+**[⬇ Download Pixbeast-Setup.exe](https://github.com/amper217/Pixbeast/releases/latest/download/Pixbeast-Setup.exe)** · Windows 10 or 11
 
-1. Go to [Releases](https://github.com/amper217/Pixbeast/releases) and download the latest zip (`Pixbeast-<version>.zip`).
-2. Recommended: before extracting, right-click the zip > **Properties**. If you see **Unblock** at the bottom, check the box and click **OK**.
-3. Extract it to a permanent folder, for example **Documents**. You'll end up with `Documents\Pixbeast\`. Don't leave it in Downloads: your save game is stored in that same folder.
-4. Open the folder, right-click `instalar_mascota.ps1` and choose **Run with PowerShell**. If that option isn't there, open PowerShell in the folder and type:
+1. Double-click `Pixbeast-Setup.exe`.
+2. Click **Instalar** (Install). Done: your pet appears on your desktop.
+
+<img src="docs/capturas/instalador.png" alt="The Pixbeast installer with its Install button" width="436">
+
+- **If Windows says "Windows protected your PC":** click **More info** and then **Run anyway**. It shows up because Pixbeast is a free project and its program has no paid digital signature; the full code is here for anyone to review.
+- It installs for your user only (no administrator permissions), in the Start menu and, if you want, at Windows startup.
+- **Updating:** download the new installer and run it again; your pet is kept. Or turn on **Ajustes > Actualizar solo** (Settings > Update automatically) and it updates without you doing anything.
+- **Uninstalling:** in Windows, **Settings > Apps**, find **Pixbeast** and click **Uninstall**. It asks whether you also want to delete your pet.
+
+<details>
+<summary>Manual install with the zip (if you'd rather not use the installer)</summary>
+
+1. From [Releases](https://github.com/amper217/Pixbeast/releases) download `Pixbeast-<version>.zip`. Recommended: right-click the zip > **Properties** > check **Unblock**.
+2. Extract it to a permanent folder, for example **Documents** (not Downloads: your save game is stored in that folder).
+3. Right-click `instalar_mascota.ps1` > **Run with PowerShell**. If that option isn't there, open PowerShell in the folder and type:
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\instalar_mascota.ps1
    ```
-   The installer adds it to Windows startup and to the Start menu, and opens it.
+   If the script won't run or warns that it came from the Internet: `Get-ChildItem -Recurse | Unblock-File` and run it again.
+4. To uninstall: right-click `desinstalar_mascota.ps1` > **Run with PowerShell** (it doesn't delete the folder or your save game).
 
-**If Windows blocks it:** `Pixbeast.exe` isn't digitally signed. If SmartScreen says "Windows protected your PC", click **More info** and then **Run anyway**. If the script won't run or warns that the file came from the Internet, open PowerShell in the Pixbeast folder and type:
-
-```powershell
-Get-ChildItem -Recurse | Unblock-File
-```
-
-Then run `instalar_mascota.ps1` again. If your antivirus stops it, you can review the code here and build it yourself (see [Building from source](#building-from-source)).
-
-**Updating:** turn it off (tray icon > **Apagar Pixbeast** (Turn off Pixbeast)), extract the new zip in the same place and run `instalar_mascota.ps1` again. Your save game isn't touched: the zip doesn't include `mascota.txt` or `reserva\`.
-
-**If you were already using DeskPet:** Pixbeast is its new name. Copy what's inside the zip's `Pixbeast` folder into your DeskPet folder (where your `mascota.txt` is) and run `instalar_mascota.ps1` there. Your save game is kept.
-
-**Uninstalling:** right-click `desinstalar_mascota.ps1` > **Run with PowerShell**. It closes the pet and removes it from Windows startup and the Start menu. It doesn't delete the folder or your save game: if you no longer want it, delete the folder by hand.
+**If you were already using DeskPet:** copy what's inside the zip's `Pixbeast` folder into your DeskPet folder (where your `mascota.txt` is) and run `instalar_mascota.ps1` there.
+</details>
 
 ## How to play
 
@@ -325,7 +327,8 @@ Want to redo a creature or add a new one? The guide [Cómo crear criaturas para 
 
 Both scripts close only the Pixbeast running from their own folder: first they ask it to close (so it saves the game) and only force it closed if it doesn't respond. The installer stops on any error and, if replacing the `.exe` fails, it puts the previous version back.
 | `herramientas\firmar_release.ps1` | Creates the signing key (only once) and signs each Release zip. `empaquetar.ps1` calls it if it finds the key |
-| `empaquetar.ps1` | Builds the Release zip in `dist\` |
+| `empaquetar.ps1` | Builds in `dist\` the Release zip, its signature and the `Pixbeast-Setup.exe` installer |
+| `Instalador.cs` | The one-click installer code (built by `empaquetar.ps1`) |
 | `preparar_arte.py` | Turns the sheets in `arte\` into `sprites\` |
 | `hacer_icono.py` | Creates `mascota.ico` from a sprite (Brasito by default) |
 | `mascota.ico` | The `.exe` icon |
