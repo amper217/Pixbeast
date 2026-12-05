@@ -2837,7 +2837,7 @@ class Mascota : Window
         var m = new Mascota();
         m.anim.Stop(); m.vida.Stop(); m.vigia.Stop();
         m.D.Id = especie != null && Especie.Todas.ContainsKey(especie) ? especie : "brasa_3_dracoryx";
-        r.Add("hoja resortera.png: " + (Arte.Tiene("resortera") ? "la de Codex" : "dibujada por el juego"));
+        r.Add("hoja resortera.png: " + (Arte.Tiene("resortera") ? "la de Codex" : "dibujada por el juego") + "; resortera2.png: " + (Arte.Tiene("resortera2") ? "la de Codex" : "dibujada por el juego"));
         var reloj = System.Diagnostics.Stopwatch.StartNew();
         var fotos = new List<KeyValuePair<string, BitmapSource>>();
 
@@ -6932,7 +6932,7 @@ class Resortera
     Border btnOtra;
     // Efectos: astillas, polvo, puntos que flotan y explosiones, en unas pocas ventanitas que se reusan.
     class Particula { public Border E; public double X, Y, Vx, Vy; }
-    class Efecto { public VentanaR V; public int T = 99, Max; public double X, Y, TextoY; public bool ConSprite; public readonly List<Particula> Ps = new List<Particula>(); public Border Texto; }
+    class Efecto { public VentanaR V; public int T = 99, Max; public double X, Y, TextoY; public int Sprite = -1; public readonly List<Particula> Ps = new List<Particula>(); public Border Texto; }
     readonly List<Efecto> efectos = new List<Efecto>();
     const double LadoEfecto = 88; const int MaxEfectos = 5;
     readonly Random azar = new Random();
@@ -7332,7 +7332,7 @@ class Resortera
     // Lo que pasó en el mundo, a la vista: astillas del material, confeti de la diana, puntos que suben, explosión y temblor.
     void Mostrar(EvR ev)
     {
-        int n = 0; Brush[] colores = null; double tam = 2, empuje = 1; string texto = null; Color colTexto = Colors.White; double fuente = 16; bool sprite = false;
+        int n = 0; Brush[] colores = null; double tam = 2, empuje = 1; string texto = null; Color colTexto = Colors.White; double fuente = 16; int sprite = -1;   // celda de resortera2.png: 4 explosión, 3 globo reventado
         switch (ev.Tipo)
         {
             case MundoR.ERompe:
@@ -7343,15 +7343,15 @@ class Resortera
                 break;
             case MundoR.EDiana: n = 8; colores = ArteJuegos.Astillas(3); texto = "+500"; colTexto = Arte.Hex("FFE45C"); fuente = 18; Temblar(4, 0.8); break;
             case MundoR.EPuntos: texto = "+" + ev.Puntos; break;
-            case MundoR.EExplota: n = 12; colores = ArteJuegos.Astillas(4); tam = 3; empuje = 1.5; sprite = true; Temblar(12, 2.6); if (fase == Fase.Vuelo) golpeFuerte = true; break;
+            case MundoR.EExplota: n = 12; colores = ArteJuegos.Astillas(4); tam = 3; empuje = 1.5; sprite = 4; Temblar(12, 2.6); if (fase == Fase.Vuelo) golpeFuerte = true; break;
             case MundoR.EGolpe: Temblar(5, Math.Min(2, ev.Puntos / 110.0)); if (fase == Fase.Vuelo) golpeFuerte = true; return;
-            case MundoR.EGlobo: n = 6; colores = ArteJuegos.Astillas(3); break;
+            case MundoR.EGlobo: n = 6; colores = ArteJuegos.Astillas(3); sprite = 3; break;
             case MundoR.EPolvo: n = 5; colores = ArteJuegos.Astillas(-1); empuje = 0.7; break;
         }
         if (n == 0 && texto == null) return;
         EfectosVistos++;
         var e = PedirEfecto();
-        e.T = 0; e.Max = sprite ? 30 : 26; e.X = ev.X; e.Y = ev.Y; e.ConSprite = sprite;
+        e.T = 0; e.Max = sprite == 4 ? 30 : 26; e.X = ev.X; e.Y = ev.Y; e.Sprite = sprite;
         e.V.Lienzo.Opacity = 1;
         for (int i = 0; i < e.Ps.Count; i++)
         {
@@ -7370,7 +7370,7 @@ class Resortera
             e.Texto.Visibility = Visibility.Visible; e.TextoY = -4;
         }
         else e.Texto.Visibility = Visibility.Collapsed;
-        if (sprite) { e.V.Img.Source = ArteJuegos.Extra(4); e.V.Img.Visibility = Visibility.Visible; }
+        if (sprite >= 0) { e.V.Img.Source = ArteJuegos.Extra(sprite); e.V.Img.Visibility = Visibility.Visible; }
         else e.V.Img.Visibility = Visibility.Collapsed;
         PintarEfecto(e);
         e.V.AlFrente();
@@ -7439,23 +7439,25 @@ class Resortera
             Canvas.SetLeft(e.Texto, c - e.Texto.DesiredSize.Width / 2);
             Canvas.SetTop(e.Texto, c + (e.TextoY - 10) * u - e.Texto.DesiredSize.Height / 2);
         }
-        if (e.ConSprite)
+        if (e.Sprite == 4)
         {
             // La explosión crece de golpe y se queda un momento.
             double lado = Math.Min(64, 26 + e.T * 7);
             e.V.Ver(ArteJuegos.Extra(e.T > 12 ? 5 : 4), lado * u, lado * u, 0, false);
         }
+        else if (e.Sprite == 3 && e.T < 10) e.V.Ver(ArteJuegos.Extra(3), 32 * u, 32 * u, 0, dir < 0);   // el globo reventado (al doble: estalla), un momento
+        else if (e.Sprite == 3 && e.V.Img.Visibility == Visibility.Visible) e.V.Img.Visibility = Visibility.Collapsed;
         e.V.Centrar(SX(e.X), SY(e.Y));
     }
 
     void Quitar(VP v) { if (v.Estado == 4) return; v.Estado = 4; if (!SinVentanas) v.V.Close(); }
 
     // Para las pruebas: cómo se ven los efectos a media animación (astillas de madera y de cristal, la diana con su +500,
-    // la explosión del barril y el polvo), uno junto al otro sobre un cielo. Usa un juego sin ventanas.
+    // la explosión del barril y el globo que revienta), uno junto al otro sobre un cielo. Usa un juego sin ventanas.
     public BitmapSource FotoEfectos(int tics)
     {
-        var tipos = new[] { MundoR.ERompe, MundoR.ERompe, MundoR.EDiana, MundoR.EExplota, MundoR.EPolvo };
-        var mats = new[] { 0, 2, 3, 4, -1 };
+        var tipos = new[] { MundoR.ERompe, MundoR.ERompe, MundoR.EDiana, MundoR.EExplota, MundoR.EGlobo };
+        var mats = new[] { 0, 2, 3, 4, 3 };
         var usados = new List<Efecto>();
         for (int i = 0; i < tipos.Length; i++)
         {

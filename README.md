@@ -217,7 +217,7 @@ Sobre la barra de tareas aparece una resortera de madera junto a tu mascota, y d
 - **Esc**, **clic derecho** sobre cualquier parte del juego o **Salir** en el marcador lo terminan. También termina si escondes a tu mascota, le cambias el tamaño o abres un juego a pantalla completa.
 - Al terminar le sube el ánimo y le gasta energía y hambre según cuántos tiros hizo. El récord se guarda en `ajustes.txt`. Necesita lo mismo que la Carrera, y no se cruza con las peleas ni con las carreras solas.
 
-![Los efectos de la Resortera: astillas de madera y de cristal con su +50, confeti y +500 de una diana, la explosión de un barril, polvo y tu mascota mareada con estrellitas](docs/capturas/resortera_efectos.png)
+![Los efectos de la Resortera: astillas de madera y de cristal con su +50, confeti y +500 de una diana, la explosión de un barril, un globo que revienta y tu mascota mareada con estrellitas](docs/capturas/resortera_efectos.png)
 
 <img src="docs/capturas/resortera_marcador.png" alt="El marcador de la resortera, arriba de la pantalla: nivel, tiros, récord, puntos y el botón Salir" width="334">
 

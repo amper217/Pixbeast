@@ -219,7 +219,7 @@ A wooden slingshot pops up on the taskbar next to your pet, and on the other sid
 - **Esc**, **right-click** on any part of the game or **Salir** (Quit) on the scoreboard ends it. It also ends if you hide your pet, change its size or open a full-screen game.
 - When it ends, its mood goes up and it uses energy and food depending on how many shots it took. The high score is saved in `ajustes.txt`. It needs the same as the Race, and it never overlaps with fights or solo races.
 
-![The Slingshot effects: wood and crystal splinters with their +50, confetti and +500 from a target, a barrel explosion, dust and your pet dizzy with stars](docs/capturas/resortera_efectos.png)
+![The Slingshot effects: wood and crystal splinters with their +50, confetti and +500 from a target, a barrel explosion, a balloon popping and your pet dizzy with stars](docs/capturas/resortera_efectos.png)
 
 <img src="docs/capturas/resortera_marcador.png" alt="The slingshot scoreboard at the top of the screen: level, shots, high score, points and the Quit button" width="334">
 
