@@ -336,5 +336,21 @@ A 16-bit pixel art icon sheet, one 1024x512 image, 8x4 grid of 128x128 cells, ea
 ```
 
 
+## Minijuegos
+
+Estas dos hojas son opcionales: si faltan, la Resortera y el Vuelo usan un arte sencillo dibujado por el propio juego. Las texturas (bloques y columnas) deben llenar la celda completa, porque el juego recorta de ellas bloques y columnas de cualquier tamaño.
+
+### 39. `resortera.png` — Resortera: resortera, dianas y texturas de bloques
+
+```
+16-bit pixel art prop sheet for a desktop creature game. One 1024x512 image, a 4-column x 2-row grid of 256x256 cells. Every item is drawn on a strict 32x32 pixel grid per cell and upscaled with nearest-neighbor so each art pixel is a perfect 8x8 square block: no anti-aliasing, no blur, no gradients, no dithering noise. Flat colors, at most 8 colors per item, simple 2-tone shading with light from the top-left. Transparent background (if transparency is not possible use solid flat magenta #FF00FF). No text, no labels, no grid lines, no frame borders, no watermark, no characters, no animals. Cells in reading order: 1) a sturdy wooden Y-shaped slingshot standing upright, handle base touching the bottom edge of the cell, the two fork tips near the top, centered, no elastic bands, 1-pixel dark outline #1B1426; 2) a round archery target with concentric red, white and gold rings on a small wooden easel stand, standing upright with the stand feet on the bottom edge, outline #1B1426; 3) the same archery target knocked over and cracked, lying flat on the bottom edge with a broken leg, outline #1B1426; 4) a small burst of dust puffs and wood splinters, centered, outline #1B1426; 5) seamless warm brown wood plank texture with grain lines and one small knot that fills the ENTIRE cell edge to edge, no outline, no empty border; 6) seamless grey stone brick texture that fills the ENTIRE cell edge to edge, no outline, no empty border; 7) seamless pale cyan crystal ice texture with diagonal shine streaks that fills the ENTIRE cell edge to edge, no outline, no empty border; 8) dark crack lines (#3A2A3A) branching across the cell on a transparent background, used as a damage overlay, nothing else in that cell.
+```
+
+### 40. `vuelo.png` — Vuelo: columnas de roca flotante
+
+```
+16-bit pixel art obstacle sheet for a side-scrolling flying mini-game. One 1024x512 image, a 4-column x 2-row grid of 256x256 cells. Every item is drawn on a strict 32x32 pixel grid per cell and upscaled with nearest-neighbor so each art pixel is a perfect 8x8 square block: no anti-aliasing, no blur, no gradients, no dithering noise. Flat colors, at most 8 colors per item, simple 2-tone shading with light from the top-left. Transparent background (if transparency is not possible use solid flat magenta #FF00FF). No text, no labels, no grid lines, no watermark, no characters, no pipes. Top row, left to right: four seamless VERTICAL textures for floating rock pillars, each one filling the ENTIRE cell edge to edge and tiling seamlessly from top to bottom, no outline, no empty border: 1) dark volcanic basalt with glowing orange lava veins; 2) teal sea rock with pink coral and white barnacles; 3) grey mossy stone with green vines; 4) dark violet storm crystal with light blue shine. Bottom row, in the same order: the matching wide rocky end cap for each pillar, spanning the full cell width, about 10 pixels tall, touching the TOP edge of the cell with transparent space below it, 1-pixel dark outline #1B1426.
+```
+
 ---
-Total: 38 hojas principales (las hojas extra no tienen prompt aquí). Puedes ir agregándolas poco a poco: las que falten en `arte\` siguen usando el sprite que ya está en `sprites\`.
+Total: 40 hojas principales (las hojas extra no tienen prompt aquí). Puedes ir agregándolas poco a poco: las que falten en `arte\` siguen usando el sprite que ya está en `sprites\`.

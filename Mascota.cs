@@ -27,8 +27,8 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.20.0.0")]
-[assembly: AssemblyFileVersion("4.20.0.0")]
+[assembly: AssemblyVersion("4.21.0.0")]
+[assembly: AssemblyFileVersion("4.21.0.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -47,6 +47,13 @@ static class Arte
         BitmapSource b;
         var cache = hd ? hojasHd : hojas;
         if (cache.TryGetValue(nombre, out b)) return b;
+        // Hojas de los minijuegos: si Codex todavía no las hizo, el juego dibuja las suyas (mismo acomodo).
+        Func<BitmapSource> generar;
+        if (!hd && Generadas.TryGetValue(nombre, out generar) && !Tiene(nombre))
+        {
+            b = generar(); b.Freeze(); cache[nombre] = b;
+            return b;
+        }
         try
         {
             var bi = new BitmapImage();
@@ -163,6 +170,30 @@ static class Arte
         b.Freeze();
         deHoja[clave] = b;
         return b;
+    }
+
+    // Hojas que el juego sabe dibujar solo (ver ArteJuegos): nombre -> cómo dibujarla.
+    public static readonly Dictionary<string, Func<BitmapSource>> Generadas = new Dictionary<string, Func<BitmapSource>>
+    {
+        { "resortera", ArteJuegos.Resortera }, { "vuelo", ArteJuegos.Vuelo }
+    };
+
+    // Píxeles armados por el juego (un bloque, una columna): se dibujan con el estilo actual, igual que un recorte.
+    public static BitmapSource DeCrudo(int[] px, int w, int h)
+    {
+        BitmapSource b = Suave ? BitmapSource.Create(w * 4, h * 4, 384, 384, PixelFormats.Bgra32, null, Suavizar(px, w, h, 2), w * 16)
+                               : BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
+        b.Freeze();
+        return b;
+    }
+
+    // Los píxeles de un pedazo de hoja, sin suavizar (para armar bloques y columnas).
+    public static int[] Pixeles(string hoja, int x, int y, int w, int h)
+    {
+        var b = Recorte(hoja, x, y, w, h, Crudo);
+        var px = new int[w * h];
+        b.CopyPixels(px, w * 4, 0);
+        return px;
     }
 
     public static BitmapSource Cuadro(string especie, int cuadro, int variante) { return Recorte(especie, cuadro * 32, 0, 32, 32, variante); }
@@ -640,6 +671,8 @@ class Mascota : Window
         if (args.Length > 0 && args[0] == "--pelea-sola") { PeleaSola(args); return; }
         if (args.Length > 0 && args[0] == "--prueba-muelle") { Arte.Dpi = 1; ProbarMuelle(args.Length > 1 ? args[1] : null); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
         if (args.Length > 0 && args[0] == "--prueba-carrera") { Arte.Dpi = 1; ProbarCarrera(args.Length > 1 ? args[1] : null); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
+        if (args.Length > 0 && args[0] == "--prueba-vuelo") { Arte.Dpi = 1; ProbarVuelo(args.Length > 1 ? args[1] : null); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
+        if (args.Length > 0 && args[0] == "--prueba-resortera") { Arte.Dpi = 1; ProbarResortera(args.Length > 1 ? args[1] : null); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
         // --medir <segundos> [sin-recoger] [sin-bandeja]: corre una copia casi invisible (en otra carpeta, con su propia
         // partida) para medir la memoria, y se cierra sola. No choca con la Pixbeast que tengas abierta.
         Mutex unico = null;
@@ -653,6 +686,8 @@ class Mascota : Window
                 if (a == "tierra") MedirCarrera = 0;          // corre en el muelle una y otra vez
                 if (a == "aire") MedirCarrera = 1;            // vuela en las nubes una y otra vez
                 if (a == "tamanos") MedirTamanos = true;      // cambia de tamaño cada 5 s y anota cómo queda
+                if (a == "resortera") MedirJuego = 1;         // juega sola a la resortera una y otra vez
+                if (a == "vuelo") MedirJuego = 2;             // vuela sola una y otra vez
             }
         }
         else
@@ -699,6 +734,7 @@ class Mascota : Window
     static int MedirSegundos;                // > 0: modo --medir
     static bool MedirSinBandeja;
     static int MedirCarrera = -1;
+    static int MedirJuego;                   // 1 resortera, 2 vuelo
     static bool MedirTamanos;
     static bool Actualizada;                 // se abrió tras actualizarse sola
 
@@ -894,12 +930,27 @@ class Mascota : Window
                     otra.Tick += (s2, e2) => { D.Energia = 100; if (estado != Estado.Corriendo) CorrerEnMuelle(true, MedirCarrera); };
                     otra.Start();
                 }
+                if (MedirJuego > 0)
+                {
+                    var otra = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                    otra.Tick += (s2, e2) =>
+                    {
+                        D.Energia = 100; D.Durmiendo = false; D.Enfermo = false;
+                        if (MedirJuego == 1 && Resortera.Actual == null) { var r = EmpezarResortera(true); if (r != null) Log("medir: resortera: " + r); }
+                        if (MedirJuego == 2 && !MenuAbierto) AbrirVuelo(true);
+                    };
+                    otra.Start();
+                }
             }
             Despues(4000, Win.Adelgazar);
         };
         Closing += (s, e) =>
         {
+            // Mientras se cierra ya no se le puede cambiar la visibilidad: Vigilar no hace nada (antes, cerrar a media
+            // pelea fallaba ahí y se saltaba el guardado).
+            cerrando = true;
             if (PeleaEscritorio.Actual != null) PeleaEscritorio.Actual.Terminar(true);
+            if (Resortera.Actual != null) Resortera.Actual.Terminar(true);
             Guardar();
             if (bandeja != null) bandeja.Quitar();
         };
@@ -1895,7 +1946,7 @@ class Mascota : Window
     {
         MenuAbierto = true;
         w.Closed += (s, e) => { MenuAbierto = false; Dispatcher.BeginInvoke((Action)Win.Adelgazar, DispatcherPriority.ApplicationIdle); };
-        w.Show(); w.Activate();
+        w.Show(); if (!Midiendo) w.Activate();
     }
     public void AbrirColeccion() { AbrirVentana(new Coleccion(this, D, Reserva())); }
     public void AbrirAtaques() { AbrirVentana(new AtaquesVentana(this, D)); }
@@ -2003,7 +2054,9 @@ class Mascota : Window
     public void CambiarTamano(int fisicos)
     {
         Fisicos = Ajustes.Tamano = fisicos; Ajustes.Guardar();
-        Log("tamaño: " + fisicos + (PeleaEscritorio.Actual != null ? " (en pelea)" : estado == Estado.Corriendo ? " (corriendo)" : ""));
+        Log("tamaño: " + fisicos + (PeleaEscritorio.Actual != null ? " (en pelea)" : Resortera.Actual != null ? " (en la resortera)" : estado == Estado.Corriendo ? " (corriendo)" : ""));
+        // La resortera se arma con el tamaño de cuando empezó: termina y tu mascota regresa con el tamaño nuevo.
+        if (Resortera.Actual != null) Resortera.Actual.Terminar(true);
         // Si está peleando, el luchador (y todo lo de la pelea) cambia al momento.
         if (PeleaEscritorio.Actual != null) PeleaEscritorio.Actual.CambiarEscala(fisicos / 3.0);
         // Si está corriendo o volando, termina la carrera (los obstáculos y carriles eran del tamaño anterior); si iba arriba, cae.
@@ -2019,6 +2072,7 @@ class Mascota : Window
         Opacity = Ajustes.Alfa;
         foreach (var w in ventanasCaca) w.Opacity = Ajustes.Alfa;
         if (PeleaEscritorio.Actual != null) PeleaEscritorio.Actual.CambiarOpacidad(Ajustes.Alfa);
+        if (Resortera.Actual != null) Resortera.Actual.CambiarOpacidad(Ajustes.Alfa);
     }
 
     // La ventana deja espacio alrededor del sprite para la burbuja y las partículas.
@@ -2073,8 +2127,10 @@ class Mascota : Window
     }
 
     // ------------------------------------------------------------ esconderse con juegos a pantalla completa
+    bool cerrando;
     void Vigilar()
     {
+        if (cerrando) return;
         // Alguien abrió Mascota.exe otra vez: que aparezca ya.
         if (SenalCerrar != null && SenalCerrar.WaitOne(0)) { Log("cerrada por el instalador"); Apagar(); return; }
         if (Senal != null && Senal.WaitOne(0)) { D.OcultoHasta = DateTime.MinValue; DecirIcono(Arte.IFeliz, 40); Guardar(); }
@@ -2089,6 +2145,7 @@ class Mascota : Window
         bool ocultar = eligiendo || DateTime.Now < D.OcultoHasta || Win.HayPantallaCompleta(new WindowInteropHelper(this).Handle);
         // Un juego o video a pantalla completa corta la pelea en el escritorio.
         if (ocultar && PeleaEscritorio.Actual != null) PeleaEscritorio.Actual.Terminar(true);
+        if (ocultar && Resortera.Actual != null) Resortera.Actual.Terminar(true);
         if (ocultar && estado == Estado.Corriendo) TerminarMuelle(false);
         if (ocultar != oculta)
         {
@@ -2613,6 +2670,313 @@ class Mascota : Window
         Arte.Olvidar(D.Id);
     }
 
+    // ------------------------------------------------------------ minijuegos: vuelo (ventana) y resortera (escritorio)
+    public static bool Midiendo { get { return MedirSegundos > 0; } }
+    // Qué tanto se ven las ventanitas de los juegos (en --medir casi nada, para no estorbar).
+    public static double AlfaJuego { get { return MedirSegundos > 0 && !MedirTamanos ? 0.03 : Ajustes.Alfa; } }
+
+    public string PuedeJugar()
+    {
+        if (D.Esp.Etapa == 0) return "Todavía es un huevo.";
+        if (D.Durmiendo) return "Está dormido...";
+        if (D.Enfermo) return "Está enfermo: cúralo primero.";
+        if (D.Energia < 10) return "Muy cansado para jugar.";
+        if (EnBatalla || peleando || PeleaEscritorio.Actual != null || Resortera.Actual != null) return "Está ocupado.";
+        return null;
+    }
+
+    public void AbrirVuelo(bool auto)
+    {
+        var v = new Vuelo(this) { Auto = auto, Seguir = auto };
+        AbrirVentana(v);
+        v.Iniciar();
+    }
+
+    // Al cerrar el vuelo: como la carrera, le sube el ánimo y le gasta energía y hambre según cuánto voló.
+    public void TrasVuelo(int vuelos, int mejor, int total)
+    {
+        if (vuelos > 0 && total > 0)
+        {
+            D.Animo = Datos.Lim(D.Animo + Math.Min(25, 5 + total * 0.8));
+            D.Energia = Datos.Lim(D.Energia - Math.Min(15, 2 + total / 3.0));
+            D.Hambre = Datos.Lim(D.Hambre - Math.Min(8, 1 + total / 6.0));
+            if (mejor >= Ajustes.RecordVuelo && mejor > 0) { Decir("¡Récord: " + mejor + "!", 60); Festejar(Arte.OTrofeo); }
+            else DecirIcono(Arte.IFeliz, 35);
+            Guardar();
+            Log(string.Format("vuelo: {0} intentos, mejor {1}, récord {2}", vuelos, mejor, Ajustes.RecordVuelo));
+        }
+        Arte.Olvidar(D.Id);
+    }
+
+    // Brinca a la resortera que sale sobre la barra; su ventana se esconde mientras juega (como en la pelea).
+    public string EmpezarResortera(bool auto)
+    {
+        var r = PuedeJugar();
+        if (r != null) return r;
+        if (estado == Estado.Corriendo) TerminarMuelle(false);
+        if (oculta || eligiendo || arrastrando || altura > 0 || estado == Estado.Evolucionando || estado == Estado.Eclosion) return "Ahora no puede.";
+        EnBatalla = true; D.Durmiendo = false; peleando = true; estado = Estado.Quieto;
+        burbuja.Visibility = Visibility.Collapsed;
+        var wa = SystemParameters.WorkArea;
+        new Resortera(this, Left + Ancho / 2, wa.Bottom - img.Height / 2, auto, false);
+        Vigilar();
+        return null;
+    }
+
+    public void TrasResortera(int tiros, int mejor, int total, bool record, double xPantalla)
+    {
+        var wa = SystemParameters.WorkArea;
+        peleando = false; EnBatalla = false;
+        x = Math.Max(wa.Left - 30, Math.Min(wa.Right - Ancho + 30, xPantalla - Ancho / 2));
+        altura = 0; estado = Estado.Quieto;
+        if (tiros > 0)
+        {
+            D.Animo = Datos.Lim(D.Animo + Math.Min(25, 5 + total / 400.0));
+            D.Energia = Datos.Lim(D.Energia - Math.Min(15, 2 + tiros));
+            D.Hambre = Datos.Lim(D.Hambre - Math.Min(8, 1 + tiros * 0.5));
+            if (record) { Decir("¡Récord: " + mejor + "!", 60); Festejar(Arte.OTrofeo); }
+            else DecirIcono(Arte.IFeliz, 35);
+            Guardar();
+        }
+        Vigilar(); Colocar();
+        Arte.Olvidar(D.Id); ArteJuegos.Olvidar();
+        Despues(2500, Win.Adelgazar);
+    }
+
+    // Vuelo con piloto automático, sin ventanas: deja vista_vuelo.png y prueba_vuelo.txt.
+    public static void ProbarVuelo(string especie)
+    {
+        var r = new List<string>();
+        Action<bool, string> ok = (cond, que) => { if (!cond) Fallas++; r.Add((cond ? "OK    " : "FALLA ") + que); };
+        var m = new Mascota();
+        m.anim.Stop(); m.vida.Stop(); m.vigia.Stop();
+        m.D.Id = especie != null && Especie.Todas.ContainsKey(especie) ? especie : "brasa_3_dracoryx";
+        r.Add("hoja vuelo.png: " + (Arte.Tiene("vuelo") ? "la de Codex" : "dibujada por el juego"));
+        var fotos = new List<BitmapSource>();
+        var v = new Vuelo(m) { Auto = true };
+        var root = (FrameworkElement)v.Content; v.Content = null;
+        v.Paso(); fotos.Add(FotoDe(root));
+        v.Tocar();
+        int i = 0;
+        for (; i < 9000 && v.Muertes == 0 && v.Pasadas < 60; i++) { v.Paso(); if (i % 450 == 200 && fotos.Count < 7) fotos.Add(FotoDe(root)); }
+        ok(v.Pasadas >= 50, string.Format("con piloto pasa {0} columnas en {1} tics sin caer ({2} galletas, {3} caídas{4})", v.Pasadas, i, v.Galletas, v.Muertes, v.Muertes > 0 ? ": " + v.UltimoChoque : ""));
+        // Sin aletear se cae al suelo.
+        v.Auto = false; v.Empezar();
+        int antes = v.Muertes, tic = 0;
+        for (; tic < 400 && v.Muertes == antes; tic++) v.Paso();
+        ok(v.Muertes > antes && tic < 60, "sin aletear se cae al suelo (tic " + tic + ")");
+        for (int k = 0; k < 15; k++) v.Paso();
+        fotos.Add(FotoDe(root));
+        // Aleteando sin parar no se sale por arriba: choca con la primera columna.
+        v.Empezar();
+        antes = v.Muertes; int pasadas = v.Pasadas;
+        for (tic = 0; tic < 600 && v.Muertes == antes; tic++) { if (tic % 5 == 0) v.Tocar(); v.Paso(); }
+        ok(v.Muertes > antes && v.Pasadas == pasadas && tic > 60, "aleteando sin parar choca con la primera columna (tic " + tic + ")");
+        fotos.Add(FotoDe(root));
+        // Salir a medio vuelo cuenta el intento y el récord.
+        Ajustes.RecordVuelo = 0; v.Auto = true; v.Empezar(); v.Tocar();
+        for (tic = 0; tic < 1200; tic++) v.Paso();
+        int pts = v.Puntos;
+        v.Contar();
+        ok(pts > 0 && Ajustes.RecordVuelo == pts && !v.EnJuego, string.Format("salir a medio vuelo cuenta el intento (puntos {0}, récord {1})", pts, Ajustes.RecordVuelo));
+        ok(File.ReadAllText(Path.Combine(Dir, "ajustes.txt")).Contains("recordVuelo=" + pts), "el récord del vuelo queda en ajustes.txt");
+        m.D.Animo = 50; m.D.Energia = 80; m.D.Hambre = 80;
+        m.TrasVuelo(3, pts, pts + 12);
+        ok(m.D.Animo > 50 && m.D.Energia < 80 && m.D.Hambre < 80, string.Format("el vuelo sube el ánimo y gasta energía y hambre ({0:0}, {1:0}, {2:0})", m.D.Animo, m.D.Energia, m.D.Hambre));
+        // Cada elemento con su paisaje, y una bebé sin hoja de vuelo.
+        foreach (var e in new[] { "marea_4_abisaurio", "bosque_3_silvacorn", "tormenta_4_tempestad", "marea_1_gotin", "bosque_2_hojito" })
+        {
+            m.D.Id = e;
+            var o = new Vuelo(m) { Auto = true };
+            var ro = (FrameworkElement)o.Content; o.Content = null;
+            o.Tocar();
+            int k = 0;
+            for (; k < 700 && o.Muertes == 0; k++) o.Paso();
+            ok(o.Muertes == 0 || o.Pasadas >= 3, string.Format("{0}: vuela {1} tics y pasa {2} columnas", e, k, o.Pasadas));
+            fotos.Add(FotoDe(ro));
+        }
+        var grid = new UniformGrid { Columns = 3, Background = new SolidColorBrush(Arte.Hex("101010")) };
+        foreach (var f in fotos) grid.Children.Add(new Image { Source = f, Width = f.PixelWidth * 0.7, Height = f.PixelHeight * 0.7, Margin = new Thickness(3) });
+        grid.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); grid.Arrange(new Rect(grid.DesiredSize)); grid.UpdateLayout();
+        var rtb = new RenderTargetBitmap((int)grid.ActualWidth, (int)grid.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(grid);
+        var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(rtb));
+        using (var fs = File.Create(Path.Combine(Dir, "vista_vuelo.png"))) enc.Save(fs);
+        r.Add(string.Format("RAM {0} MB", System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576));
+        File.WriteAllLines(Path.Combine(Dir, "prueba_vuelo.txt"), r.ToArray());
+    }
+
+    // Resortera sin ventanas: niveles quietos y dentro de la pantalla, el apuntado automático gana los 12 niveles,
+    // nada queda bajo el suelo ni encimado, la vista con ventanas avanza sola y el récord se guarda.
+    public static void ProbarResortera(string especie)
+    {
+        var r = new List<string>();
+        Action<bool, string> ok = (cond, que) => { if (!cond) Fallas++; r.Add((cond ? "OK    " : "FALLA ") + que); };
+        var m = new Mascota();
+        m.anim.Stop(); m.vida.Stop(); m.vigia.Stop();
+        m.D.Id = especie != null && Especie.Todas.ContainsKey(especie) ? especie : "brasa_3_dracoryx";
+        r.Add("hoja resortera.png: " + (Arte.Tiene("resortera") ? "la de Codex" : "dibujada por el juego"));
+        var reloj = System.Diagnostics.Stopwatch.StartNew();
+        var fotos = new List<KeyValuePair<string, BitmapSource>>();
+
+        // 1. Sin tirarles, ningún nivel se mueve, y todos caben entre la resortera y la orilla.
+        int malos = 0;
+        for (int n = 1; n <= 40; n++)
+            foreach (double ancho in new[] { 640.0, 420.0 })
+            {
+                var w = MundoR.Nivel(n, ancho, 340);
+                for (int k = 0; k < 200; k++) w.Tic();
+                bool quieto = w.Puntos == 0, cabe = true, encima = false;
+                foreach (var p in w.Piezas)
+                {
+                    if (p.Suelta || p.Rota || p.Caida || Math.Abs(p.X - p.XInicial) > 0.01 || Math.Abs(p.Y - p.YInicial) > 0.01) quieto = false;
+                    if (p.L < w.HondaX + 60 || p.R > ancho - 4) cabe = false;
+                    foreach (var q in w.Piezas) if (q != p && Math.Min(p.R, q.R) - Math.Max(p.L, q.L) > 0.5 && Math.Min(p.B, q.B) - Math.Max(p.T, q.T) > 0.5) encima = true;
+                }
+                if (!quieto || !cabe || encima) { malos++; r.Add(string.Format("       nivel {0} a {1}: quieto {2}, cabe {3}, encimadas {4}", n, ancho, quieto, cabe, encima)); }
+            }
+        ok(malos == 0, "los niveles 1 a 40 se quedan quietos sin tirarles, sin piezas encimadas, y caben a 640 y a 420 de ancho");
+
+        // 2. El apuntado automático gana los 12 niveles hechos a mano con 3 tiros o menos.
+        int ganados = 0, totalTiros = 0, rarezas = 0;
+        for (int n = 1; n <= 12; n++)
+        {
+            var w = MundoR.Nivel(n, 640, 340);
+            fotos.Add(new KeyValuePair<string, BitmapSource>("nivel " + n, Resortera.Foto(w, m.D.Id, w.HondaX, w.HondaY, 0, 1, 130, 0, 0)));
+            int tiros = 0;
+            while (w.DianasEnPie > 0 && tiros < 3)
+            {
+                double jx, jy;
+                MundoR.MejorTiro(w, out jx, out jy);
+                if (n == 3 && tiros == 0) fotos.Add(new KeyValuePair<string, BitmapSource>("apuntando", Resortera.Foto(w, m.D.Id, w.HondaX + jx, w.HondaY + jy, 4, 1, 130, jx, jy)));
+                w.Disparar(jx, jy); tiros++;
+                int k = 0;
+                for (; k < 900 && !w.Quieto; k++)
+                {
+                    w.Tic();
+                    if (n == 3 && tiros == 1 && (k == 14 || k == 30)) fotos.Add(new KeyValuePair<string, BitmapSource>("vuela, tic " + k, Resortera.Foto(w, m.D.Id, w.MX, w.MY, 5, 1, 130, 0, 0)));
+                }
+                string mal = Sanidad(w);
+                if (k >= 900)
+                {
+                    mal = (mal != null ? mal + "; " : "") + "no se calmó en 900 tics (mascota " + (w.Volando ? "volando" : "quieta") + ")";
+                    foreach (var p in w.Piezas) if (p.Suelta && !p.Rota && !p.Fuera) mal += string.Format("; suelta {0}{1} en ({2:0.0},{3:0.0}) v ({4:0.00},{5:0.00}) giro {6}", "MPCD"[p.Mat], "ctpd"[p.Forma], p.X, p.Y, p.Vx, p.Vy, p.Giro);
+                }
+                if (mal != null) { rarezas++; r.Add(string.Format("       nivel {0}, tiro {1}: {2}", n, tiros, mal)); }
+                w.MX = w.HondaX; w.MY = w.HondaY; w.MVx = w.MVy = 0;
+            }
+            totalTiros += tiros;
+            bool gano = w.DianasEnPie == 0;
+            if (gano) ganados++;
+            r.Add(string.Format("       nivel {0}: {1} con {2} tiro(s), {3} puntos", n, gano ? "ganado" : "NO ganado", tiros, w.Puntos));
+            fotos.Add(new KeyValuePair<string, BitmapSource>("nivel " + n + (gano ? " ganado" : " sin ganar"), Resortera.Foto(w, m.D.Id, w.HondaX, w.HondaY, 0, 1, 130, 0, 0)));
+        }
+        ok(ganados == 12, string.Format("el apuntado automático gana {0} de 12 niveles ({1} tiros en total)", ganados, totalTiros));
+        // Una foto al tamaño Normal (3 píxeles de pantalla por píxel), para revisar el dibujo de cerca.
+        {
+            var w = MundoR.Nivel(12, 640, 340);
+            double jx, jy; MundoR.MejorTiro(w, out jx, out jy);
+            var grande = Resortera.Foto(w, m.D.Id, w.HondaX + jx, w.HondaY + jy, 4, 3, 150, jx, jy);
+            var enc0 = new PngBitmapEncoder(); enc0.Frames.Add(BitmapFrame.Create(grande));
+            using (var fs = File.Create(Path.Combine(Dir, "vista_resortera_grande.png"))) enc0.Save(fs);
+        }
+        ok(rarezas == 0, "después de cada tiro nada queda bajo el suelo, encimado o con números raros, y todo se calma");
+
+        // 2b. Tiros de todo tipo (como los de una persona, no los perfectos): después de cada uno todo sigue en orden.
+        int probados = 0, malos2 = 0;
+        for (int n = 1; n <= 12; n++)
+            for (double ang = 5; ang <= 75; ang += 10)
+                foreach (double f in new[] { 0.45, 0.7, 1.0 })
+                {
+                    var w = MundoR.Nivel(n, 640, 340);
+                    double a0 = ang * Math.PI / 180;
+                    w.Disparar(-Math.Cos(a0) * f * MundoR.Radio, Math.Sin(a0) * f * MundoR.Radio);
+                    int k = 0;
+                    for (; k < 900 && !w.Quieto; k++) w.Tic();
+                    probados++;
+                    string mal = Sanidad(w);
+                    if (k >= 900) mal = (mal ?? "") + " no se calmó";
+                    if (mal != null) { malos2++; if (malos2 <= 6) r.Add(string.Format("       nivel {0}, {1}° al {2:0}%: {3}", n, ang, f * 100, mal)); }
+                }
+        ok(malos2 == 0, string.Format("{0} tiros variados en los 12 niveles: {1} dejaron algo fuera de orden", probados, malos2));
+
+        // 3. Niveles al azar (13 en adelante): el apuntado automático tira al menos una diana en cada uno.
+        int conDiana = 0;
+        for (int n = 13; n <= 24; n++)
+        {
+            var w = MundoR.Nivel(n, 640, 340);
+            int antes = w.DianasEnPie;
+            for (int t = 0; t < 3 && w.DianasEnPie > 0; t++)
+            {
+                double jx, jy; MundoR.MejorTiro(w, out jx, out jy); w.Disparar(jx, jy);
+                for (int k = 0; k < 900 && !w.Quieto; k++) w.Tic();
+                w.MX = w.HondaX; w.MY = w.HondaY; w.MVx = w.MVy = 0;
+            }
+            if (w.DianasEnPie < antes) conDiana++;
+            if (n == 13 || n == 20) fotos.Add(new KeyValuePair<string, BitmapSource>("nivel " + n + " (al azar)", Resortera.Foto(w, m.D.Id, w.HondaX, w.HondaY, 0, 1, 130, 0, 0)));
+        }
+        ok(conDiana == 12, string.Format("en los niveles al azar 13 a 24 tira dianas en {0} de 12", conDiana));
+
+        // 4. La vista de verdad (ventanas sin mostrar) juega sola de los dos lados de la pantalla.
+        var wa = SystemParameters.WorkArea;
+        Ajustes.RecordResortera = 0;
+        foreach (double cx in new[] { wa.Left + 120, wa.Right - 120 })
+        {
+            var juego = new Resortera(m, cx, wa.Bottom - 40, true, true);
+            int k = 0;
+            for (; k < 9000 && !juego.Terminada && juego.NivelesGanados < 2; k++) juego.Tic();
+            bool bien = !juego.Terminada && juego.NivelesGanados >= 2;
+            juego.Terminar(false);
+            ok(bien && Resortera.Actual == null, string.Format("la vista juega sola desde la {0}: {1} niveles en {2} tics, {3} tiros, mejor {4}", cx < wa.Left + wa.Width / 2 ? "izquierda" : "derecha", juego.NivelesGanados, k, juego.TirosSesion, juego.Mejor));
+            if (juego.Mejor > 0)
+            {
+                ok(Ajustes.RecordResortera >= juego.Mejor, "el récord de la resortera se actualiza al terminar (" + Ajustes.RecordResortera + ")");
+                ok(File.ReadAllText(Path.Combine(Dir, "ajustes.txt")).Contains("recordResortera=" + Ajustes.RecordResortera), "el récord de la resortera queda en ajustes.txt");
+            }
+        }
+        // 5. El premio, como en la carrera.
+        m.D.Animo = 50; m.D.Energia = 80; m.D.Hambre = 80;
+        m.TrasResortera(6, 3200, 4100, true, wa.Left + 300);
+        ok(m.D.Animo > 50 && m.D.Energia < 80 && m.D.Hambre < 80 && !m.EnBatalla, string.Format("la resortera sube el ánimo y gasta energía y hambre ({0:0}, {1:0}, {2:0})", m.D.Animo, m.D.Energia, m.D.Hambre));
+
+        // Vista: las fotos y el marcador.
+        TextBlock a, b, c, d; Border e; var tiros3 = new List<Image>();
+        var marco = Resortera.Marco(m.D.Nombre, out a, out b, out c, out d, tiros3, out e, null, null);
+        a.Text = "NIVEL 3"; b.Text = "01650"; d.Text = "¡NIVEL 3 LISTO!  +1000 por tiros de sobra"; d.Visibility = Visibility.Visible; tiros3[2].Opacity = 0.25;
+        var grid = new UniformGrid { Columns = 2, Background = new SolidColorBrush(Arte.Hex("101010")) };
+        foreach (var f in fotos)
+        {
+            var sp = new StackPanel { Margin = new Thickness(3) };
+            sp.Children.Add(new Image { Source = f.Value, Width = f.Value.PixelWidth * 0.75, Height = f.Value.PixelHeight * 0.75 });
+            sp.Children.Add(Arte.Texto(f.Key, 10, Colors.White));
+            grid.Children.Add(sp);
+        }
+        grid.Children.Add(new Border { Margin = new Thickness(3), HorizontalAlignment = HorizontalAlignment.Left, Child = marco });
+        grid.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); grid.Arrange(new Rect(grid.DesiredSize)); grid.UpdateLayout();
+        var rtb = new RenderTargetBitmap((int)grid.ActualWidth, (int)grid.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(grid);
+        var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(rtb));
+        using (var fs = File.Create(Path.Combine(Dir, "vista_resortera.png"))) enc.Save(fs);
+        r.Add(string.Format("{0:0.0} s, RAM {1} MB", reloj.Elapsed.TotalSeconds, System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576));
+        File.WriteAllLines(Path.Combine(Dir, "prueba_resortera.txt"), r.ToArray());
+    }
+
+    // null si todo está en orden; si no, qué está mal.
+    static string Sanidad(MundoR w)
+    {
+        if (double.IsNaN(w.MX) || double.IsNaN(w.MY)) return "la mascota tiene NaN";
+        foreach (var p in w.Piezas)
+        {
+            if (double.IsNaN(p.X) || double.IsNaN(p.Y) || double.IsInfinity(p.X) || double.IsInfinity(p.Y)) return "una pieza tiene NaN";
+            if (!p.Rota && !p.Fuera && p.B > 0.5) return string.Format("una pieza quedó bajo el suelo (B = {0:0.0})", p.B);
+            if (!p.Activa || p.Suelta) continue;
+            foreach (var q in w.Piezas)
+                if (q != p && q.Activa && !q.Suelta && Math.Min(p.R, q.R) - Math.Max(p.L, q.L) > 2 && Math.Min(p.B, q.B) - Math.Max(p.T, q.T) > 2)
+                    return string.Format("piezas encimadas en ({0:0},{1:0}) y ({2:0},{3:0})", p.X, p.Y, q.X, q.Y);
+        }
+        return null;
+    }
+
     // Carrera con jugador automático, sin ventanas: deja vista_carrera.png y prueba_carrera.txt.
     public static void ProbarCarrera(string especie)
     {
@@ -2875,6 +3239,8 @@ class MenuMascota : Window
         });
         op(jugar, Arte.IRayo, "Duelo aéreo", vivo && PeleaEscritorio.Actual == null, () => menu.Hecho(m.EmpezarPelea(true)));
         op(jugar, Arte.IEstrella, "Carrera", vivo, () => { var r = m.PuedeCorrer(); if (r != null) { menu.Hecho(r); return; } menu.Close(); m.AbrirCarrera(); });
+        op(jugar, Arte.IBrillo, "Vuelo", vivo, () => { var r = m.PuedeJugar(); if (r != null) { menu.Hecho(r); return; } menu.Close(); m.AbrirVuelo(false); });
+        op(jugar, Arte.IPelota, "Resortera", vivo && PeleaEscritorio.Actual == null, () => menu.Hecho(m.EmpezarResortera(false)));
         op(jugar, Arte.ITrofeo, "Colección", true, () => { menu.Close(); m.AbrirColeccion(); });
         sp.Children.Add(cuidar);
         sp.Children.Add(new Border { Height = 2, Background = new SolidColorBrush(Arte.Hex("6E82FF")), Margin = new Thickness(0, 4, 0, 4) });
@@ -3553,6 +3919,13 @@ static class Win
     {
         var h = new WindowInteropHelper(w).Handle;
         SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x08000000 | 0x00000080);
+    }
+
+    // Que los clics la atraviesen (en --medir: las ventanas de los juegos no deben estorbar en tu pantalla).
+    public static void Atravesable(Window w)
+    {
+        var h = new WindowInteropHelper(w).Handle;
+        SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x08000000 | 0x00000080 | 0x00000020);
     }
 
     // Recoge seguido la basura reciente (generación 0), que en esta app es poquita y se recoge en microsegundos.
@@ -4913,6 +5286,8 @@ static class Ajustes
     public static bool Peleas = true;     // llegan Pixbeasts salvajes a pelear de vez en cuando
     public static int Tamano = 3;         // 2 Chica, 3 Normal, 4 Grande, 5 Grande+, 6 Gigante (píxeles de pantalla por píxel del sprite)
     public static int Record;             // mejor puntaje de la carrera
+    public static int RecordResortera;    // mejor puntaje de la resortera (en una sola partida)
+    public static int RecordVuelo;        // mejor puntaje del vuelo
     public static bool Frases = true;     // te dice frases de ánimo de vez en cuando
     public static bool Correr = true;     // a ratos corre sola en el muelle
     public static string Estilo = "hd";   // estilo de dibujo: hd (más detalle), suave (redondeado) o pixel
@@ -4936,6 +5311,8 @@ static class Ajustes
                 if (k == "peleas") Peleas = v != "no";
                 else if (k == "tamano" && int.TryParse(v, out n) && n >= 2 && n <= 6) Tamano = n;
                 else if (k == "record" && int.TryParse(v, out n) && n >= 0) Record = n;
+                else if (k == "recordResortera" && int.TryParse(v, out n) && n >= 0) RecordResortera = n;
+                else if (k == "recordVuelo" && int.TryParse(v, out n) && n >= 0) RecordVuelo = n;
                 else if (k == "correr") Correr = v != "no";
                 else if (k == "frases") Frases = v != "no";
                 else if (k == "estilo" && (v == "hd" || v == "suave" || v == "pixel")) Estilo = v;
@@ -4949,7 +5326,7 @@ static class Ajustes
 
     public static void Guardar()
     {
-        try { File.WriteAllLines(Ruta, new[] { "# Ajustes de Pixbeast. Se cambian desde su ícono junto al reloj.", "peleas=" + (Peleas ? "si" : "no"), "tamano=" + Tamano, "record=" + Record, "correr=" + (Correr ? "si" : "no"), "frases=" + (Frases ? "si" : "no"), "opacidad=" + Opacidad, "estilo=" + Estilo, "actualizar=" + (Actualizar ? "si" : "no"), "ultimaBusqueda=" + UltimaBusqueda.ToString("s", CultureInfo.InvariantCulture) }); }
+        try { File.WriteAllLines(Ruta, new[] { "# Ajustes de Pixbeast. Se cambian desde su ícono junto al reloj.", "peleas=" + (Peleas ? "si" : "no"), "tamano=" + Tamano, "record=" + Record, "recordResortera=" + RecordResortera, "recordVuelo=" + RecordVuelo, "correr=" + (Correr ? "si" : "no"), "frases=" + (Frases ? "si" : "no"), "opacidad=" + Opacidad, "estilo=" + Estilo, "actualizar=" + (Actualizar ? "si" : "no"), "ultimaBusqueda=" + UltimaBusqueda.ToString("s", CultureInfo.InvariantCulture) }); }
         catch (Exception ex) { Mascota.Log("error: no pude guardar ajustes: " + ex.Message); }
     }
 
@@ -5666,4 +6043,1442 @@ class Carrera : Window
         }
         txtPuntos.Text = puntos.ToString("00000");
     }
+}
+
+// ======================================================================= MINIJUEGOS: ARTE DE RESPALDO
+// Si Codex todavía no hizo resortera.png y vuelo.png, el juego dibuja las suyas con el mismo acomodo
+// (128x64 píxeles, 4x2 celdas de 32x32; ver prompts_codex.md, hojas 39 y 40). En cuanto existan las de Codex, se usan esas.
+//   resortera: 0 resortera, 1 diana, 2 diana caída, 3 polvo | 4 madera, 5 piedra, 6 cristal (texturas que llenan la celda), 7 grietas
+//   vuelo:     0-3 texturas de columna (brasa, marea, bosque, tormenta) | 4-7 la tapa de cada columna, pegada arriba de la celda
+static class ArteJuegos
+{
+    const int K = unchecked((int)0xFF1B1426);
+    static int C(string hex) { return unchecked((int)(0xFF000000 | Convert.ToUInt32(hex, 16))); }
+    static int Alfa(int c, int a) { return (c & 0xFFFFFF) | (a << 24); }
+
+    class Lienzo
+    {
+        public readonly int W, H; public readonly int[] P;
+        public Lienzo(int w, int h) { W = w; H = h; P = new int[w * h]; }
+        public void Px(int x, int y, int c) { if (x >= 0 && y >= 0 && x < W && y < H) P[y * W + x] = c; }
+        public void Rect(int x, int y, int w, int h, int c) { for (int j = y; j < y + h; j++) for (int i = x; i < x + w; i++) Px(i, j, c); }
+        public void Elipse(double cx, double cy, double rx, double ry, int c)
+        {
+            for (int j = (int)(cy - ry - 1); j <= cy + ry + 1; j++)
+                for (int i = (int)(cx - rx - 1); i <= cx + rx + 1; i++)
+                {
+                    double dx = (i + 0.5 - cx) / rx, dy = (j + 0.5 - cy) / ry;
+                    if (dx * dx + dy * dy <= 1) Px(i, j, c);
+                }
+        }
+        // Pinta dentro de una celda de 32x32 repitiendo hacia arriba y abajo (para texturas que se repiten).
+        public void Celda(int cx, int cy, int x, int y, int c) { Px(cx + ((x % 32) + 32) % 32, cy + ((y % 32) + 32) % 32, c); }
+        // Contorno oscuro de 1 px alrededor de lo que se dibujó en esa zona.
+        public void Contorno(int x0, int y0, int w, int h)
+        {
+            var copia = (int[])P.Clone();
+            for (int j = y0; j < y0 + h; j++)
+                for (int i = x0; i < x0 + w; i++)
+                {
+                    if (((copia[j * W + i] >> 24) & 0xFF) != 0) continue;
+                    bool vecino = false;
+                    for (int d = 0; d < 4 && !vecino; d++)
+                    {
+                        int xx = i + (d == 0 ? 1 : d == 1 ? -1 : 0), yy = j + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                        if (xx < x0 || yy < y0 || xx >= x0 + w || yy >= y0 + h) continue;
+                        if (((copia[yy * W + xx] >> 24) & 0xFF) != 0) vecino = true;
+                    }
+                    if (vecino) P[j * W + i] = K;
+                }
+        }
+        public BitmapSource Bmp() { return BitmapSource.Create(W, H, 96, 96, PixelFormats.Bgra32, null, P, W * 4); }
+    }
+
+    public static BitmapSource Resortera()
+    {
+        var l = new Lienzo(128, 64);
+        var r = new Random(7);
+        int ma = C("A86A34"), mo = C("6E4220"), mc = C("D49A5C");
+        // 0: resortera de madera en Y (sin ligas: las pone el juego).
+        l.Rect(14, 17, 4, 13, ma); l.Rect(17, 17, 1, 13, mo); l.Rect(14, 17, 1, 13, mc);
+        l.Rect(9, 13, 14, 5, ma); l.Rect(9, 17, 14, 1, mo); l.Rect(9, 13, 14, 1, mc);
+        l.Rect(8, 3, 4, 11, ma); l.Rect(11, 3, 1, 11, mo); l.Rect(8, 3, 1, 11, mc);
+        l.Rect(20, 3, 4, 11, ma); l.Rect(23, 3, 1, 11, mo); l.Rect(20, 3, 1, 11, mc);
+        l.Rect(8, 6, 4, 2, C("4A2A14")); l.Rect(20, 6, 4, 2, C("4A2A14"));
+        l.Rect(12, 29, 8, 2, mo);
+        l.Contorno(0, 0, 32, 32);
+        // 1: diana en su caballete.
+        int blanco = C("F4F0E6"), rojo = C("D83A3A"), oro = C("FFD23F");
+        l.Rect(40, 17, 3, 14, ma); l.Rect(53, 17, 3, 14, ma); l.Rect(47, 20, 2, 11, mo);
+        double[] radios = { 11, 9.5, 7.5, 5.5, 3.5, 2 };
+        int[] colores = { blanco, rojo, blanco, rojo, blanco, oro };
+        for (int i = 0; i < radios.Length; i++) l.Elipse(48, 12, radios[i], radios[i], colores[i]);
+        l.Contorno(32, 0, 32, 32);
+        // 2: la diana tirada y rota.
+        l.Rect(66, 29, 6, 2, ma); l.Rect(88, 28, 5, 2, ma); l.Rect(84, 30, 4, 1, mo);
+        for (int i = 0; i < radios.Length; i++) l.Elipse(80, 27, radios[i] + 1, (radios[i] + 1) / 3.0, colores[i]);
+        l.Px(78, 24, K); l.Px(79, 25, K); l.Px(79, 26, K); l.Px(80, 27, K); l.Px(81, 28, K);
+        l.Contorno(64, 0, 32, 32);
+        // 3: polvo y astillas.
+        int polvo = C("E8E6F0"), sombra = C("B8B4C8");
+        l.Elipse(108, 18, 6, 5, sombra); l.Elipse(116, 15, 6, 6, sombra); l.Elipse(113, 21, 5, 4, sombra);
+        l.Elipse(107, 17, 5, 4, polvo); l.Elipse(115, 14, 5, 5, polvo); l.Elipse(112, 20, 4, 3, polvo);
+        for (int i = 0; i < 7; i++) { int x = 100 + r.Next(26), y = 4 + r.Next(24); l.Rect(x, y, 2, 1, ma); }
+        l.Contorno(96, 0, 32, 32);
+        // 4: madera (tablas con vetas y un nudo).
+        for (int j = 0; j < 32; j++) for (int i = 0; i < 32; i++) l.Px(i, 32 + j, j % 8 == 7 ? C("7A4A22") : j % 8 == 0 ? C("DDA265") : C("C98A4B"));
+        for (int k = 0; k < 26; k++) { int j = r.Next(32); if (j % 8 == 7 || j % 8 == 0) continue; int i0 = r.Next(32), n = 3 + r.Next(6); for (int i = i0; i < i0 + n; i++) l.Px(i % 32, 32 + j, C("A86A34")); }
+        l.Elipse(20, 43, 2, 1.3, C("7A4A22"));
+        // 5: piedra (ladrillos).
+        for (int j = 0; j < 32; j++)
+            for (int i = 0; i < 32; i++)
+            {
+                int fila = j / 8, desfase = fila % 2 == 0 ? 0 : 8;
+                int c = C("9AA3B5");
+                if (j % 8 == 7 || (i + desfase) % 16 == 15) c = C("6C7487");
+                else if (j % 8 == 0 || (i + desfase) % 16 == 0) c = C("C9D0DC");
+                l.Px(32 + i, 32 + j, c);
+            }
+        for (int k = 0; k < 18; k++) l.Px(32 + r.Next(32), 32 + r.Next(32), C("838CA0"));
+        // 6: cristal (hielo con brillos en diagonal).
+        for (int j = 0; j < 32; j++)
+            for (int i = 0; i < 32; i++)
+            {
+                int c = C("8FE3F5");
+                if ((i + j) % 11 == 0) c = C("DFF8FF");
+                else if ((i + j) % 11 == 1) c = C("BDEFFB");
+                else if ((i - j + 64) % 13 == 0) c = C("5FC3E5");
+                l.Px(64 + i, 32 + j, c);
+            }
+        // 7: grietas sobre transparente.
+        int g = C("3A2A3A");
+        for (int k = 0; k < 4; k++)
+        {
+            int x = 98 + r.Next(28), y = 34 + r.Next(10);
+            for (int paso = 0; paso < 14; paso++) { l.Px(x, y, g); y += 1; x += r.Next(3) - 1; if (y > 62 || x < 96 || x > 127) break; }
+        }
+        return l.Bmp();
+    }
+
+    public static BitmapSource Vuelo()
+    {
+        var l = new Lienzo(128, 64);
+        var r = new Random(11);
+        // Texturas (se repiten de arriba a abajo).
+        string[] base0 = { "3A2A2E", "3F7F8F", "7A7566", "3A2F6B" }, base1 = { "2A1E22", "2F6270", "5F5A4D", "4B3F8A" };
+        for (int t = 0; t < 4; t++)
+        {
+            int cx = t * 32;
+            for (int j = 0; j < 32; j++) for (int i = 0; i < 32; i++) l.Px(cx + i, j, C(base0[t]));
+            for (int k = 0; k < 7; k++) { int x = r.Next(32), y = r.Next(32); for (int a = 0; a < 5; a++) for (int b = 0; b < 3; b++) l.Celda(cx, 0, x + a, y + b + (a % 2), C(base1[t])); }
+            if (t == 0)
+                for (int v = 0; v < 3; v++) { int x = 4 + r.Next(24); for (int y = 0; y < 32; y++) { l.Celda(cx, 0, x, y, C("FF7A2F")); if (y % 3 == 0) l.Celda(cx, 0, x + 1, y, C("FFD23F")); if (r.Next(4) == 0) x += r.Next(3) - 1; x = Math.Max(1, Math.Min(30, x)); } }
+            if (t == 1)
+                for (int k = 0; k < 6; k++) { int x = r.Next(30), y = r.Next(30); l.Celda(cx, 0, x, y, C("FF8FA3")); l.Celda(cx, 0, x + 1, y, C("FF8FA3")); l.Celda(cx, 0, x, y + 1, C("E8F0F0")); }
+            if (t == 2)
+            {
+                for (int k = 0; k < 5; k++) { int x = r.Next(28), y = r.Next(28); for (int a = 0; a < 4; a++) for (int b = 0; b < 2; b++) l.Celda(cx, 0, x + a, y + b, C("4FA04A")); }
+                for (int v = 0; v < 2; v++) { int x = 3 + r.Next(26); for (int y = 0; y < 32; y++) { l.Celda(cx, 0, x + (y / 4) % 2, y, C("2E7D32")); } }
+            }
+            if (t == 3)
+                for (int k = 0; k < 4; k++) { int x = r.Next(32), y = r.Next(32); for (int a = 0; a < 6; a++) l.Celda(cx, 0, x + a, y + a, C("8F7BFF")); l.Celda(cx, 0, x + 2, y + 1, C("BFE6FF")); }
+        }
+        // Tapas: anchas y pegadas arriba de su celda (el juego las voltea para la columna de arriba).
+        string[] tapa0 = { "2A1E22", "2F6270", "6A6556", "4B3F8A" }, tapa1 = { "FF7A2F", "FF8FA3", "4FA04A", "8F7BFF" };
+        for (int t = 0; t < 4; t++)
+        {
+            int cx = t * 32;
+            l.Rect(cx + 1, 33, 30, 8, C(tapa0[t]));
+            l.Rect(cx + 2, 34, 28, 1, C(base0[t]));
+            for (int i = 2; i < 30; i += 3) l.Px(cx + i, 39, C(tapa1[t]));
+            l.Rect(cx + 1, 40, 30, 1, C(tapa1[t]));
+            l.Contorno(cx, 32, 32, 32);
+        }
+        return l.Bmp();
+    }
+
+    // Puntas de la resortera (donde se amarran las ligas), en píxeles de su celda.
+    static Point[] puntas;
+    public static Point[] Puntas()
+    {
+        if (puntas != null) return puntas;
+        var px = Arte.Pixeles("resortera", 0, 0, 32, 32);
+        var res = new[] { new Point(10, 5), new Point(22, 5) };
+        for (int lado = 0; lado < 2; lado++)
+            for (int j = 0; j < 20; j++)
+            {
+                double suma = 0; int n = 0;
+                for (int i = lado * 16; i < lado * 16 + 16; i++) if (((px[j * 32 + i] >> 24) & 0xFF) > 128) { suma += i; n++; }
+                if (n > 0) { res[lado] = new Point(suma / n + 0.5, j + 2); break; }
+            }
+        puntas = res;
+        return res;
+    }
+
+    // Un bloque de w x h píxeles: la textura de su material, contorno, brillo arriba y a la izquierda y, si está dañado, grietas.
+    static readonly Dictionary<string, BitmapSource> bloques = new Dictionary<string, BitmapSource>();
+    public static void Olvidar() { bloques.Clear(); puntas = null; }
+    public static BitmapSource Bloque(int material, int w, int h, bool danado)
+    {
+        string clave = material + "|" + w + "|" + h + "|" + danado + "|" + Arte.Suave;
+        BitmapSource b;
+        if (bloques.TryGetValue(clave, out b)) return b;
+        var tex = Arte.Pixeles("resortera", material * 32, 32, 32, 32);
+        var grieta = danado ? Arte.Pixeles("resortera", 96, 32, 32, 32) : null;
+        var px = new int[w * h];
+        for (int j = 0; j < h; j++)
+            for (int i = 0; i < w; i++)
+            {
+                int p = tex[(j % 32) * 32 + (i % 32)];
+                if (((p >> 24) & 0xFF) < 128) p = C("8A8A8A");
+                if (grieta != null) { int g = grieta[(j % 32) * 32 + (i % 32)]; if (((g >> 24) & 0xFF) > 128) p = g; }
+                int rr = (p >> 16) & 0xFF, gg = (p >> 8) & 0xFF, bb = p & 0xFF;
+                if (i == 0 || j == 0 || i == w - 1 || j == h - 1) { px[j * w + i] = K; continue; }
+                if (i == 1 || j == 1) { rr = Math.Min(255, rr + 40); gg = Math.Min(255, gg + 40); bb = Math.Min(255, bb + 40); }
+                else if (i == w - 2 || j == h - 2) { rr = rr * 3 / 4; gg = gg * 3 / 4; bb = bb * 3 / 4; }
+                px[j * w + i] = (material == 2 ? (0xE6 << 24) : unchecked((int)0xFF000000)) | (rr << 16) | (gg << 8) | bb;
+            }
+        b = Arte.DeCrudo(px, w, h);
+        bloques[clave] = b;
+        return b;
+    }
+
+    // Lo que no es bloque: 0 resortera, 1 diana, 2 diana caída, 3 polvo.
+    public static BitmapSource Pieza(int i) { return Arte.Recorte("resortera", i * 32, 0, 32, 32, 0); }
+}
+
+// ======================================================================= RESORTERA: EL MUNDO (sin ventanas)
+// Física sencilla de cajas: todo se mide en píxeles del sprite, x crece hacia el castillo, y crece hacia abajo
+// y el suelo está en y = 0. Los bloques no giran libres: al salir volando dan cuartos de vuelta y aterrizan acostados.
+// Así es estable (un castillo armado no se cae solo) y se puede probar sin ventanas (--prueba-resortera).
+class PiezaR
+{
+    public int Mat, Forma, Giro;               // Mat: 0 madera, 1 piedra, 2 cristal, 3 diana. Forma: 0 cuadro, 1 tabla, 2 poste, 3 diana
+    public double X, Y, Vx, Vy, W0, H0;        // centro, velocidad y medidas sin girar
+    public double XInicial, YInicial;
+    public bool Suelta, Gira, Rota, Caida, Contada, Fuera;
+    public int Danio, Quieta, TicsSuelta;
+    public double W { get { return Giro % 2 == 0 ? W0 : H0; } }
+    public double H { get { return Giro % 2 == 0 ? H0 : W0; } }
+    public double L { get { return X - W / 2; } }
+    public double R { get { return X + W / 2; } }
+    public double T { get { return Y - H / 2; } }
+    public double B { get { return Y + H / 2; } }
+    public bool Diana { get { return Mat == 3; } }
+    public bool Activa { get { return !Rota && !Fuera && !(Diana && Caida); } }   // choca con lo demás
+    public double Masa { get { return W0 * H0 / 128.0 * (Mat == 1 ? 2.6 : Mat == 2 ? 0.7 : Mat == 3 ? 0.4 : 1.0); } }
+    public PiezaR Copia() { return (PiezaR)MemberwiseClone(); }
+}
+
+class MundoR
+{
+    public const double G = 0.35, Radio = 28, LadoM = 20, MasaM = 1.5;
+    public readonly double Ancho, Alto;          // espacio disponible
+    public double HondaX, HondaY = -26;          // donde descansa la mascota en la resortera
+    public readonly List<PiezaR> Piezas = new List<PiezaR>();
+    public double MX, MY, MVx, MVy;              // la mascota (centro de su caja de 20x20)
+    public bool Volando;
+    public int Puntos, Tics, Calma, TicsVuelo, quietaM;
+
+    public MundoR(double ancho, double alto) { Ancho = ancho; Alto = alto; HondaX = Math.Max(36, ancho * 0.12); MX = HondaX; MY = HondaY; }
+
+    // Velocidad de un jalón completo: a 45° llega a ~85 % del espacio hacia el castillo.
+    public double VMax { get { return Math.Sqrt(Math.Max(200, Ancho - HondaX) * 0.95 * G); } }
+    public int DianasEnPie { get { int n = 0; foreach (var p in Piezas) if (p.Diana && !p.Caida && !p.Fuera) n++; return n; } }
+    public bool Quieto { get { return !Volando && Calma >= 12; } }
+
+    public MundoR Copia()
+    {
+        var w = new MundoR(Ancho, Alto) { HondaX = HondaX, HondaY = HondaY, MX = MX, MY = MY, MVx = MVx, MVy = MVy, Volando = Volando, Puntos = Puntos, Tics = Tics, Calma = Calma, TicsVuelo = TicsVuelo };
+        foreach (var p in Piezas) w.Piezas.Add(p.Copia());
+        return w;
+    }
+
+    // El jalón (jx, jy) es hacia dónde llevaste a la mascota desde su lugar; sale disparada al revés.
+    public void Disparar(double jx, double jy)
+    {
+        double largo = Math.Sqrt(jx * jx + jy * jy);
+        if (largo > Radio) { jx *= Radio / largo; jy *= Radio / largo; }
+        MX = HondaX + jx; MY = HondaY + jy;
+        MVx = -jx / Radio * VMax; MVy = -jy / Radio * VMax;
+        Volando = true; TicsVuelo = 0; quietaM = 0; Calma = 0;
+        foreach (var p in Piezas) p.TicsSuelta = 0;
+    }
+
+    // ---------------------------------------------------------------- niveles
+    // Cada pieza: material (M madera, P piedra, C cristal) + forma (c cuadro 2x2, t tabla 4x1, p poste 1x4) + x,y;
+    // D x,y = diana (3 de ancho y 3.5 de alto, como su dibujo). Unidades de 8 px; y = altura de su base sobre el suelo.
+    static readonly string[] Niveles =
+    {
+        "Mp0,0 Mp3,0 Mt0,4 D0,5",
+        "Mc0,0 Mc0,2 D0,4 Mc5,0 D5,2",
+        "Cp0,0 Cp3,0 Ct0,4 Cp0,5 Cp3,5 Ct0,9 D0,10",
+        "Mp0,0 Mp3,0 Mp4,0 Mp7,0 Mt0,4 Mt4,4 D0,5 D5,5",
+        "Mc0,0 Mc2,0 Mc4,0 Mc1,2 Mc3,2 Mc2,4 D1,6",
+        "Pc0,0 Pc2,0 Pt0,2 Mp0,3 Mp3,3 Mt0,7 D0,8 D7,0",
+        "Cc0,0 Cc0,2 Cc0,4 Cc0,6 D0,8 Mp5,0 Mp8,0 Mt5,4 D5,5",
+        "Pc0,0 Pc0,2 Pc0,4 Pc6,0 Pc6,2 Pc6,4 Mt0,6 Mt4,6 D0,7 D5,7 D3,0",
+        "Mp0,0 Mp3,0 Ct0,4 Mp0,5 Mp3,5 Mt0,9 Cc1,10 D0,12 Pc6,0 D6,2",
+        "Pp0,0 Pp3,0 Pt0,4 Pp0,5 Pp3,5 Pt0,9 D0,10 Mc6,0 Mc6,2 Mc6,4 D6,6",
+        "Cc0,0 Cc2,0 Cc4,0 Cc6,0 Mt0,2 Mt4,2 D0,3 D5,3 Pc3,3 D9,0",
+        "Pc0,0 Pc0,2 Pc0,4 Pc0,6 Pc8,0 Pc8,2 Pc8,4 Pc8,6 Mt0,8 Mt7,8 Cp4,0 Cp7,0 Ct4,4 D4,5 D0,9 D7,9",
+    };
+    public static int NivelesHechos { get { return Niveles.Length; } }
+
+    // Después del 12, niveles al azar (siempre iguales para el mismo número) con mesas, torres, pirámides y edificios.
+    public static string Generar(int n)
+    {
+        var r = new Random(n * 7919);
+        var sb = new System.Text.StringBuilder();
+        string[] mats = { "M", "P", "C" };
+        int x = 0, modulos = n > 18 ? 3 : 2;
+        for (int k = 0; k < modulos; k++)
+        {
+            string m = mats[r.Next(3)];
+            switch (r.Next(4))
+            {
+                case 0: sb.AppendFormat("{0}p{1},0 {0}p{2},0 {0}t{1},4 D{1},5 ", m, x, x + 3); x += 4; break;
+                case 1:
+                    int alto = 1 + r.Next(3);
+                    for (int i = 0; i < alto; i++) sb.AppendFormat("{0}c{1},{2} ", m, x, i * 2);
+                    sb.AppendFormat("D{0},{1} ", x, alto * 2); x += 3; break;
+                case 2: sb.AppendFormat("{0}c{1},0 {0}c{2},0 {0}c{3},0 {0}c{4},2 {0}c{5},2 {0}c{6},4 D{7},6 ", m, x, x + 2, x + 4, x + 1, x + 3, x + 2, x + 1); x += 6; break;
+                default: sb.AppendFormat("{0}p{1},0 {0}p{2},0 {0}t{1},4 {0}p{1},5 {0}p{2},5 {0}t{1},9 D{1},10 ", m, x, x + 3); x += 4; break;
+            }
+            x += 1 + r.Next(2);
+        }
+        return sb.ToString().Trim();
+    }
+
+    public static MundoR Nivel(int n, double ancho, double alto)
+    {
+        var w = new MundoR(ancho, alto);
+        string def = n >= 1 && n <= Niveles.Length ? Niveles[n - 1] : Generar(n);
+        var lista = new List<PiezaR>();
+        double derecha = 0;
+        foreach (var tok in def.Split(' '))
+        {
+            if (tok.Length < 3) continue;
+            int mat, forma; string resto;
+            if (tok[0] == 'D') { mat = 3; forma = 3; resto = tok.Substring(1); }
+            else { mat = tok[0] == 'M' ? 0 : tok[0] == 'P' ? 1 : 2; forma = tok[1] == 'c' ? 0 : tok[1] == 't' ? 1 : 2; resto = tok.Substring(2); }
+            var xy = resto.Split(',');
+            double ux = double.Parse(xy[0], CultureInfo.InvariantCulture), uy = double.Parse(xy[1], CultureInfo.InvariantCulture);
+            double w0 = forma == 0 ? 16 : forma == 1 ? 32 : forma == 2 ? 8 : 24, h0 = forma == 0 ? 16 : forma == 1 ? 8 : forma == 2 ? 32 : 28;
+            lista.Add(new PiezaR { Mat = mat, Forma = forma, W0 = w0, H0 = h0, X = ux * 8 + w0 / 2, Y = -uy * 8 - h0 / 2 });
+            derecha = Math.Max(derecha, ux * 8 + w0);
+        }
+        // El castillo, del lado contrario a la resortera, sin salirse de la pantalla.
+        double x0 = Math.Max(w.HondaX + 130, Math.Min(ancho * 0.6, ancho - 16 - derecha));
+        foreach (var p in lista) { p.X += x0; p.XInicial = p.X; p.YInicial = p.Y; w.Piezas.Add(p); }
+        return w;
+    }
+
+    // ---------------------------------------------------------------- física
+    static double Rompe(PiezaR p) { return p.Mat == 2 ? 8 : p.Mat == 0 ? 110 : 600; }
+    static double Empuja(PiezaR p) { return p.Mat == 1 ? 60 : 6; }
+    static bool Cruzan(double x, double y, double w, double h, PiezaR q) { return x - w / 2 < q.R && q.L < x + w / 2 && y - h / 2 < q.B && q.T < y + h / 2; }
+    static bool Cruzan(PiezaR p, PiezaR q) { return p.L < q.R - 0.01 && q.L < p.R - 0.01 && p.T < q.B - 0.01 && q.T < p.B - 0.01; }
+
+    public void Tic()
+    {
+        Tics++;
+        if (Volando) MoverMascota();
+        bool algo = false;
+        foreach (var p in Piezas.ToArray()) if (p.Suelta && !p.Rota && !p.Fuera) { MoverPieza(p); algo = true; }
+        Apoyos();
+        Calma = (algo || Volando) ? 0 : Calma + 1;
+    }
+
+    void MoverMascota()
+    {
+        TicsVuelo++;
+        MVy += G;
+        double vel = Math.Sqrt(MVx * MVx + MVy * MVy);
+        int n = Math.Max(1, (int)Math.Ceiling(vel / 3));
+        bool apoyada = false;
+        for (int k = 0; k < n; k++)
+        {
+            MX += MVx / n; MY += MVy / n;
+            foreach (var p in Piezas)
+                if (p.Activa && Cruzan(MX, MY, LadoM, LadoM, p) && ChocaMascota(p)) apoyada = true;
+            if (MY + LadoM / 2 > 0)
+            {
+                MY = -LadoM / 2; apoyada = true;
+                MVy = MVy > 2 ? -MVy * 0.3 : 0;
+                MVx *= 0.8;
+            }
+        }
+        if (apoyada && Math.Abs(MVx) < 0.3 && Math.Abs(MVy) < 0.7) quietaM++; else quietaM = 0;
+        if (quietaM > 8 || MX < -60 || MX > Ancho + 60 || TicsVuelo > 420) Volando = false;
+    }
+
+    // Devuelve true si la mascota quedó apoyada encima de la pieza.
+    bool ChocaMascota(PiezaR p)
+    {
+        double v = Math.Sqrt(MVx * MVx + MVy * MVy);
+        if (p.Diana) { if (v > 1.2) Derribar(p, MVx * 0.6, MVy * 0.6 - 1); MVx *= 0.85; MVy *= 0.85; return false; }
+        double e = MasaM * v * v;
+        if (e > Rompe(p) * (p.Danio > 0 ? 0.5 : 1)) { Romper(p); double f = p.Mat == 2 ? 0.85 : 0.55; MVx *= f; MVy *= f; return false; }
+        if (e > Rompe(p) * 0.4 && p.Mat != 2) p.Danio = 1;
+        if (e > Empuja(p)) Empujar(p, MVx, MVy, MasaM);
+        // Se separa por el lado que menos se metió y rebota poquito.
+        double ox = Math.Min(MX + LadoM / 2, p.R) - Math.Max(MX - LadoM / 2, p.L);
+        double oy = Math.Min(MY + LadoM / 2, p.B) - Math.Max(MY - LadoM / 2, p.T);
+        if (ox <= 0 || oy <= 0) return false;
+        if (oy <= ox)
+        {
+            if (MY < p.Y) { MY -= oy; if (MVy > 0) MVy = MVy > 2 ? -MVy * 0.2 : 0; MVx *= 0.85; return true; }
+            MY += oy; if (MVy < 0) MVy = -MVy * 0.2;
+        }
+        else { MX += MX < p.X ? -ox : ox; if ((MX < p.X && MVx > 0) || (MX > p.X && MVx < 0)) MVx = -MVx * 0.25; }
+        return false;
+    }
+
+    void Empujar(PiezaR p, double vx, double vy, double m)
+    {
+        double f = m / (m + p.Masa) * 1.6;
+        p.Suelta = true; p.Quieta = 0;
+        p.Vx += vx * f; p.Vy += vy * f - 0.4;
+        if (Math.Abs(vx * f) > 1.2 || p.H > p.W) p.Gira = true;
+    }
+
+    void Romper(PiezaR p) { if (p.Rota) return; p.Rota = true; p.Suelta = false; if (!p.Contada) { p.Contada = true; Puntos += 50; } }
+
+    void Derribar(PiezaR p, double vx, double vy)
+    {
+        if (p.Caida) return;
+        p.Caida = true; p.Suelta = true; p.Vx = vx; p.Vy = vy; p.Contada = true;
+        Puntos += 500;
+    }
+
+    void Contar(PiezaR p)
+    {
+        if (p.Contada || p.Diana) return;
+        if (p.Fuera || p.Y - p.YInicial > 6 || Math.Abs(p.X - p.XInicial) > 10) { p.Contada = true; Puntos += 50; }
+    }
+
+    // Una pieza que se iba a quedar quieta encimada en otra (apretada entre dos) se sube encima de ellas.
+    bool Desencimar(PiezaR p)
+    {
+        double tope = double.MaxValue;
+        foreach (var q in Piezas)
+            if (q != p && q.Activa && Math.Min(p.R, q.R) - Math.Max(p.L, q.L) > 0.5 && Math.Min(p.B, q.B) - Math.Max(p.T, q.T) > 0.5) tope = Math.Min(tope, q.T);
+        if (tope == double.MaxValue) return false;
+        p.Y = tope - p.H / 2; p.Vy = 0;
+        return true;
+    }
+
+    // Si quedó parada, se acuesta (un poste que sale volando cae de lado).
+    static void Acostar(PiezaR p) { if (p.H > p.W) { p.Giro = (p.Giro + 1) % 4; } p.Y = -p.H / 2; }
+
+    void MoverPieza(PiezaR p)
+    {
+        p.Vy += G;
+        double vel = Math.Sqrt(p.Vx * p.Vx + p.Vy * p.Vy);
+        int n = Math.Max(1, (int)Math.Ceiling(vel / 3));
+        bool apoyada = false;
+        // Una diana tirada solo cae al suelo y se queda ahí.
+        bool fantasma = p.Diana && p.Caida;
+        for (int k = 0; k < n && !p.Rota; k++)
+        {
+            p.X += p.Vx / n; p.Y += p.Vy / n;
+            if (p.B > 0)
+            {
+                p.Y -= p.B; apoyada = true;
+                if (p.Gira) { Acostar(p); p.Gira = false; }
+                if (p.Vy > 2.5 && p.Mat == 2 && p.Vy > 4) { Romper(p); break; }
+                p.Vy = p.Vy > 2.5 ? -p.Vy * 0.15 : 0;
+                p.Vx *= 0.7;
+                if (p.Diana && !p.Caida && p.Y - p.YInicial > 7) Derribar(p, p.Vx, 0);
+            }
+            if (fantasma) continue;
+            foreach (var q in Piezas)
+            {
+                if (q == p || !q.Activa || !Cruzan(p, q)) continue;
+                double rx = p.Vx - q.Vx, ry = p.Vy - q.Vy, rel = Math.Sqrt(rx * rx + ry * ry);
+                if (rel > 1.5)
+                {
+                    double e = p.Masa * rel * rel * 0.5;
+                    if (q.Diana) { Derribar(q, p.Vx * 0.5, p.Vy * 0.5 - 0.5); continue; }
+                    if (e > Rompe(q) * (q.Danio > 0 ? 0.5 : 1)) { Romper(q); p.Vx *= 0.7; p.Vy *= 0.7; continue; }
+                    if (e > Empuja(q) && !q.Suelta) Empujar(q, rx, ry, p.Masa * 0.8);
+                    if (p.Mat == 2 && e > Rompe(p)) { Romper(p); break; }
+                }
+                // Se separa: solo se mueve la que venía en movimiento.
+                double ox = Math.Min(p.R, q.R) - Math.Max(p.L, q.L), oy = Math.Min(p.B, q.B) - Math.Max(p.T, q.T);
+                if (ox <= 0 || oy <= 0) continue;
+                // Si quedó debajo pero ya está en el suelo, no se puede hundir: sale de lado.
+                if (oy <= ox && !(p.Y >= q.Y && p.B + oy > 0.01))
+                {
+                    if (p.Y < q.Y)
+                    {
+                        p.Y -= oy; apoyada = true;
+                        if (p.Diana && !p.Caida && (p.Vy > 3 || p.Y - p.YInicial > 7)) Derribar(p, p.Vx, 0);
+                        if (p.Vy > 0) p.Vy = 0; p.Vx *= 0.8;
+                    }
+                    else { p.Y += oy; if (p.Vy < 0) p.Vy = 0; }
+                }
+                else { p.X += p.X < q.X ? -ox : ox; if ((p.X < q.X && p.Vx > 0) || (p.X > q.X && p.Vx < 0)) p.Vx = -p.Vx * 0.2; }
+            }
+        }
+        if (p.Rota) return;
+        if (p.B > 0) p.Y -= p.B;
+        // Si en 13 s no se acomoda (atorada entre dos piezas), se rompe: mejor eso que temblar para siempre.
+        if (++p.TicsSuelta > 400) { Romper(p); return; }
+        if (p.Gira && !apoyada && Tics % 4 == 0) p.Giro = (p.Giro + 1) % 4;
+        if (p.X < -80 || p.X > Ancho + 80) { p.Fuera = true; p.Suelta = false; Contar(p); return; }
+        if (apoyada && Math.Abs(p.Vx) < 0.25 && Math.Abs(p.Vy) < 0.4) p.Quieta++; else p.Quieta = 0;
+        if (p.Quieta >= 4)
+        {
+            // Si se acuesta al final, sigue suelta unos tics más para hacerse a un lado si quedó encima de otra.
+            if (p.Gira) { p.Gira = false; if (p.B >= -0.5 && p.H > p.W) { Acostar(p); p.Quieta = 0; return; } }
+            if (!fantasma && Desencimar(p)) { p.Quieta = 0; return; }
+            p.Suelta = false; p.Vx = p.Vy = 0; p.Quieta = 0;
+            Contar(p);
+        }
+    }
+
+    // Lo que ya no tiene nada abajo se cae; lo que quedó con el centro fuera de su apoyo se voltea.
+    void Apoyos()
+    {
+        foreach (var p in Piezas)
+        {
+            if (p.Suelta || !p.Activa || p.B >= -0.5) continue;
+            double minL = double.MaxValue, maxR = double.MinValue; bool alguno = false;
+            foreach (var q in Piezas)
+            {
+                if (q == p || !q.Activa || q.Suelta) continue;
+                if (Math.Abs(q.T - p.B) <= 1.0 && q.R > p.L + 0.5 && q.L < p.R - 0.5) { alguno = true; minL = Math.Min(minL, q.L); maxR = Math.Max(maxR, q.R); }
+            }
+            if (!alguno) { p.Suelta = true; p.Vy = 0; continue; }
+            if (p.X < minL - 1 || p.X > maxR + 1) { p.Suelta = true; p.Gira = p.H > p.W; p.Vx = p.X < minL ? -0.6 : 0.6; }
+        }
+    }
+
+    // ---------------------------------------------------------------- jugador automático (pruebas y --medir)
+    // Prueba muchos tiros en copias del mundo y se queda con el que tira más dianas.
+    public static void MejorTiro(MundoR w, out double jx, out double jy)
+    {
+        double mejor = double.MinValue; jx = -Radio * 0.7; jy = Radio * 0.7;
+        int antes = w.DianasEnPie;
+        for (double ang = 5; ang <= 80; ang += 2.5)
+            for (double f = 0.4; f <= 1.0001; f += 0.05)
+            {
+                double a = ang * Math.PI / 180, x = -Math.Cos(a) * f * Radio, y = Math.Sin(a) * f * Radio;
+                var c = w.Copia();
+                c.Disparar(x, y);
+                for (int k = 0; k < 900 && !c.Quieto; k++) c.Tic();
+                double valor = (antes - c.DianasEnPie) * 10000.0 + c.Puntos - f;
+                if (valor > mejor) { mejor = valor; jx = x; jy = y; }
+            }
+    }
+}
+
+// ======================================================================= RESORTERA (en el escritorio)
+// Sobre la barra de tareas sale una resortera del lado donde está tu Pixbeast y, del otro lado, un castillo con dianas.
+// La jalas hacia atrás con el mouse, la sueltas y sale volando. 3 tiros por nivel: diana 500, bloque 50, tiro que sobra 1000.
+// Cada cosa es una ventanita transparente (como en la pelea): ninguna ventana gigante encima de tu escritorio.
+// Ventanita sin foco con una imagen que se puede girar y voltear.
+class VentanaR : Window
+{
+    public readonly Canvas Lienzo = new Canvas();
+    public readonly Image Img = new Image { Stretch = Stretch.Fill, IsHitTestVisible = false };
+    readonly RotateTransform rota = new RotateTransform(0);
+    readonly ScaleTransform voltea = new ScaleTransform(1, 1);
+    IntPtr hwnd; double ultL = double.NaN, ultT = double.NaN;
+
+    public VentanaR(double w, double h)
+    {
+        WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
+        ShowInTaskbar = false; Topmost = true; ResizeMode = ResizeMode.NoResize; ShowActivated = false;
+        Opacity = Mascota.AlfaJuego;
+        Width = w; Height = h; Lienzo.Width = w; Lienzo.Height = h;
+        Arte.Escalar(Img);
+        Img.RenderTransformOrigin = new Point(0.5, 0.5);
+        var tg = new TransformGroup(); tg.Children.Add(voltea); tg.Children.Add(rota); Img.RenderTransform = tg;
+        Lienzo.Children.Add(Img);
+        Content = Lienzo;
+        SourceInitialized += (s, e) => { if (Mascota.Midiendo) Win.Atravesable(this); else Win.SinFoco(this); hwnd = new WindowInteropHelper(this).Handle; };
+    }
+
+    public void Ver(BitmapSource b, double w, double h, int giro, bool volteada)
+    {
+        if (!ReferenceEquals(Img.Source, b)) Img.Source = b;
+        if (Img.Width != w) { Img.Width = w; Canvas.SetLeft(Img, (Width - w) / 2); }
+        if (Img.Height != h) { Img.Height = h; Canvas.SetTop(Img, (Height - h) / 2); }
+        double a = (giro % 4) * 90;
+        if (rota.Angle != a) rota.Angle = a;
+        double sx = volteada ? -1 : 1;
+        if (voltea.ScaleX != sx) voltea.ScaleX = sx;
+    }
+
+    public void Centrar(double cx, double cy) { Win.Mover(this, hwnd, Math.Round(cx - Width / 2), Math.Round(cy - Height / 2), ref ultL, ref ultT); }
+}
+
+class Resortera
+{
+    public static Resortera Actual;
+    public enum Fase { Entrada, Listo, Jalando, Vuelo, Mareo, Regreso, Entre, Fin }
+    readonly Mascota m; readonly string id; readonly bool hojaAcciones;
+    public readonly bool SinVentanas, Auto;
+    readonly DispatcherTimer reloj = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+    readonly Rect wa; readonly int dir; readonly double u;
+    public MundoR W;
+    public int Nivel = 1, Tiros, TirosSesion, Mejor, PuntosSesion, Tics, NivelesGanados;
+    int puntosAntes, contados;                        // puntos al empezar el nivel; puntos del nivel ya sumados a la sesión
+    public Fase Etapa { get { return fase; } }
+    public bool Terminada;
+    Fase fase; int tFase;
+    double px, py, desdeX, desdeY, jx, jy, autoJx, autoJy;   // la mascota en el mundo y el jalón
+    int mira = 1, pasosRegreso;
+    readonly VentanaR honda, yo;
+    readonly List<VentanaR> puntitos = new List<VentanaR>();
+    readonly System.Windows.Shapes.Line ligaA, ligaB;
+    class VP { public PiezaR P; public VentanaR V; public int Estado, T; }
+    readonly List<VP> piezas = new List<VP>();
+    Window hud;
+    TextBlock txtNivel, txtPuntos, txtRecord, aviso;
+    readonly List<Image> iconosTiros = new List<Image>();
+    Border btnOtra;
+    public int Total { get { return puntosAntes + (W != null ? W.Puntos : 0); } }
+
+    public Resortera(Mascota mascota, double cx, double cy, bool auto, bool sinVentanas)
+    {
+        m = mascota; Auto = auto; SinVentanas = sinVentanas;
+        id = m.D.Id; hojaAcciones = Arte.Tiene(id + "_acciones");
+        wa = SystemParameters.WorkArea;
+        // Respeta el tamaño elegido, pero deja al menos 420 píxeles de juego a lo ancho (en Gigante, en una pantalla chica).
+        double esc = Math.Min(Ajustes.Tamano / 3.0, wa.Width / (420 * Arte.Px(Pelea.Fis)));
+        u = Arte.Px(Pelea.Fis) * esc;
+        dir = cx > wa.Left + wa.Width / 2 ? -1 : 1;     // la resortera sale del lado de tu mascota
+        Actual = this;
+        Armar(1);
+
+        // La resortera con sus ligas: cubre el radio del jalón.
+        honda = new VentanaR(92 * u, 76 * u);
+        honda.Ver(ArteJuegos.Pieza(0), 32 * u, 32 * u, 0, dir < 0);
+        Canvas.SetTop(honda.Img, (76 - 2 - 32) * u);
+        ligaA = Liga(); ligaB = Liga();
+        honda.Lienzo.Children.Insert(0, ligaA); honda.Lienzo.Children.Add(ligaB);
+        honda.Centrar(SX(W.HondaX), SY(-36));
+        // Los puntitos de la trayectoria.
+        for (int i = 0; i < 6; i++)
+        {
+            var v = new VentanaR(4 * u, 4 * u);
+            v.Lienzo.Children.Add(new Border { Width = 2.5 * u, Height = 2.5 * u, Margin = new Thickness(0.75 * u), Background = Brushes.White, BorderBrush = new SolidColorBrush(Arte.K), BorderThickness = new Thickness(Math.Max(1, u * 0.5)), CornerRadius = new CornerRadius(u), IsHitTestVisible = false });
+            v.Lienzo.Opacity = 0;
+            puntitos.Add(v);
+        }
+        // Tu mascota: se jala con el mouse.
+        yo = new VentanaR(40 * u, 40 * u);
+        yo.Img.IsHitTestVisible = true; yo.Img.Cursor = Cursors.Hand;
+        yo.ToolTip = "Jálala hacia atrás y suéltala · Clic derecho: salir";
+        yo.MouseLeftButtonDown += (s, e) =>
+        {
+            if (fase != Fase.Listo || Auto) return;
+            fase = Fase.Jalando; tFase = 0; jx = jy = 0;
+            yo.CaptureMouse(); e.Handled = true;
+        };
+        yo.MouseLeftButtonUp += (s, e) => { if (fase == Fase.Jalando && !Auto) { Soltar(); yo.ReleaseMouseCapture(); } };
+        yo.LostMouseCapture += (s, e) => { if (fase == Fase.Jalando && !Auto) Soltar(); };
+
+        desdeX = WX(cx); desdeY = Math.Min(-10, WY(cy));
+        px = desdeX; py = desdeY;
+        fase = Fase.Entrada; tFase = 0;
+        CrearHud();
+        var fijas = new List<Window> { honda, yo }; fijas.AddRange(puntitos);
+        foreach (var v in fijas) v.MouseRightButtonUp += (s, e) => { e.Handled = true; Terminar(true); };
+        if (!SinVentanas)
+        {
+            honda.Show();
+            foreach (var v in puntitos) v.Show();
+            MostrarPiezas();
+            yo.Show();
+            hud.Show();
+            reloj.Tick += (s, e) => Tic();
+            reloj.Start();
+        }
+        Dibujar();
+        Mascota.Log(string.Format("resortera: empieza ({0}, escala {1:0.##}, mundo {2:0}x{3:0})", dir > 0 ? "a la derecha" : "a la izquierda", esc, W.Ancho, W.Alto));
+    }
+
+    System.Windows.Shapes.Line Liga()
+    {
+        var l = new System.Windows.Shapes.Line { Stroke = new SolidColorBrush(Arte.Hex("4A2A14")), StrokeThickness = Math.Max(2, u * 1.3), StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, IsHitTestVisible = false };
+        return l;
+    }
+
+    IEnumerable<Window> Ventanas()
+    {
+        yield return honda; yield return yo;
+        foreach (var v in puntitos) yield return v;
+        foreach (var p in piezas) if (p.V != null && p.Estado != 4) yield return p.V;
+    }
+
+    // ---------------------------------------------------------------- mundo <-> pantalla
+    double SX(double wx) { return dir > 0 ? wa.Left + wx * u : wa.Right - wx * u; }
+    double SY(double wy) { return wa.Bottom + wy * u; }
+    double WX(double sx) { return dir > 0 ? (sx - wa.Left) / u : (wa.Right - sx) / u; }
+    double WY(double sy) { return (sy - wa.Bottom) / u; }
+
+    // ---------------------------------------------------------------- niveles
+    void Armar(int n)
+    {
+        if (!SinVentanas) foreach (var p in piezas) if (p.V != null && p.Estado != 4) p.V.Close();
+        piezas.Clear();
+        Nivel = n; Tiros = 3; contados = 0;
+        W = MundoR.Nivel(n, wa.Width / u, wa.Height / u);
+        foreach (var p in W.Piezas)
+        {
+            double lado = p.Diana ? 32 : Math.Max(p.W0, p.H0);
+            var v = new VentanaR((lado + 2) * u, (lado + 2) * u);
+            v.MouseRightButtonUp += (s, e) => { e.Handled = true; Terminar(true); };
+            piezas.Add(new VP { P = p, V = v });
+        }
+    }
+
+    void MostrarPiezas()
+    {
+        if (SinVentanas) return;
+        foreach (var p in piezas) if (p.V != null && !p.V.IsVisible) { PintarPieza(p); p.V.Show(); }
+        // La mascota y la resortera quedan encima de los bloques.
+        if (yo != null && yo.IsVisible) { yo.Topmost = false; yo.Topmost = true; }
+    }
+
+    // ---------------------------------------------------------------- juego
+    public void Tic()
+    {
+        if (Terminada) return;
+        try
+        {
+            Tics++; tFase++;
+            if (Tics % 60 == 0) Win.RecogerBasura();   // cada ~2 s
+            if (fase != Fase.Fin && fase != Fase.Entrada) W.Tic();
+            switch (fase)
+            {
+                case Fase.Entrada:
+                    {
+                        // Brinca de donde estaba a la resortera.
+                        double f = Math.Min(1, tFase / 20.0);
+                        px = desdeX + (W.HondaX - desdeX) * f; py = desdeY + (W.HondaY - desdeY) * f - 30 * Math.Sin(Math.PI * f);
+                        mira = W.HondaX >= desdeX ? 1 : -1;
+                        if (f >= 1) Cambiar(Fase.Listo);
+                        break;
+                    }
+                case Fase.Listo:
+                    px = W.HondaX; py = W.HondaY; mira = 1;
+                    if (Auto && tFase > 12 && W.Quieto) { MundoR.MejorTiro(W, out autoJx, out autoJy); Cambiar(Fase.Jalando); }
+                    break;
+                case Fase.Jalando:
+                    if (Auto) { double f = Math.Min(1, tFase / 15.0); jx = autoJx * f; jy = autoJy * f; if (tFase >= 22) Soltar(); }
+                    else
+                    {
+                        var c = Win.Cursor();
+                        jx = WX(c.X) - W.HondaX; jy = WY(c.Y) - W.HondaY;
+                        double l = Math.Sqrt(jx * jx + jy * jy);
+                        if (l > MundoR.Radio) { jx *= MundoR.Radio / l; jy *= MundoR.Radio / l; }
+                        if (W.HondaY + jy > -10) jy = -10 - W.HondaY;    // no se mete bajo la barra
+                    }
+                    if (fase == Fase.Jalando) { px = W.HondaX + jx; py = W.HondaY + jy; mira = 1; }
+                    break;
+                case Fase.Vuelo:
+                    px = W.MX; py = W.MY;
+                    if (Math.Abs(W.MVx) > 0.2) mira = W.MVx > 0 ? 1 : -1;
+                    if (!W.Volando)
+                    {
+                        bool fuera = W.MX < -20 || W.MX > W.Ancho + 20;
+                        if (fuera) { px = W.HondaX; py = -W.Alto - 20; desdeX = px; desdeY = py; Regresar(); }
+                        else Cambiar(Fase.Mareo);
+                    }
+                    break;
+                case Fase.Mareo:
+                    if (tFase >= 18) { desdeX = Math.Max(10, Math.Min(W.Ancho - 10, W.MX)); desdeY = Math.Min(-10, W.MY); Regresar(); }
+                    break;
+                case Fase.Regreso:
+                    {
+                        double f = Math.Min(1, tFase / (double)pasosRegreso);
+                        px = desdeX + (W.HondaX - desdeX) * f; py = desdeY + (W.HondaY - desdeY) * f - 22 * Math.Sin(Math.PI * f);
+                        mira = W.HondaX >= desdeX ? 1 : -1;
+                        if (f >= 1 && (W.Quieto || tFase > pasosRegreso + 150)) Revisar();
+                        break;
+                    }
+                case Fase.Entre:
+                    px = W.HondaX; py = W.HondaY - (tFase % 16 < 8 ? (tFase % 8) * 1.5 : 0); mira = 1;
+                    if (tFase >= 70) { puntosAntes += W.Puntos; Armar(Nivel + 1); MostrarPiezas(); Cambiar(Fase.Listo); Avisar(""); }
+                    break;
+                case Fase.Fin:
+                    px = W.HondaX; py = W.HondaY; mira = 1;
+                    if (Auto && tFase >= 40) OtraVez();
+                    break;
+            }
+            Dibujar();
+        }
+        catch (Exception ex) { Mascota.Log("error resortera: " + ex.Message + " @ " + ex.StackTrace); Terminar(true); }
+    }
+
+    void Cambiar(Fase f) { fase = f; tFase = 0; }
+
+    void Regresar()
+    {
+        double d = Math.Abs(W.HondaX - desdeX) + Math.Abs(W.HondaY - desdeY);
+        pasosRegreso = (int)Math.Max(14, Math.Min(45, d / 6));
+        W.MX = W.HondaX; W.MY = W.HondaY; W.MVx = W.MVy = 0;
+        Cambiar(Fase.Regreso);
+    }
+
+    void Soltar()
+    {
+        if (fase != Fase.Jalando) return;
+        if (Math.Sqrt(jx * jx + jy * jy) < 5) { Cambiar(Fase.Listo); return; }   // casi no la jalaste: no tira
+        W.Disparar(jx, jy);
+        Tiros--; TirosSesion++;
+        Cambiar(Fase.Vuelo);
+    }
+
+    // Ya se calmó todo tras un tiro: ¿ganaste el nivel, te quedaste sin tiros o sigue?
+    void Revisar()
+    {
+        if (W.DianasEnPie == 0)
+        {
+            int extra = Tiros * 1000;
+            W.Puntos += extra;
+            NivelesGanados++;
+            Sumar();
+            Avisar(string.Format("¡NIVEL {0} LISTO!{1}", Nivel, extra > 0 ? "  +" + extra + " por tiros de sobra" : ""));
+            Cambiar(Fase.Entre);
+        }
+        else if (Tiros <= 0)
+        {
+            Sumar();
+            Avisar(string.Format("Sin tiros · {0} {1}", Total, Total == 1 ? "punto" : "puntos"));
+            if (btnOtra != null) btnOtra.Visibility = Visibility.Visible;
+            Cambiar(Fase.Fin);
+        }
+        else Cambiar(Fase.Listo);
+    }
+
+    // Lleva la cuenta de la sesión (para el premio) y del récord.
+    void Sumar()
+    {
+        if (W == null) return;
+        PuntosSesion += W.Puntos - contados; contados = W.Puntos;
+        Mejor = Math.Max(Mejor, Total);
+    }
+
+    // Otra vez el mismo nivel, con los puntos que llevabas al empezarlo.
+    public void OtraVez()
+    {
+        if (fase != Fase.Fin) return;
+        Armar(Nivel);
+        MostrarPiezas();
+        if (btnOtra != null) btnOtra.Visibility = Visibility.Collapsed;
+        Avisar("");
+        Cambiar(Fase.Listo);
+    }
+
+    public void CambiarOpacidad(double alfa)
+    {
+        foreach (var v in Ventanas()) v.Opacity = alfa;
+    }
+
+    public void Terminar(bool abortada)
+    {
+        if (Terminada) return;
+        Terminada = true; reloj.Stop();
+        Sumar();
+        bool record = Mejor > Ajustes.RecordResortera;
+        if (record) { Ajustes.RecordResortera = Mejor; Ajustes.Guardar(); }
+        double x = SX(px);
+        if (!SinVentanas)
+        {
+            foreach (var v in new List<Window>(Ventanas())) v.Close();
+            if (hud != null) hud.Close();
+        }
+        Actual = null;
+        Mascota.Log(string.Format("resortera: {0} tiros, nivel {1}, {2} niveles ganados, mejor {3}, récord {4}{5}", TirosSesion, Nivel, NivelesGanados, Mejor, Ajustes.RecordResortera, abortada ? " (cortada)" : ""));
+        if (m != null && !SinVentanas) m.TrasResortera(TirosSesion, Mejor, PuntosSesion, record, x);
+    }
+
+    // ---------------------------------------------------------------- dibujo
+    BitmapSource CuadroMascota()
+    {
+        switch (fase)
+        {
+            case Fase.Jalando: return hojaAcciones ? Arte.Recorte(id + "_acciones", 64, 0, 32, 32, 0) : Arte.Cuadro(id, 4, 0);
+            case Fase.Vuelo: case Fase.Entrada: return hojaAcciones ? Arte.Recorte(id + "_acciones", 96, 0, 32, 32, 0) : Arte.Cuadro(id, 5, 0);
+            case Fase.Mareo: return Arte.Cuadro(id, 6, 0);
+            case Fase.Regreso: return Arte.Cuadro(id, 2 + (Tics / 4) % 2, 0);
+            case Fase.Entre: return Arte.Cuadro(id, tFase % 16 < 8 ? 5 : 0, 0);
+            default: return Arte.Cuadro(id, (Tics / 12) % 2, 0);
+        }
+    }
+
+    void Dibujar()
+    {
+        // Tu mascota: su dibujo va 5 px arriba del centro de su caja de choque (así pisa el suelo).
+        yo.Ver(CuadroMascota(), 32 * u, 32 * u, 0, (mira < 0) != (dir < 0));
+        yo.Centrar(SX(px), SY(py - 5));
+        // Ligas: de cada punta a la mascota mientras está en la resortera; si no, rectas de punta a punta.
+        var pt = ArteJuegos.Puntas();
+        double hl = SX(W.HondaX) - honda.Width / 2, ht = SY(-36) - honda.Height / 2;
+        Point a = new Point(SX(W.HondaX - 16 + pt[0].X) - hl, SY(-32 + pt[0].Y) - ht), b = new Point(SX(W.HondaX - 16 + pt[1].X) - hl, SY(-32 + pt[1].Y) - ht);
+        bool cargada = fase == Fase.Listo || fase == Fase.Jalando || fase == Fase.Fin || fase == Fase.Entre;
+        Point c = cargada ? new Point(SX(px) - hl, SY(py + 4) - ht) : new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2 + u);
+        Linea(ligaA, a, c); Linea(ligaB, b, c);
+        // Puntitos de la trayectoria al jalar.
+        bool ver = fase == Fase.Jalando && Math.Sqrt(jx * jx + jy * jy) >= 5;
+        double vx = -jx / MundoR.Radio * W.VMax, vy = -jy / MundoR.Radio * W.VMax;
+        for (int i = 0; i < puntitos.Count; i++)
+        {
+            var v = puntitos[i];
+            double op = ver ? 1 - i * 0.12 : 0;
+            if (v.Lienzo.Opacity != op) v.Lienzo.Opacity = op;
+            if (!ver) continue;
+            int k = (i + 1) * 4;
+            v.Centrar(SX(W.HondaX + jx + vx * k), SY(W.HondaY + jy + vy * k + MundoR.G * k * (k + 1) / 2));
+        }
+        foreach (var p in piezas) PintarPieza(p);
+        Marcador();
+    }
+
+    void Linea(System.Windows.Shapes.Line l, Point a, Point b)
+    {
+        if (l.X1 != a.X) l.X1 = a.X; if (l.Y1 != a.Y) l.Y1 = a.Y;
+        if (l.X2 != b.X) l.X2 = b.X; if (l.Y2 != b.Y) l.Y2 = b.Y;
+    }
+
+    // Estados de cada pieza en pantalla: 0 en pie, 1 se rompe (polvo), 2 diana tirada, 3 se desvanece, 4 ya no está.
+    void PintarPieza(VP v)
+    {
+        var p = v.P;
+        if (v.Estado == 4) return;
+        if (p.Fuera) { Quitar(v); return; }
+        if (p.Rota && v.Estado == 0) { v.Estado = 1; v.T = 0; }
+        if (p.Diana && p.Caida && v.Estado == 0) { v.Estado = 2; v.T = 0; }
+        v.T++;
+        double lado = (v.V.Width / u) - 2;
+        if (v.Estado == 1)
+        {
+            v.V.Ver(ArteJuegos.Pieza(3), lado * u, lado * u, 0, false);
+            double op = Math.Max(0, 1 - v.T / 12.0);
+            if (v.V.Lienzo.Opacity != op) v.V.Lienzo.Opacity = op;
+            if (v.T >= 12) Quitar(v);
+        }
+        else if (p.Diana)
+        {
+            v.V.Ver(ArteJuegos.Pieza(v.Estado >= 2 ? 2 : 1), 32 * u, 32 * u, 0, dir < 0);
+            if (v.Estado == 2 && !p.Suelta && v.T > 40) { v.Estado = 3; v.T = 0; }
+            if (v.Estado == 3) { double op = Math.Max(0, 1 - v.T / 15.0); if (v.V.Lienzo.Opacity != op) v.V.Lienzo.Opacity = op; if (v.T >= 15) { Quitar(v); return; } }
+        }
+        else v.V.Ver(ArteJuegos.Bloque(p.Mat, (int)p.W0, (int)p.H0, p.Danio > 0), p.W0 * u, p.H0 * u, p.Giro, dir < 0);
+        v.V.Centrar(SX(p.X), SY(p.Y));
+    }
+
+    void Quitar(VP v) { if (v.Estado == 4) return; v.Estado = 4; if (!SinVentanas) v.V.Close(); }
+
+    // ---------------------------------------------------------------- marcador
+    void CrearHud()
+    {
+        hud = new Window
+        {
+            WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false, Topmost = true,
+            ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.WidthAndHeight, Title = "Pixbeast · Resortera", Opacity = Mascota.Midiendo ? 0.03 : 1,
+            ShowActivated = !Mascota.Midiendo
+        };
+        if (Mascota.Midiendo) hud.SourceInitialized += (s, e) => Win.Atravesable(hud);
+        hud.Content = Marco(m.D.Nombre, out txtNivel, out txtPuntos, out txtRecord, out aviso, iconosTiros, out btnOtra, OtraVez, () => Terminar(true));
+        hud.KeyDown += (s, e) => { if (e.Key == Key.Escape) Terminar(true); e.Handled = true; };
+        hud.MouseRightButtonUp += (s, e) => { e.Handled = true; Terminar(true); };
+        hud.Closed += (s, e) => { if (!Terminada) Terminar(true); };
+        hud.Loaded += (s, e) =>
+        {
+            hud.Left = wa.Left + (wa.Width - hud.ActualWidth) / 2; hud.Top = wa.Top + 12;
+            if (!Mascota.Midiendo) hud.Activate();
+        };
+    }
+
+    // El marcador (también lo usa la vista previa de la prueba).
+    public static UIElement Marco(string nombre, out TextBlock nivel, out TextBlock puntos, out TextBlock record, out TextBlock aviso, List<Image> tiros, out Border otra, Action alOtra, Action alSalir)
+    {
+        var sp = new StackPanel { MinWidth = 300 };
+        var cab = new DockPanel { Margin = new Thickness(0, 0, 0, 4), Background = Brushes.Transparent };
+        nivel = Arte.Texto("NIVEL 1", 13, Arte.Hex("FFE45C")); nivel.VerticalAlignment = VerticalAlignment.Center; nivel.Margin = new Thickness(14, 0, 0, 0);
+        DockPanel.SetDock(nivel, Dock.Right); cab.Children.Add(nivel);
+        var tit = new StackPanel { Orientation = Orientation.Horizontal };
+        var ic = Arte.Imagen(Arte.Icono(Arte.IPelota), 1); ic.Margin = new Thickness(0, 0, 6, 0); ic.VerticalAlignment = VerticalAlignment.Center;
+        tit.Children.Add(ic); tit.Children.Add(Arte.Texto("RESORTERA · " + nombre.ToUpper(), 14, Colors.White));
+        cab.Children.Add(tit);
+        cab.MouseLeftButtonDown += (s, e) => { try { Window.GetWindow(cab).DragMove(); } catch { } };
+        sp.Children.Add(cab);
+
+        var fila = new DockPanel();
+        var der = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        record = Arte.Texto("REC " + Ajustes.RecordResortera.ToString("00000"), 12, Arte.Hex("FFE45C")); record.Margin = new Thickness(0, 0, 12, 0); record.VerticalAlignment = VerticalAlignment.Center;
+        puntos = Arte.Texto("00000", 15, Colors.White);
+        der.Children.Add(record); der.Children.Add(puntos);
+        DockPanel.SetDock(der, Dock.Right); fila.Children.Add(der);
+        var izq = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        izq.Children.Add(new TextBlock { Text = "TIROS ", FontFamily = Arte.Fuente, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Arte.Hex("BFC8FF")), VerticalAlignment = VerticalAlignment.Center });
+        for (int i = 0; i < 3; i++) { var t = Arte.Imagen(Arte.Icono(Arte.IPelota), 1); t.Margin = new Thickness(0, 0, 3, 0); tiros.Add(t); izq.Children.Add(t); }
+        fila.Children.Add(izq);
+        sp.Children.Add(fila);
+
+        aviso = Arte.Texto("", 13, Colors.White); aviso.Margin = new Thickness(0, 6, 0, 0); aviso.TextAlignment = TextAlignment.Center; aviso.Visibility = Visibility.Collapsed;
+        sp.Children.Add(aviso);
+        var botones = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        otra = Boton("OTRA VEZ", alOtra); otra.Visibility = Visibility.Collapsed;
+        botones.Children.Add(otra); botones.Children.Add(Boton("SALIR", alSalir));
+        sp.Children.Add(botones);
+        var pie = Arte.Texto("Jala a tu Pixbeast hacia atrás y suéltala\nESC o clic derecho: salir", 11, Arte.Hex("BFC8FF"));
+        pie.Margin = new Thickness(0, 6, 0, 0); pie.TextAlignment = TextAlignment.Center;
+        sp.Children.Add(pie);
+        return Arte.Caja(sp);
+    }
+
+    static Border Boton(string texto, Action accion)
+    {
+        var b = new Border { Background = new SolidColorBrush(Arte.Hex("3E56D6")), BorderBrush = new SolidColorBrush(Arte.Hex("E8ECFF")), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(3), Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(4, 6, 4, 0), Cursor = Cursors.Hand, Child = Arte.Texto(texto, 12, Colors.White) };
+        b.MouseEnter += (s, e) => b.Background = new SolidColorBrush(Arte.Hex("5A72F0"));
+        b.MouseLeave += (s, e) => b.Background = new SolidColorBrush(Arte.Hex("3E56D6"));
+        b.MouseLeftButtonUp += (s, e) => { e.Handled = true; if (accion != null) accion(); };
+        return b;
+    }
+
+    int ultNivel = -1, ultTotal = -1, ultTiros = -1;
+    void Marcador()
+    {
+        if (txtNivel == null) return;
+        if (Nivel == ultNivel && Total == ultTotal && Tiros == ultTiros) return;
+        ultNivel = Nivel; ultTotal = Total; ultTiros = Tiros;
+        txtNivel.Text = "NIVEL " + Nivel;
+        txtPuntos.Text = Total.ToString("00000");
+        int rec = Math.Max(Ajustes.RecordResortera, Math.Max(Mejor, Total));
+        txtRecord.Text = "REC " + rec.ToString("00000");
+        for (int i = 0; i < iconosTiros.Count; i++) iconosTiros[i].Opacity = i < Tiros ? 1 : 0.25;
+    }
+
+    void Avisar(string texto)
+    {
+        if (aviso == null) return;
+        aviso.Text = texto;
+        aviso.Visibility = texto == "" ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    // ---------------------------------------------------------------- foto del mundo (pruebas y capturas)
+    // escala = píxeles de la foto por píxel del mundo; alto = cuántos píxeles del mundo se ven sobre el suelo.
+    public static BitmapSource Foto(MundoR w, string especie, double petX, double petY, int cuadro, double escala, double alto, double jx, double jy)
+    {
+        var dv = new DrawingVisual();
+        RenderOptions.SetBitmapScalingMode(dv, BitmapScalingMode.NearestNeighbor);
+        double ancho = w.Ancho;
+        Func<double, double> X = wx => wx * escala;
+        Func<double, double> Y = wy => (alto + wy) * escala;
+        using (var dc = dv.RenderOpen())
+        {
+            dc.DrawRectangle(new LinearGradientBrush(Arte.Hex("2B3A55"), Arte.Hex("4A6A8A"), 90), null, new Rect(0, 0, ancho * escala, alto * escala));
+            dc.DrawRectangle(new SolidColorBrush(Arte.Hex("1C1C24")), null, new Rect(0, alto * escala, ancho * escala, 12 * escala));
+            // Resortera y ligas.
+            dc.DrawImage(ArteJuegos.Pieza(0), new Rect(X(w.HondaX - 16), Y(-32), 32 * escala, 32 * escala));
+            var pt = ArteJuegos.Puntas();
+            var liga = new Pen(new SolidColorBrush(Arte.Hex("4A2A14")), Math.Max(2, escala * 1.3));
+            Point a = new Point(X(w.HondaX - 16 + pt[0].X), Y(-32 + pt[0].Y)), b = new Point(X(w.HondaX - 16 + pt[1].X), Y(-32 + pt[1].Y));
+            bool cargada = Math.Abs(petX - w.HondaX) <= MundoR.Radio + 1 && Math.Abs(petY - w.HondaY) <= MundoR.Radio + 1;
+            var centro = cargada ? new Point(X(petX), Y(petY + 4)) : new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2 + escala);
+            dc.DrawLine(liga, a, centro);
+            dc.DrawLine(liga, b, centro);
+            // Puntitos de la trayectoria.
+            if (jx != 0 || jy != 0)
+            {
+                double vx = -jx / MundoR.Radio * w.VMax, vy = -jy / MundoR.Radio * w.VMax;
+                for (int i = 1; i <= 6; i++) { int k = i * 4; dc.DrawEllipse(Brushes.White, new Pen(new SolidColorBrush(Arte.K), 1), new Point(X(w.HondaX + jx + vx * k), Y(w.HondaY + jy + vy * k + MundoR.G * k * (k + 1) / 2)), 1.3 * escala, 1.3 * escala); }
+            }
+            foreach (var p in w.Piezas)
+            {
+                if (p.Rota || p.Fuera) continue;
+                if (p.Diana) { dc.DrawImage(ArteJuegos.Pieza(p.Caida ? 2 : 1), new Rect(X(p.X - 16), Y(p.Y - 16), 32 * escala, 32 * escala)); continue; }
+                dc.PushTransform(new RotateTransform((p.Giro % 4) * 90, X(p.X), Y(p.Y)));
+                dc.DrawImage(ArteJuegos.Bloque(p.Mat, (int)p.W0, (int)p.H0, p.Danio > 0), new Rect(X(p.X - p.W0 / 2), Y(p.Y - p.H0 / 2), p.W0 * escala, p.H0 * escala));
+                dc.Pop();
+            }
+            dc.DrawImage(Arte.Cuadro(especie, cuadro, 0), new Rect(X(petX - 16), Y(petY - 5 - 16), 32 * escala, 32 * escala));
+        }
+        var r = new RenderTargetBitmap((int)Math.Ceiling(ancho * escala), (int)Math.Ceiling((alto + 12) * escala), 96, 96, PixelFormats.Pbgra32);
+        r.Render(dv); r.Freeze();
+        return r;
+    }
+}
+
+// ======================================================================= VUELO (minijuego en su ventana)
+// Tu Pixbeast vuela entre columnas de roca flotante: ESPACIO, ↑ o clic para aletear. Cada columna que pasas da 1 punto
+// y la galleta que sale en algunos huecos da 5. El hueco se cierra poco a poco y todo va un poco más rápido.
+// El paisaje depende de su elemento: brasa (volcanes al atardecer), marea (mar), bosque y tormenta (con relámpagos).
+class Vuelo : Window
+{
+    const int U = 2, AnchoJ = 240, AltoJ = 160, Piso = 148, PX = 56, AnchoCol = 24;
+    const double Gravedad = 0.36, Aleteo = -4.4, Techo = 12, CaidaMax = 6.5;
+    readonly Mascota m; readonly string id; readonly bool hojaVuelo, hojaAcciones;
+    readonly int tema; readonly bool noche;
+    readonly double s;                                   // DIP por píxel del juego
+    readonly Canvas juego = new Canvas(), lejos = new Canvas(), techo = new Canvas();
+    readonly Image yo;
+    readonly Border destello;
+    readonly TextBlock txtPuntos, txtRecord, aviso;
+    readonly DispatcherTimer reloj = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+    readonly Random rnd = new Random();
+    class Col { public Canvas C; public double X, Centro, Hueco; public bool Pasada; public Image Galleta; public readonly List<Rect> Partes = new List<Rect>(); }
+    readonly List<Col> cols = new List<Col>();
+    readonly ImageBrush cuerpo;
+    readonly BitmapSource tapa; readonly int tapaX, tapaAncho, tapaAlto;
+    double y = 70, vy, vel = 1.7, dist, proxima, ultimoCentro = 80;
+    bool enJuego, perdio, pedido;
+    int t, tPerdio, puntos, columnas, vuelos, mejorSesion, totalSesion, destelloHasta = -99, proxDestello = 120;
+    public bool Auto;                                    // vuela sola (pruebas y --medir)
+    public bool Seguir;                                  // en --medir: al caer vuelve a empezar sola
+    public int Muertes, Pasadas, Galletas;
+    public string UltimoChoque = "";
+    public int Puntos { get { return puntos; } }
+    public bool EnJuego { get { return enJuego; } }
+
+    // Colores por tema: brasa, marea, bosque, tormenta.
+    static readonly string[][] Cielo = { new[] { "FF9A5A", "FFD9A0", "2A0F1E", "6B2A2A" }, new[] { "3FA9D9", "BFF0FF", "0A1E3A", "1E4A7A" },
+                                         new[] { "6FC3E8", "D6F5D0", "0F2A1E", "2A5A3A" }, new[] { "4A4F7A", "9AA0C8", "141432", "2E2E5A" } };
+    static readonly string[] Lejos = { "8A3A3A", "2F7FA8", "3F8F5A", "5A5F8A" }, LejosNoche = { "3A1420", "0E2A4A", "183A28", "22224A" };
+    static readonly string[] Suelo = { "3A2A2E", "E8D29A", "6B4A2A", "2E2E5A" }, Orilla = { "FF7A2F", "F4E6B8", "5CBF4A", "8F7BFF" };
+
+    public Vuelo(Mascota mascota)
+    {
+        m = mascota; id = m.D.Id;
+        hojaVuelo = Arte.Tiene(id + "_vuelo"); hojaAcciones = Arte.Tiene(id + "_acciones");
+        string linea = m.D.Esp.Linea;
+        tema = linea == "marea" ? 1 : linea == "bosque" ? 2 : linea == "tormenta" ? 3 : 0;
+        noche = DateTime.Now.Hour >= 20 || DateTime.Now.Hour < 7;
+        s = Arte.Px(U);
+        WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
+        ShowInTaskbar = false; Topmost = true; ResizeMode = ResizeMode.NoResize; SizeToContent = SizeToContent.WidthAndHeight;
+        Title = "Pixbeast · Vuelo";
+        if (Mascota.Midiendo) { Opacity = 0.03; ShowActivated = false; SourceInitialized += (sd, ev) => Win.Atravesable(this); }
+
+        // Columnas: el cuerpo repite la textura de su tema; la tapa sale de la fila de abajo de vuelo.png.
+        var tex = Arte.Recorte("vuelo", tema * 32 + 4, 0, AnchoCol, 32, Arte.Crudo);
+        cuerpo = new ImageBrush(tex) { TileMode = TileMode.Tile, ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(0, 0, AnchoCol * s, 32 * s), Stretch = Stretch.Fill };
+        RenderOptions.SetBitmapScalingMode(cuerpo, BitmapScalingMode.NearestNeighbor);
+        cuerpo.Freeze();
+        var px = Arte.Pixeles("vuelo", tema * 32, 32, 32, 32);
+        int x0 = 32, y0 = 32, x1 = -1, y1 = -1;
+        for (int j = 0; j < 32; j++) for (int i = 0; i < 32; i++)
+            if (((px[j * 32 + i] >> 24) & 0xFF) > 0) { x0 = Math.Min(x0, i); y0 = Math.Min(y0, j); x1 = Math.Max(x1, i); y1 = Math.Max(y1, j); }
+        if (x1 >= 0 && y1 - y0 < 16) { tapaX = x0; tapaAncho = x1 - x0 + 1; tapaAlto = y1 - y0 + 1; tapa = Arte.Recorte("vuelo", tema * 32 + x0, 32 + y0, tapaAncho, tapaAlto, 0); }
+
+        juego.Width = AnchoJ * s; juego.Height = AltoJ * s; juego.ClipToBounds = true;
+        var c = Cielo[tema];
+        juego.Background = new LinearGradientBrush(Arte.Hex(noche ? c[2] : c[0]), Arte.Hex(noche ? c[3] : c[1]), 90);
+        if (noche) for (int i = 0; i < 18; i++) Poner(Cuadro(1, 1, "FFF6C8"), rnd.Next(AnchoJ), rnd.Next(Piso - 50));
+        // Paisaje lejano: dos tramos iguales, uno tras otro, que se recorren despacio.
+        for (int k = 0; k < 2; k++)
+        {
+            var p = Silueta(tema, noche ? LejosNoche[tema] : Lejos[tema]);
+            Canvas.SetLeft(p, k * AnchoJ * s); lejos.Children.Add(p);
+            if (tema == 3) { var nube = Nubarron(noche ? "0C0C22" : "3A3E62"); Canvas.SetLeft(nube, k * AnchoJ * s); techo.Children.Add(nube); }
+        }
+        juego.Children.Add(lejos);
+        if (tema == 1) Poner(Cuadro(AnchoJ, 6, noche ? "0F3560" : "2A8FC0"), 0, Piso - 6);   // el mar al fondo
+        juego.Children.Add(techo);
+
+        yo = Arte.Imagen(Cuadro(7), U); yo.IsHitTestVisible = false; juego.Children.Add(yo);
+        Poner(Cuadro(AnchoJ, AltoJ - Piso, Suelo[tema]), 0, Piso);
+        Poner(Cuadro(AnchoJ, 2, Orilla[tema]), 0, Piso);
+        destello = new Border { Width = juego.Width, Height = juego.Height, Background = Brushes.White, Opacity = 0, IsHitTestVisible = false };
+        juego.Children.Add(destello);
+
+        txtPuntos = Arte.Texto("00000", 15, Colors.White);
+        txtRecord = Arte.Texto("REC " + Ajustes.RecordVuelo.ToString("00000"), 12, Arte.Hex("FFE45C"));
+        aviso = Arte.Texto("", 13, Colors.White); aviso.TextAlignment = TextAlignment.Center;
+        var avisoCaja = new Border { Background = new SolidColorBrush(Color.FromArgb(190, 0x10, 0x18, 0x48)), Padding = new Thickness(8, 4, 8, 4), CornerRadius = new CornerRadius(3), Child = aviso, IsHitTestVisible = false };
+        avisoCaja.Loaded += (sd, ev) => Canvas.SetLeft(avisoCaja, (juego.Width - avisoCaja.ActualWidth) / 2);
+        aviso.SizeChanged += (sd, ev) => Canvas.SetLeft(avisoCaja, (juego.Width - avisoCaja.ActualWidth) / 2);
+        Canvas.SetLeft(avisoCaja, AnchoJ * s / 4); Canvas.SetTop(avisoCaja, 30 * s);
+        juego.Children.Add(avisoCaja);
+
+        var cab = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Background = Brushes.Transparent };
+        var der = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        txtRecord.Margin = new Thickness(0, 0, 14, 0); txtRecord.VerticalAlignment = VerticalAlignment.Center;
+        der.Children.Add(txtRecord); der.Children.Add(txtPuntos);
+        DockPanel.SetDock(der, Dock.Right); cab.Children.Add(der);
+        var tit = new StackPanel { Orientation = Orientation.Horizontal };
+        var ic = Arte.Imagen(Arte.Icono(Arte.IBrillo), 1); ic.Margin = new Thickness(0, 0, 6, 0); ic.VerticalAlignment = VerticalAlignment.Center;
+        tit.Children.Add(ic); tit.Children.Add(Arte.Texto("VUELO · " + m.D.Nombre.ToUpper(), 14, Colors.White));
+        cab.Children.Add(tit);
+        cab.MouseLeftButtonDown += (sd, ev) => { try { DragMove(); } catch { } };   // se arrastra del título
+        var pie = Arte.Texto("ESPACIO / ↑ / CLIC aletear   ESC salir", 11, Arte.Hex("BFC8FF"));
+        pie.Margin = new Thickness(0, 6, 0, 0);
+        var sp = new StackPanel();
+        sp.Children.Add(cab);
+        sp.Children.Add(new Border { BorderBrush = new SolidColorBrush(Arte.K), BorderThickness = new Thickness(2), Child = juego });
+        sp.Children.Add(pie);
+        Content = Arte.Caja(sp);
+
+        juego.MouseLeftButtonDown += (sd, ev) => Tocar();
+        KeyDown += (sd, ev) =>
+        {
+            if (ev.Key == Key.Escape) Close();
+            else if (ev.Key == Key.Space || ev.Key == Key.Up || ev.Key == Key.W) Tocar();
+            ev.Handled = true;
+        };
+        Loaded += (sd, ev) =>
+        {
+            var wa = SystemParameters.WorkArea;
+            Left = wa.Left + (wa.Width - ActualWidth) / 2; Top = Math.Max(wa.Top, wa.Bottom - ActualHeight - 190);
+            if (!Mascota.Midiendo) { Activate(); Focus(); }
+        };
+        Closed += (sd, ev) =>
+        {
+            reloj.Stop();
+            Contar();
+            m.TrasVuelo(vuelos, mejorSesion, totalSesion);
+        };
+        reloj.Tick += (sd, ev) => Paso();
+        Esperar();
+        Dibujar();
+    }
+
+    public void Iniciar() { reloj.Start(); }
+
+    // ---------------------------------------------------------------- piezas de dibujo
+    FrameworkElement Cuadro(double w, double h, string col) { return new Border { Width = w * s, Height = h * s, Background = new SolidColorBrush(Arte.Hex(col)), IsHitTestVisible = false }; }
+    void Poner(FrameworkElement e, double gx, double gy) { Canvas.SetLeft(e, gx * s); Canvas.SetTop(e, gy * s); juego.Children.Add(e); }
+
+    // Perfil del paisaje lejano (se repite cada AnchoJ): volcanes, islas, pinos o lomas bajo la tormenta.
+    UIElement Silueta(int tem, string col)
+    {
+        var pg = new System.Windows.Shapes.Polygon { Fill = new SolidColorBrush(Arte.Hex(col)), IsHitTestVisible = false };
+        pg.Points.Add(new Point(0, Piso * s));
+        for (int x = 0; x <= AnchoJ; x += 2)
+        {
+            double a;
+            if (tem == 0) a = 6 + Math.Min(40, Math.Max(0, 52 - Math.Abs(x - 60) * 1.1)) + Math.Min(28, Math.Max(0, 38 - Math.Abs(x - 180) * 0.9));
+            else if (tem == 1) a = 6 + 14 * Math.Max(0, 1 - Math.Pow((x - 50) / 36.0, 2)) + 22 * Math.Max(0, 1 - Math.Pow((x - 170) / 40.0, 2));
+            else if (tem == 2) a = 14 + ((x / 12) % 4) * 4 + (12 - Math.Abs(x % 12 - 6) * 2);
+            else a = 8 + 10 * Math.Pow(Math.Sin(x / (double)AnchoJ * Math.PI * 3), 2);
+            pg.Points.Add(new Point(x * s, (Piso - a) * s));
+        }
+        pg.Points.Add(new Point(AnchoJ * s, Piso * s));
+        RenderOptions.SetEdgeMode(pg, EdgeMode.Aliased);
+        return pg;
+    }
+
+    // Nubarrones colgando del techo (solo en tormenta).
+    UIElement Nubarron(string col)
+    {
+        var pg = new System.Windows.Shapes.Polygon { Fill = new SolidColorBrush(Arte.Hex(col)), IsHitTestVisible = false };
+        pg.Points.Add(new Point(0, 0));
+        for (int x = 0; x <= AnchoJ; x += 2) pg.Points.Add(new Point(x * s, (5 + 6 * Math.Abs(Math.Sin(x / (double)AnchoJ * Math.PI * 4))) * s));
+        pg.Points.Add(new Point(AnchoJ * s, 0));
+        RenderOptions.SetEdgeMode(pg, EdgeMode.Aliased);
+        pg.Opacity = 0.9;
+        return pg;
+    }
+
+    // Cuadro de la voladora: 0 planear, 1 aletear, 3 en picada, 4 golpe, 7 flotar esperando.
+    BitmapSource Cuadro(int que)
+    {
+        if (que == 4) return Arte.Cuadro(id, 6, 0);
+        if (hojaVuelo)
+        {
+            int c = que == 1 ? (t / 2) % 4 : que == 3 ? 5 : que == 7 ? 7 : 4;
+            return Arte.Recorte(id + "_vuelo", c * 32, 0, 32, 32, 0);
+        }
+        // Sin hoja de vuelo: brinca y se encoge, como si aleteara.
+        if (que == 1) return (t / 3) % 2 == 0 ? (hojaAcciones ? Arte.Recorte(id + "_acciones", 96, 0, 32, 32, 0) : Arte.Cuadro(id, 5, 0)) : Arte.Cuadro(id, 1, 0);
+        if (que == 3) return hojaAcciones ? Arte.Recorte(id + "_acciones", 96, 0, 32, 32, 0) : Arte.Cuadro(id, 5, 0);
+        return Arte.Cuadro(id, que == 7 ? (t / 8) % 2 : 0, 0);
+    }
+
+    // Un par de columnas con su hueco. Partes = rectángulos de choque, relativos a la orilla izquierda de la columna.
+    Col NuevaCol()
+    {
+        double hueco = Math.Max(58, 80 - columnas * 0.5);
+        double min = 18 + hueco / 2, max = Piso - 12 - hueco / 2;
+        double centro = Math.Max(min, Math.Min(max, ultimoCentro + rnd.Next(-32, 33)));
+        ultimoCentro = centro;
+        double arriba = Math.Round(centro - hueco / 2), abajo = Math.Round(centro + hueco / 2);
+        var o = new Col { X = AnchoJ + 4, Centro = centro, Hueco = hueco, C = new Canvas { IsHitTestVisible = false } };
+        // Arriba: cuerpo desde el techo y la tapa volteada justo encima del hueco.
+        Cuerpo(o.C, 0, arriba - tapaAlto + 1);
+        o.Partes.Add(new Rect(0, -40, AnchoCol, arriba + 40));
+        // Abajo: tapa sobre el hueco y cuerpo hasta el piso.
+        Cuerpo(o.C, abajo + tapaAlto - 1, Piso - (abajo + tapaAlto - 1));
+        o.Partes.Add(new Rect(0, abajo, AnchoCol, Piso - abajo));
+        if (tapa != null)
+        {
+            double dx = (AnchoCol - tapaAncho) / 2.0;
+            var ta = Arte.Imagen(tapa, U); ta.RenderTransformOrigin = new Point(0.5, 0.5); ta.RenderTransform = new ScaleTransform(1, -1);
+            Canvas.SetLeft(ta, Math.Round(dx) * s); Canvas.SetTop(ta, (arriba - tapaAlto) * s); o.C.Children.Add(ta);
+            var tb = Arte.Imagen(tapa, U);
+            Canvas.SetLeft(tb, Math.Round(dx) * s); Canvas.SetTop(tb, abajo * s); o.C.Children.Add(tb);
+            o.Partes.Add(new Rect(Math.Round(dx) + 1, arriba - tapaAlto, tapaAncho - 2, tapaAlto));
+            o.Partes.Add(new Rect(Math.Round(dx) + 1, abajo, tapaAncho - 2, tapaAlto));
+        }
+        // A veces una galleta en medio del hueco.
+        if (rnd.Next(100) < 30)
+        {
+            o.Galleta = Arte.Imagen(Arte.Objeto(Arte.OGalleta), U); o.Galleta.IsHitTestVisible = false;
+            Canvas.SetLeft(o.Galleta, (AnchoCol / 2 - 8) * s); Canvas.SetTop(o.Galleta, (centro - 8) * s);
+            o.C.Children.Add(o.Galleta);
+        }
+        juego.Children.Insert(juego.Children.IndexOf(yo), o.C);
+        return o;
+    }
+
+    void Cuerpo(Canvas c, double top, double alto)
+    {
+        if (alto <= 0) return;
+        var r = new System.Windows.Shapes.Rectangle { Width = AnchoCol * s, Height = alto * s, Fill = cuerpo, Stroke = new SolidColorBrush(Arte.K), StrokeThickness = s, IsHitTestVisible = false };
+        RenderOptions.SetBitmapScalingMode(r, BitmapScalingMode.NearestNeighbor);
+        Canvas.SetLeft(r, 0); Canvas.SetTop(r, top * s);
+        c.Children.Add(r);
+    }
+
+    // ---------------------------------------------------------------- juego
+    void Esperar()
+    {
+        enJuego = false; perdio = false;
+        aviso.Text = "ESPACIO o CLIC para volar";
+        ((FrameworkElement)aviso.Parent).Visibility = Visibility.Visible;
+    }
+
+    public void Tocar()
+    {
+        // Tras caer espera un momento, para que no vuelva a empezar sin querer.
+        if (!enJuego) { if (!perdio || t >= tPerdio + 12) { Empezar(); pedido = true; } return; }
+        pedido = true;
+    }
+
+    public void Empezar()
+    {
+        foreach (var o in cols) juego.Children.Remove(o.C);
+        cols.Clear();
+        y = 70; vy = 0; dist = 0; puntos = 0; columnas = 0; proxima = 70; vel = 1.7; ultimoCentro = 80;
+        enJuego = true; perdio = false; pedido = false; aviso.Text = "";
+        ((FrameworkElement)aviso.Parent).Visibility = Visibility.Collapsed;
+        vuelos++;
+    }
+
+    void Perder()
+    {
+        var a = Caja();
+        UltimoChoque = string.Format("caja ({0:0.0}-{1:0.0}), vy {2:0.0}, columna {3}", a.Top, a.Bottom, vy, columnas + 1);
+        foreach (var o in cols) if (o.X + AnchoCol + 4 > a.Left) { UltimoChoque += string.Format(", hueco {0:0.0}-{1:0.0} en x {2:0.0}", o.Centro - o.Hueco / 2, o.Centro + o.Hueco / 2, o.X); break; }
+        enJuego = false; perdio = true; tPerdio = t; Muertes++; vy = Math.Min(vy, 0) - 2;
+        mejorSesion = Math.Max(mejorSesion, puntos); totalSesion += puntos;
+        bool record = puntos > Ajustes.RecordVuelo;
+        if (record) { Ajustes.RecordVuelo = puntos; Ajustes.Guardar(); txtRecord.Text = "REC " + puntos.ToString("00000"); }
+        aviso.Text = (record ? "¡RÉCORD! " : "¡Ay! ") + puntos + " puntos\nESPACIO para otra · ESC para salir";
+        ((FrameworkElement)aviso.Parent).Visibility = Visibility.Visible;
+    }
+
+    // Si sales a medio vuelo, ese intento también cuenta (puntos, récord y efecto en ánimo y energía).
+    public void Contar()
+    {
+        if (!enJuego) return;
+        mejorSesion = Math.Max(mejorSesion, puntos); totalSesion += puntos;
+        if (puntos > Ajustes.RecordVuelo) { Ajustes.RecordVuelo = puntos; Ajustes.Guardar(); }
+        enJuego = false;
+    }
+
+    public void Paso()
+    {
+        t++;
+        if (t % 60 == 0) Win.RecogerBasura();   // cada ~2 s
+        if (enJuego)
+        {
+            vel = Math.Min(2.8, 1.7 + dist / 4000.0);
+            dist += vel;
+            if (Auto) Piloto();
+            if (pedido) { vy = Aleteo; pedido = false; }
+            vy = Math.Min(CaidaMax, vy + Gravedad);
+            y += vy;
+            if (y < Techo) { y = Techo; if (vy < 0) vy = 0; }
+            var c = Caja();
+            for (int i = cols.Count - 1; i >= 0; i--)
+            {
+                var o = cols[i];
+                o.X -= vel;
+                if (!o.Pasada && o.X + AnchoCol < c.X) { o.Pasada = true; puntos++; columnas++; Pasadas++; }
+                if (o.Galleta != null && c.IntersectsWith(new Rect(o.X + AnchoCol / 2 - 6, o.Centro - 6, 12, 12)))
+                { o.C.Children.Remove(o.Galleta); o.Galleta = null; puntos += 5; Galletas++; }
+                if (o.X < -40) { juego.Children.Remove(o.C); cols.RemoveAt(i); }
+            }
+            proxima -= vel;
+            if (proxima <= 0) { cols.Add(NuevaCol()); proxima = 104 + rnd.Next(25); }
+            if (Choca()) Perder();
+        }
+        else if (perdio)
+        {
+            // Cae al suelo, aturdida.
+            vy = Math.Min(CaidaMax, vy + Gravedad);
+            y = Math.Min(Piso - 12, y + vy);
+            if (Seguir && t >= tPerdio + 40) Empezar();
+        }
+        else
+        {
+            y = 70 + Math.Sin(t / 6.0) * 3;
+            if (Seguir && t > 20) { Empezar(); pedido = true; }
+        }
+        // Relámpagos de la tormenta.
+        if (tema == 3 && --proxDestello <= 0) { destelloHasta = t + 4; proxDestello = 150 + rnd.Next(250); }
+        Dibujar();
+    }
+
+    // Caja de choque de la voladora (en píxeles del juego), un poco más chica que su dibujo para ser justos.
+    Rect Caja()
+    {
+        var c = Carrera.Contorno((BitmapSource)yo.Source);
+        return new Rect(PX - 16 + c.X + 3, y - 16 + c.Y + 5, Math.Max(4, c.Width - 6), Math.Max(4, c.Height - 10));
+    }
+
+    bool Choca()
+    {
+        var a = Caja();
+        if (a.Bottom >= Piso) return true;
+        foreach (var o in cols)
+            foreach (var p in o.Partes)
+                if (a.Left < o.X + p.Right && o.X + p.Left < a.Right && a.Top < p.Bottom && p.Top < a.Bottom) return true;
+        return false;
+    }
+
+    // Jugador automático: aletea al bajar a la altura justa para que el brinco quede a la mitad del próximo hueco
+    // (entre no rozar la orilla de arriba al subir y no tocar la de abajo al caer).
+    void Piloto()
+    {
+        var a = Caja();
+        Col sig = null;
+        foreach (var o in cols) if (o.X + AnchoCol + 4 > a.Left) { sig = o; break; }
+        if (sig == null) { if (a.Bottom >= AltoJ / 2 + 10 && vy >= 0) pedido = true; return; }
+        double subida = Aleteo * Aleteo / (2 * Gravedad);
+        double arriba = sig.Centro - sig.Hueco / 2, abajo = sig.Centro + sig.Hueco / 2;
+        double fondo = Math.Min(abajo - 3, (arriba + a.Height + subida + abajo - 3) / 2);
+        if (a.Bottom >= fondo && vy >= 0) pedido = true;
+    }
+
+    void Dibujar()
+    {
+        int que = perdio ? 4 : !enJuego ? 7 : vy < 0 ? 1 : vy < 3 ? 0 : 3;
+        var b = Cuadro(que);
+        if (!ReferenceEquals(yo.Source, b)) yo.Source = b;
+        Canvas.SetLeft(yo, (PX - 16) * s); Canvas.SetTop(yo, Math.Round(y - 16) * s);
+        foreach (var o in cols) Canvas.SetLeft(o.C, Math.Round(o.X) * s);
+        if (enJuego)
+        {
+            Canvas.SetLeft(lejos, -Math.Round((dist * 0.3) % AnchoJ) * s);
+            Canvas.SetLeft(techo, -Math.Round((dist * 0.5) % AnchoJ) * s);
+        }
+        double op = t <= destelloHasta ? 0.15 * (destelloHasta - t + 1) : 0;
+        if (destello.Opacity != op) destello.Opacity = op;
+        string pts = puntos.ToString("00000");
+        if (txtPuntos.Text != pts) txtPuntos.Text = pts;
+    }
+
+    // Foto del juego (para las pruebas).
+    public FrameworkElement Juego { get { return juego; } }
 }

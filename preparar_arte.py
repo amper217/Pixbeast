@@ -72,7 +72,7 @@ for nombre in sorted(os.listdir(ARTE)):
     # Hojas de objetos y efectos: se guardan tal cual (16x16 en 8x4, o 32x32 en 4x2).
     # <especie>_efectos.png (por ejemplo brasa_4_aurodrake_efectos) también.
     if base.startswith("efectos_") or base.endswith("_efectos") or base in ("iconos", "objetos", "objetos2", "proyectiles", "golpes_efectos", "combate_efectos2",
-                                               "rayos_efectos", "hojas_efectos", "objetos_pesados", "carrera"):
+                                               "rayos_efectos", "hojas_efectos", "objetos_pesados", "carrera", "resortera", "vuelo"):
         s.save(os.path.join(OUT, base + ".png"))
     else:
         hoja = Image.new("RGBA", (256, 64), (0, 0, 0, 0))

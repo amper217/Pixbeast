@@ -14,7 +14,8 @@ Lo que la hace especial:
 
 - **Criaturas originales.** 4 líneas (Fuego, Agua, Planta y Tormenta) y 32 formas, todas diseñadas para este proyecto.
 - **Peleas en el escritorio.** A veces llega volando una criatura salvaje y pelean por toda la pantalla: combos, agarres, proyectiles y daño que se ve.
-- **Carreras sobre la barra de tareas.** A ratos corre sola y brinca obstáculos, o vuela entre las nubes esquivando pájaros y rayos. También hay un minijuego de carrera con récord.
+- **Carreras sobre la barra de tareas.** A ratos corre sola y brinca obstáculos, o vuela entre las nubes esquivando pájaros y rayos.
+- **Minijuegos con récord.** La **Carrera** y el **Vuelo**, cada uno en su ventana, y la **Resortera**, que sale sobre la barra de tareas: jalas a tu mascota hacia atrás y la lanzas contra dianas y castillos de bloques.
 - **Batallas por turnos.** 16 ataques y un set de hasta 4 que tú armas, con ventaja elemental.
 - **Colección.** Cría varias: hasta 8 descansan en la reserva, y un álbum guarda las 32 formas.
 - **Ligera.** Usa unos 5 MB de RAM según el Administrador de tareas, y nada de CPU mientras juegas o ves un video en pantalla completa (se esconde sola).
@@ -73,6 +74,8 @@ Lo que la hace especial:
 | Batalla | Pelea por turnos contra una criatura salvaje (necesita 20 de energía y no estar enferma) |
 | Duelo aéreo | Llama a una criatura salvaje y pelean en el escritorio |
 | Carrera | Minijuego: corre y brinca obstáculos |
+| Vuelo | Minijuego: aletea entre columnas de roca |
+| Resortera | Minijuego en el escritorio: lánzala contra dianas y castillos de bloques |
 | Colección | Tu equipo, la reserva, huevos nuevos y el álbum de las 32 formas. Desde ahí también armas su set de **Ataques** |
 
 **Ponerle nombre:** haz clic en su nombre, arriba del menú (el que tiene el lápiz ✎). Puedes escribir el que quieras, hasta 14 letras. Lo conserva aunque evolucione, y si lo dejas vacío vuelve a llamarse como su especie.
@@ -182,6 +185,36 @@ Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carre
 - Todo crece con el tamaño: en Gigante los obstáculos, los brincos y la velocidad son proporcionales.
 - Se apagan en **Ajustes** ("Carreras solas"); si una va en curso, también se detiene.
 
+### Vuelo
+
+Minijuego de aletear entre columnas, en su propia ventana como la Carrera. Se abre con **Vuelo** en su menú.
+
+![Cuatro partidas de Vuelo: Dracoryx en el volcán con galletas, Abisaurio en la playa, Silvacorn en el bosque y Tempestad entre nubarrones](docs/capturas/vuelo.png)
+
+- **Espacio, ↑ o clic** para aletear; **Esc** para salir. Si chocas, **Espacio** para otra. La ventana se arrastra del título.
+- Pasa por el hueco entre las columnas de roca: cada columna da 1 punto, y la galleta que sale en algunos huecos da 5. El hueco se cierra poco a poco y todo va un poco más rápido.
+- El escenario va con su elemento: volcán (Fuego), playa (Agua), bosque (Planta) y nubarrones con rayos (Tormenta). De 8 pm a 7 am es de noche, con estrellas.
+- Desde el adulto aletea con sus cuadros de vuelo de las peleas; los bebés y niños usan sus cuadros de brinco y de ataque.
+- El récord se guarda en `ajustes.txt`. Al salir le sube el ánimo y le gasta energía y hambre según cuántas columnas pasó. Necesita lo mismo que la Carrera: estar despierta, sana y con 10 de energía.
+
+### Resortera
+
+Sobre la barra de tareas aparece una resortera de madera junto a tu mascota, y del otro lado de la pantalla un castillo de bloques con dianas. Se abre con **Resortera** en su menú.
+
+![Resortera: Dracoryx junto a la resortera, los puntitos de la trayectoria y un castillo de piedra y cristal con tres dianas](docs/capturas/resortera.png)
+
+- **Jala a tu Pixbeast hacia atrás y suéltala.** Mientras la jalas, unos puntitos marcan por dónde va a volar. Después del tiro regresa sola a la resortera.
+- **Tira todas las dianas** para pasar de nivel. Hay 3 tiros por nivel: cada diana da 500 puntos, cada bloque roto 50 y cada tiro que sobra 1000.
+- Hay bloques de **cristal** (se rompen con cualquier golpe), de **madera** (aguantan un golpe mediano) y de **piedra** (solo un golpe muy fuerte). Un golpe que no alcanza a romper deja el bloque agrietado. Lo que se queda sin apoyo se cae, y una diana que cae de alto también cuenta.
+- 12 niveles hechos a mano y después niveles al azar, cada vez más grandes.
+- Si se te acaban los tiros, **Otra vez** repite el nivel con los puntos que llevabas al empezarlo.
+- Sale del lado donde está tu mascota: si está en la mitad derecha de la pantalla, todo va al revés.
+- Todo crece con el tamaño de tu mascota, igual que las carreras solas.
+- **Esc**, **clic derecho** sobre cualquier parte del juego o **Salir** en el marcador lo terminan. También termina si escondes a tu mascota, le cambias el tamaño o abres un juego a pantalla completa.
+- Al terminar le sube el ánimo y le gasta energía y hambre según cuántos tiros hizo. El récord se guarda en `ajustes.txt`. Necesita lo mismo que la Carrera, y no se cruza con las peleas ni con las carreras solas.
+
+<img src="docs/capturas/resortera_marcador.png" alt="El marcador de la resortera, arriba de la pantalla: nivel, tiros, récord, puntos y el botón Salir" width="334">
+
 ### Peleas en el escritorio
 
 Más o menos una vez por hora (de día y si estás en la PC) llega volando una criatura salvaje. Si tu mascota tiene hojas de pelea (todas desde el adulto: las 20 formas adultas, perfectas y definitivas), sale a pelear ella; si no, miras cómo pelean dos salvajes. También puedes llamarla con **Duelo aéreo**.
@@ -239,7 +272,7 @@ Todo queda en la carpeta de Pixbeast:
 | `mascota.txt` | La mascota en pantalla, con el álbum y su set. Se guarda cada minuto |
 | `mascota.txt.bak` y `.bak2` | Copias de la partida cada 6 horas (la de ahora y la anterior). Si `mascota.txt` falta o se daña, se usa la copia buena más reciente; si todas están dañadas, se apartan como `.dañado` antes de empezar con un huevo nuevo |
 | `reserva\` | Las mascotas en reserva, un archivo por mascota. `reserva\liberadas\` guarda las liberadas |
-| `ajustes.txt` | Peleas al azar, frases, carreras solas, tamaño, transparencia y récord de la carrera |
+| `ajustes.txt` | Peleas al azar, frases, carreras solas, tamaño, transparencia y los récords de la carrera, el vuelo y la resortera |
 | `log.txt` | Arranques, intercambios, huevos y errores (nunca pasa de 64 KB) |
 
 Si borras la carpeta, se pierde la partida. Para respaldarla, copia esos archivos a otro lado. Si la carpeta no deja escribir (por ejemplo, dentro de `Archivos de programa`), tu mascota te avisa con "¡No puedo guardar mi partida!": muévela a una carpeta tuya, como `Documentos\Pixbeast`.
@@ -289,12 +322,14 @@ Córrelas siempre en una **carpeta aparte y vacía**: copia ahí `Pixbeast_nueva
 | `Pixbeast_nueva.exe --prueba-datos` | Partidas dañadas o incompletas y sus respaldos, intercambio con fallo al guardar, cerrar una batalla o una carrera a medias, cambiar el tamaño en plena pelea e interrumpir un vuelo | `prueba_datos.txt` |
 | `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | Una pelea completa en el escritorio y el ícono de la bandeja | `vista_pelea.png` (fotos de la coreografía), `vista_bandeja.png`, `vista_icono_bandeja.png` y `prueba_pelea.txt` |
 | `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | La carrera con piloto automático (y que sin piloto choque) | `vista_carrera.png` y `prueba_carrera.txt` |
+| `Pixbeast_nueva.exe --prueba-vuelo` | El vuelo con piloto automático (50 columnas), que sin piloto choque, el récord, el premio y los escenarios de 5 especies | `vista_vuelo.png` y `prueba_vuelo.txt` |
+| `Pixbeast_nueva.exe --prueba-resortera` | Que los castillos de los niveles 1 a 40 se queden quietos y quepan, que un apuntado automático gane los 12 niveles, 288 tiros variados sin piezas encimadas ni bajo el suelo, la partida desde los dos lados, el récord y el premio | `vista_resortera.png`, `vista_resortera_grande.png` y `prueba_resortera.txt` |
 | `Pixbeast_nueva.exe --prueba-muelle` | Las carreras solas de 6 especies, en tierra y en el aire, en Grande y Gigante con la escala de Windows al 125 % | `vista_muelle.png` y `prueba_muelle.txt` (los choques deben ser 0) |
 | `Pixbeast_nueva.exe --prueba-reposo` | Cada animación de reposo | `vista_reposo.png` y `prueba_reposo.txt` |
 
 **Ver una pelea en tu pantalla** sin tocar tu mascota: `Pixbeast_nueva.exe --pelea-sola brasa_3_dracoryx tormenta_3_truenox` (anota el resultado y la memoria en `pelea_sola.txt`).
 
-**Medir la memoria:** en una carpeta aparte (con `sprites\`, `mascota.ico` y una copia de `mascota.txt`), `Pixbeast_nueva.exe --medir 120` corre una copia casi invisible durante 120 s sin chocar con la tuya, y se cierra sola; mide su memoria desde fuera (Administrador de tareas o `Get-Process`). Opciones: `tierra` o `aire` (corre una carrera tras otra), `tamanos` (cambia de tamaño cada 5 s y anota cómo queda la ventana), `sin-recoger` (sin la limpieza frecuente de basura, para comparar) y `sin-bandeja`.
+**Medir la memoria:** en una carpeta aparte (con `sprites\`, `mascota.ico` y una copia de `mascota.txt`), `Pixbeast_nueva.exe --medir 120` corre una copia casi invisible durante 120 s sin chocar con la tuya, y se cierra sola; mide su memoria desde fuera (Administrador de tareas o `Get-Process`). Opciones: `tierra` o `aire` (corre una carrera tras otra), `tamanos` (cambia de tamaño cada 5 s y anota cómo queda la ventana), `resortera` o `vuelo` (juega sola, una partida tras otra; las ventanas del juego van casi invisibles y no atrapan clics), `sin-recoger` (sin la limpieza frecuente de basura, para comparar) y `sin-bandeja`.
 
 ### Herramientas
 
@@ -306,7 +341,7 @@ En `herramientas\` (cada una explica su uso en las primeras líneas):
 
 ### Cómo se mantiene baja la memoria
 
-Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la memoria visible se duplica), no crea textos nuevos en cada cuadro de animación, suelta las hojas de sprites que ya no usa al terminar peleas y carreras, el ícono de la bandeja usa la llamada directa de Windows (sin cargar WinForms), dibuja sin GPU, mueve sus ventanas en un solo paso y cada 5 minutos devuelve a Windows las páginas que no usa. Así usa unos 5 MB según el Administrador de tareas; unos 7–9 MB mientras corre o vuela sola y unos 19 MB en una pelea en el escritorio.
+Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la memoria visible se duplica), no crea textos nuevos en cada cuadro de animación, suelta las hojas de sprites que ya no usa al terminar peleas y carreras, el ícono de la bandeja usa la llamada directa de Windows (sin cargar WinForms), dibuja sin GPU, mueve sus ventanas en un solo paso y cada 5 minutos devuelve a Windows las páginas que no usa. Así usa unos 5 MB según el Administrador de tareas; unos 7–9 MB mientras corre o vuela sola, unos 10 MB en el Vuelo, unos 14–16 MB en la Resortera y unos 19 MB en una pelea en el escritorio.
 
 ## Crear criaturas
 

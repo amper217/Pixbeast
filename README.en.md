@@ -16,7 +16,8 @@ What makes it special:
 
 - **Original creatures.** 4 lines (Fire, Water, Plant and Storm) and 32 forms, all designed for this project.
 - **Desktop fights.** Every now and then a wild creature flies in and they fight all over the screen: combos, grabs, projectiles and damage you can see.
-- **Taskbar races.** From time to time it runs on its own and jumps over obstacles, or flies through the clouds dodging birds and lightning. There's also a race minigame with a high score.
+- **Taskbar races.** From time to time it runs on its own and jumps over obstacles, or flies through the clouds dodging birds and lightning.
+- **Minigames with high scores.** **Carrera** (Race) and **Vuelo** (Flight), each in its own window, and the **Resortera** (Slingshot), which pops up on the taskbar: you pull your pet back and launch it at targets and block castles.
 - **Turn-based battles.** 16 attacks and a set of up to 4 that you put together, with elemental advantage.
 - **Collection.** Raise several: up to 8 rest in the reserve, and an album keeps track of all 32 forms.
 - **Lightweight.** It uses about 5 MB of RAM according to Task Manager, and no CPU while you play games or watch a full-screen video (it hides by itself).
@@ -75,6 +76,8 @@ What makes it special:
 | Batalla (Battle) | Turn-based fight against a wild creature (needs 20 energy and must not be sick) |
 | Duelo aéreo (Air duel) | Calls a wild creature and they fight on the desktop |
 | Carrera (Race) | Minigame: run and jump over obstacles |
+| Vuelo (Flight) | Minigame: flap between rock columns |
+| Resortera (Slingshot) | Desktop minigame: launch it at targets and block castles |
 | Colección (Collection) | Your team, the reserve, new eggs and the album of all 32 forms. That's also where you put together its set of **Ataques** (Attacks) |
 
 **Naming it:** click its name at the top of the menu (the one with the pencil ✎). Type any name you like, up to 14 characters. It keeps the name when it evolves, and if you leave it empty it goes back to its species name.
@@ -184,6 +187,36 @@ A minigame like Chrome's offline dinosaur game, starring your pet. Open it with 
 - Everything scales with its size: at Gigante, the obstacles, the jumps and the speed are all proportional.
 - You can turn them off in **Ajustes** (Settings), "Carreras solas"; if one is running, it stops too.
 
+### Flight
+
+A flap-between-the-columns minigame, in its own window like the Race. Open it with **Vuelo** from its menu.
+
+![Four Flight games: Dracoryx at the volcano with cookies, Abisaurio at the beach, Silvacorn in the forest and Tempestad among storm clouds](docs/capturas/vuelo.png)
+
+- **Space, ↑ or click** to flap; **Esc** to quit. If you crash, **Space** for another round. Drag the window by its title.
+- Fly through the gap between the rock columns: each column is worth 1 point, and the cookie that shows up in some gaps is worth 5. The gap slowly closes and everything gets a little faster.
+- The scenery matches its element: volcano (Fire), beach (Water), forest (Plant) and storm clouds with lightning (Storm). From 8 pm to 7 am it's night, with stars.
+- From the adult stage on it flaps with its flying frames from the fights; babies and children use their jumping and attack frames.
+- The high score is saved in `ajustes.txt`. When you quit, its mood goes up and it uses energy and food depending on how many columns it passed. It needs the same as the Race: awake, healthy and 10 energy.
+
+### Slingshot
+
+A wooden slingshot pops up on the taskbar next to your pet, and on the other side of the screen a block castle with targets. Open it with **Resortera** from its menu.
+
+![Slingshot: Dracoryx next to the slingshot, the dotted trajectory and a stone and crystal castle with three targets](docs/capturas/resortera.png)
+
+- **Pull your Pixbeast back and let go.** While you pull, a few dots show where it will fly. After the shot it walks back to the slingshot by itself.
+- **Knock down every target** to clear the level. You get 3 shots per level: each target is worth 500 points, each broken block 50 and each shot left over 1000.
+- There are **crystal** blocks (they break with any hit), **wood** (they take a medium hit) and **stone** (only a very hard hit). A hit that isn't enough to break a block leaves it cracked. Whatever loses its support falls, and a target that falls from high up counts too.
+- 12 hand-made levels and then random ones, getting bigger and bigger.
+- If you run out of shots, **Otra vez** (Again) replays the level with the points you had when you started it.
+- It appears on the side where your pet is: if it's on the right half of the screen, everything is mirrored.
+- Everything grows with your pet's size, just like the solo races.
+- **Esc**, **right-click** on any part of the game or **Salir** (Quit) on the scoreboard ends it. It also ends if you hide your pet, change its size or open a full-screen game.
+- When it ends, its mood goes up and it uses energy and food depending on how many shots it took. The high score is saved in `ajustes.txt`. It needs the same as the Race, and it never overlaps with fights or solo races.
+
+<img src="docs/capturas/resortera_marcador.png" alt="The slingshot scoreboard at the top of the screen: level, shots, high score, points and the Quit button" width="334">
+
 ### Desktop fights
 
 Roughly once an hour (during the day and if you're at the PC) a wild creature flies in. If your pet has fight sheets (every one from the adult stage on: all 20 adult, perfect and ultimate forms), it goes out to fight; if not, you watch two wild ones fight. You can also call one with **Duelo aéreo**.
@@ -241,7 +274,7 @@ Everything stays in the Pixbeast folder:
 | `mascota.txt` | The pet on screen, with the album and its set. Saved every minute |
 | `mascota.txt.bak` and `.bak2` | Copies of the save game every 6 hours (the current one and the previous one). If `mascota.txt` is missing or damaged, the newest good copy is used; if all of them are damaged, they are set aside as `.dañado` before starting over with a new egg |
 | `reserva\` | The pets in the reserve, one file per pet. `reserva\liberadas\` keeps the released ones |
-| `ajustes.txt` | Random fights, phrases, solo races, size, transparency and the race high score |
+| `ajustes.txt` | Random fights, phrases, solo races, size, transparency and the high scores of the race, the flight and the slingshot |
 | `log.txt` | Startups, swaps, eggs and errors (it never goes over 64 KB) |
 
 If you delete the folder, the save game is lost. To back it up, copy those files somewhere else. If the folder can't be written to (for example, inside `Program Files`), your pet warns you with "¡No puedo guardar mi partida!" (I can't save my game!): move it to a folder of your own, such as `Documents\Pixbeast`.
@@ -291,12 +324,14 @@ Always run them in a **separate, empty folder**: copy `Pixbeast_nueva.exe`, `spr
 | `Pixbeast_nueva.exe --prueba-datos` | Damaged or incomplete save games and their backups, a swap whose save fails, closing a battle or a race halfway, resizing mid-fight and interrupting a flight | `prueba_datos.txt` |
 | `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | A full desktop fight and the tray icon | `vista_pelea.png` (snapshots of the choreography), `vista_bandeja.png`, `vista_icono_bandeja.png` and `prueba_pelea.txt` |
 | `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | The race on autopilot (and that without autopilot it crashes) | `vista_carrera.png` and `prueba_carrera.txt` |
+| `Pixbeast_nueva.exe --prueba-vuelo` | The flight on autopilot (50 columns), that without autopilot it crashes, the high score, the reward and the scenery of 5 species | `vista_vuelo.png` and `prueba_vuelo.txt` |
+| `Pixbeast_nueva.exe --prueba-resortera` | That the castles of levels 1 to 40 stand still and fit, that an auto-aim wins all 12 levels, 288 varied shots with no overlapping pieces or pieces under the ground, a game from both sides, the high score and the reward | `vista_resortera.png`, `vista_resortera_grande.png` and `prueba_resortera.txt` |
 | `Pixbeast_nueva.exe --prueba-muelle` | The solo races of 6 species, on the ground and in the air, at Grande and Gigante with Windows scaling at 125 % | `vista_muelle.png` and `prueba_muelle.txt` (crashes must be 0) |
 | `Pixbeast_nueva.exe --prueba-reposo` | Every idle animation | `vista_reposo.png` and `prueba_reposo.txt` |
 
 **Watch a fight on your screen** without touching your pet: `Pixbeast_nueva.exe --pelea-sola brasa_3_dracoryx tormenta_3_truenox` (it writes the result and the memory to `pelea_sola.txt`).
 
-**Measuring memory:** in a separate folder (with `sprites\`, `mascota.ico` and a copy of `mascota.txt`), `Pixbeast_nueva.exe --medir 120` runs a nearly invisible copy for 120 s without clashing with yours, and closes by itself; measure its memory from outside (Task Manager or `Get-Process`). Options: `tierra` or `aire` (ground or air: runs one race after another), `tamanos` (changes size every 5 s and logs how the window ends up), `sin-recoger` (without the frequent garbage collection, for comparison) and `sin-bandeja` (without the tray icon).
+**Measuring memory:** in a separate folder (with `sprites\`, `mascota.ico` and a copy of `mascota.txt`), `Pixbeast_nueva.exe --medir 120` runs a nearly invisible copy for 120 s without clashing with yours, and closes by itself; measure its memory from outside (Task Manager or `Get-Process`). Options: `tierra` or `aire` (ground or air: runs one race after another), `tamanos` (changes size every 5 s and logs how the window ends up), `resortera` or `vuelo` (plays by itself, one game after another; the game windows are nearly invisible and don't catch clicks), `sin-recoger` (without the frequent garbage collection, for comparison) and `sin-bandeja` (without the tray icon).
 
 ### Tools
 
@@ -308,7 +343,7 @@ In `herramientas\` (each one explains its usage in its first lines):
 
 ### How memory stays low
 
-It collects recent .NET garbage every ~2 s (otherwise .NET lets it grow and the visible memory doubles), doesn't create new strings on every animation frame, releases sprite sheets it no longer needs at the end of fights and races, the tray icon uses the Windows API directly (without loading WinForms), it renders without the GPU, moves its windows in a single step and every 5 minutes returns unused pages to Windows. That's how it uses about 5 MB according to Task Manager; about 7–9 MB while it runs or flies on its own, and about 19 MB during a desktop fight.
+It collects recent .NET garbage every ~2 s (otherwise .NET lets it grow and the visible memory doubles), doesn't create new strings on every animation frame, releases sprite sheets it no longer needs at the end of fights and races, the tray icon uses the Windows API directly (without loading WinForms), it renders without the GPU, moves its windows in a single step and every 5 minutes returns unused pages to Windows. That's how it uses about 5 MB according to Task Manager; about 7–9 MB while it runs or flies on its own, about 10 MB in the Flight, about 14–16 MB in the Slingshot and about 19 MB during a desktop fight.
 
 ## Creating creatures
 

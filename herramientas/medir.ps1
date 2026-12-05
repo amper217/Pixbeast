@@ -3,12 +3,13 @@
 # Uso: powershell -ExecutionPolicy Bypass -File herramientas/medir.ps1 -Segundos 120 -Variantes A,B
 #   A normal | B sin-recoger | C con gcConcurrent=false | D sin-bandeja | E carrera en tierra | F en el aire
 #   G tierra sin-recoger | P una pelea entre dos salvajes (--pelea-sola; se ve en pantalla)
+#   R juega sola a la resortera | V vuela sola (las ventanas de los juegos van casi invisibles y no atrapan clics)
 # Las carpetas medir_X quedan junto a este script (no van a git). Usa una copia de tu mascota.txt.
 $Variantes = @($Variantes | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 $limite = (Get-Date).AddSeconds($Segundos + 120)
 $base = Split-Path $MyInvocation.MyCommand.Path
 $src = Split-Path $base   # la carpeta de Pixbeast
-$args_ = @{ A = @(); B = @('sin-recoger'); C = @(); D = @('sin-bandeja'); E = @('tierra'); F = @('aire'); G = @('tierra', 'sin-recoger'); P = @() }
+$args_ = @{ A = @(); B = @('sin-recoger'); C = @(); D = @('sin-bandeja'); E = @('tierra'); F = @('aire'); G = @('tierra', 'sin-recoger'); P = @(); R = @('resortera'); V = @('vuelo') }
 # Solo se aceptan las variantes de la lista: el nombre arma una carpeta que luego se borra, así que nada de '..' ni rutas.
 foreach ($v in $Variantes) {
     if (-not ($v -match '^[A-Za-z]$' -and $args_.ContainsKey($v))) { throw "Variante desconocida: '$v'. Usa una de: $(($args_.Keys | Sort-Object) -join ', ')" }

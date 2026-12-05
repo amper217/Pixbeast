@@ -71,8 +71,11 @@ CÓMO SE JUEGA
 -------------
 
 - Haz clic en la mascota para abrir su menú: comer, golosina, jugar,
-  dormir, batalla, duelo aéreo, carrera y colección. Para ponerle nombre,
-  haz clic en su nombre, arriba del menú.
+  dormir, batalla, duelo aéreo, los minijuegos (carrera, vuelo y
+  resortera) y colección. Para ponerle nombre, haz clic en su nombre,
+  arriba del menú.
+- Resortera: jala a tu mascota hacia atrás y suéltala para tirar las
+  dianas del castillo. Esc o clic derecho para salir.
 - Junto al reloj (en la flecha de la barra de tareas) está su ícono, con
   la figura de tu especie: abre su menú, la oculta, la apaga y abre
   Ajustes. En Ajustes cambias el estilo (HD, Suave o Pixel), el tamaño y
@@ -95,7 +98,7 @@ Todo queda en la carpeta de Pixbeast:
 - mascota.txt.bak   copias de respaldo cada 6 horas (también .bak2)
 - reserva\          las demás mascotas de tu equipo; en reserva\liberadas\
                     quedan las que liberaste, por si te arrepientes
-- ajustes.txt       tamaño, transparencia, récord de la carrera y opciones
+- ajustes.txt       tamaño, transparencia, récords de los minijuegos y opciones
 - log.txt           un registro de lo que pasa (sirve si algo falla)
 
 Si borras la carpeta, se pierde la partida. Para respaldarla, copia esos
