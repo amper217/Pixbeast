@@ -27,8 +27,8 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.21.0.0")]
-[assembly: AssemblyFileVersion("4.21.0.0")]
+[assembly: AssemblyVersion("4.21.1.0")]
+[assembly: AssemblyFileVersion("4.21.1.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -37,21 +37,25 @@ static class Arte
     public static double Dpi = 1;                 // píxeles físicos por DIP
     public static double Px(double fisicos) { return fisicos / Dpi; }
 
-    static readonly Dictionary<string, BitmapSource> hojas = new Dictionary<string, BitmapSource>();
+    // Cada hoja y cada recorte guardado anota cuándo se pidió por última vez (Environment.TickCount: no crea basura),
+    // para que Soltar() pueda tirar lo que lleva rato sin usarse.
+    sealed class Pieza { public readonly BitmapSource B; public int Uso; public Pieza(BitmapSource b) { B = b; Uso = Environment.TickCount; } }
+    static readonly Dictionary<string, Pieza> hojas = new Dictionary<string, Pieza>();
     // Recortes por hoja, con la clave en un número (x, y, ancho, alto, variante): buscarlos no crea basura.
-    static readonly Dictionary<string, Dictionary<long, BitmapSource>> recortes = new Dictionary<string, Dictionary<long, BitmapSource>>();
+    static readonly Dictionary<string, Dictionary<long, Pieza>> recortes = new Dictionary<string, Dictionary<long, Pieza>>();
 
     public static BitmapSource Hoja(string nombre) { return Hoja(nombre, false); }
     static BitmapSource Hoja(string nombre, bool hd)
     {
         BitmapSource b;
+        Pieza guardada;
         var cache = hd ? hojasHd : hojas;
-        if (cache.TryGetValue(nombre, out b)) return b;
+        if (cache.TryGetValue(nombre, out guardada)) { guardada.Uso = Environment.TickCount; return guardada.B; }
         // Hojas de los minijuegos: si Codex todavía no las hizo, el juego dibuja las suyas (mismo acomodo).
         Func<BitmapSource> generar;
         if (!hd && Generadas.TryGetValue(nombre, out generar) && !Tiene(nombre))
         {
-            b = generar(); b.Freeze(); cache[nombre] = b;
+            b = generar(); b.Freeze(); cache[nombre] = new Pieza(b);
             return b;
         }
         try
@@ -69,8 +73,34 @@ static class Arte
         }
         catch { b = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new int[1], 4); }
         b.Freeze();
-        cache[nombre] = b;
+        cache[nombre] = new Pieza(b);
         return b;
+    }
+
+    // Suelta las hojas y los recortes que nadie ha pedido en los últimos 'segundos'; si se vuelven a pedir, se
+    // recortan otra vez (un par de milisegundos). Hace falta en las peleas largas: en HD cada pose nueva guarda su
+    // cuadro (64 KB) y su hoja entera, y una pelea de dos minutos juntaba unos 20 MB de imágenes.
+    // Devuelve cuántas soltó.
+    public static int Soltar(int segundos)
+    {
+        int ahora = Environment.TickCount, limite = segundos * 1000;
+        int n = SoltarDe(hojas, ahora, limite) + SoltarDe(hojasHd, ahora, limite);
+        List<string> vacias = null;
+        foreach (var e in recortes)
+        {
+            n += SoltarDe(e.Value, ahora, limite);
+            if (e.Value.Count == 0) { if (vacias == null) vacias = new List<string>(); vacias.Add(e.Key); }
+        }
+        if (vacias != null) foreach (var k in vacias) recortes.Remove(k);
+        return n;
+    }
+    static int SoltarDe<T>(Dictionary<T, Pieza> d, int ahora, int limite)
+    {
+        List<T> viejas = null;
+        foreach (var e in d) if (unchecked(ahora - e.Value.Uso) > limite) { if (viejas == null) viejas = new List<T>(); viejas.Add(e.Key); }
+        if (viejas == null) return 0;
+        foreach (var k in viejas) d.Remove(k);
+        return viejas.Count;
     }
 
     // Estilo de dibujo: suave (por defecto) redondea las escaleras de píxeles (Scale2x dos veces = x4) y suaviza la orilla.
@@ -78,7 +108,7 @@ static class Arte
     public static bool Suave = true;
     // HD: las criaturas salen de sprites_hd\ (64x64 por cuadro, sacadas de los originales de Codex), redondeadas a 128x128.
     public static bool Hd = true;
-    static readonly Dictionary<string, BitmapSource> hojasHd = new Dictionary<string, BitmapSource>();
+    static readonly Dictionary<string, Pieza> hojasHd = new Dictionary<string, Pieza>();
     static readonly Dictionary<string, bool> existeHd = new Dictionary<string, bool>();
     static bool TieneHd(string nombre)
     {
@@ -144,10 +174,11 @@ static class Arte
         bool crudo = !Suave || (variante & Crudo) != 0;
         variante &= ~Crudo;
         long clave = (long)(uint)x | ((long)(uint)y << 16) | ((long)(uint)w << 32) | ((long)(uint)h << 42) | ((long)(uint)variante << 52) | (crudo ? 1L << 60 : 0);
-        Dictionary<long, BitmapSource> deHoja;
-        if (!recortes.TryGetValue(hoja, out deHoja)) recortes[hoja] = deHoja = new Dictionary<long, BitmapSource>();
+        Dictionary<long, Pieza> deHoja;
+        if (!recortes.TryGetValue(hoja, out deHoja)) recortes[hoja] = deHoja = new Dictionary<long, Pieza>();
         BitmapSource b;
-        if (deHoja.TryGetValue(clave, out b)) return b;
+        Pieza guardado;
+        if (deHoja.TryGetValue(clave, out guardado)) { guardado.Uso = Environment.TickCount; return guardado.B; }
         // En estilo HD las criaturas salen de sprites_hd (el doble de detalle): se recorta el doble y se redondea una vez.
         int k = !crudo && Hd && TieneHd(hoja) ? 2 : 1;
         var src = Hoja(hoja, k == 2);
@@ -168,7 +199,7 @@ static class Arte
         if (crudo) b = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
         else b = BitmapSource.Create(w * 4, h * 4, 384, 384, PixelFormats.Bgra32, null, Suavizar(px, w2, h2, k == 2 ? 1 : 2), w * 16);
         b.Freeze();
-        deHoja[clave] = b;
+        deHoja[clave] = new Pieza(b);
         return b;
     }
 
@@ -3146,6 +3177,8 @@ class Mascota : Window
             // Cambia el tamaño a media pelea (Gigante y luego Chica) para comprobar que se ajusta al momento.
             if (i == 300) { p.CambiarEscala(2.0); p.Bitacora.Add(string.Format("tic {0}: tamaño Gigante -> ventana luchador {1}x{2}", p.Tics, p.A.Width, p.A.Height)); }
             if (i == 600) { p.CambiarEscala(2 / 3.0); p.Bitacora.Add(string.Format("tic {0}: tamaño Chica -> ventana luchador {1:0}x{2:0}", p.Tics, p.A.Width, p.A.Height)); }
+            // Suelta las imágenes guardadas a media pelea (lo que hace sola cada ~6 s en una pelea larga): debe seguir igual.
+            if (i == 450) { int sueltas = Arte.Soltar(0); p.Bitacora.Add(string.Format("tic {0}: soltó {1} imágenes guardadas y sigue", p.Tics, sueltas)); if (sueltas == 0) Fallas++; }
             if (i % 12 == 6 && fotos.Count < 60) fotos.Add(new KeyValuePair<string, BitmapSource>("tic " + p.Tics, p.Foto(0.5, 640, 400)));
             if (i % 200 == 0) pico = Math.Max(pico, System.Diagnostics.Process.GetCurrentProcess().WorkingSet64);
         }
@@ -3162,7 +3195,7 @@ class Mascota : Window
         rtb.Render(grid);
         var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(rtb));
         using (var fs = File.Create(Path.Combine(Dir, "vista_pelea.png"))) enc.Save(fs);
-        if (!p.Terminada) Fallas++;
+        if (!p.Terminada || p.Bitacora.Contains("se interrumpió")) Fallas++;   // un error a media pelea la interrumpe
         p.Bitacora.Add(string.Format("terminada {0} en {1} tics ({2:0} s), pico de RAM {3} MB", p.Terminada, p.Tics, p.Tics * 0.06, pico / 1048576));
         // Vista previa del menú del ícono junto al reloj.
         var mb = new MenuBandeja(m);
@@ -4481,6 +4514,9 @@ class PeleaEscritorio
         {
             Tics++;
             if (Tics % 35 == 0) Win.RecogerBasura();   // cada ~2 s
+            // Cada ~6 s suelta los cuadros y hojas que llevan 8 s sin usarse; ya viejos, solo una recolección
+            // completa devuelve su memoria. Sin esto, una pelea larga juntaba unos 20 MB de imágenes.
+            if (Tics % 100 == 50 && Arte.Soltar(8) > 0) GC.Collect();
             if (--espera <= 0)
             {
                 if (!guion.MoveNext()) { Terminar(false); return; }

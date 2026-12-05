@@ -20,7 +20,7 @@ What makes it special:
 - **Minigames with high scores.** **Carrera** (Race) and **Vuelo** (Flight), each in its own window, and the **Resortera** (Slingshot), which pops up on the taskbar: you pull your pet back and launch it at targets and block castles.
 - **Turn-based battles.** 16 attacks and a set of up to 4 that you put together, with elemental advantage.
 - **Collection.** Raise several: up to 8 rest in the reserve, and an album keeps track of all 32 forms.
-- **Lightweight.** It uses about 5 MB of RAM according to Task Manager, and no CPU while you play games or watch a full-screen video (it hides by itself).
+- **Lightweight.** At rest it uses 5 to 9 MB of RAM according to Task Manager, and no CPU while you play games or watch a full-screen video (it hides by itself).
 
 ![Desktop fight between Solarion and Dracoryx: fire attacks, hits and a clash](docs/capturas/pelea.png)
 
@@ -328,7 +328,7 @@ Always run them in a **separate, empty folder**: copy `Pixbeast_nueva.exe`, `spr
 |---|---|---|
 | `Pixbeast_nueva.exe --prueba-equipo` | Reserve, new eggs, releasing and the tray icon | `prueba_equipo.txt` |
 | `Pixbeast_nueva.exe --prueba-datos` | Damaged or incomplete save games and their backups, a swap whose save fails, closing a battle or a race halfway, resizing mid-fight and interrupting a flight | `prueba_datos.txt` |
-| `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | A full desktop fight and the tray icon | `vista_pelea.png` (snapshots of the choreography), `vista_bandeja.png`, `vista_icono_bandeja.png` and `prueba_pelea.txt` |
+| `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | A full desktop fight (halfway through it drops its stored images and must carry on) and the tray icon | `vista_pelea.png` (snapshots of the choreography), `vista_bandeja.png`, `vista_icono_bandeja.png` and `prueba_pelea.txt` |
 | `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | The race on autopilot (and that without autopilot it crashes) | `vista_carrera.png` and `prueba_carrera.txt` |
 | `Pixbeast_nueva.exe --prueba-vuelo` | The flight on autopilot (50 columns, with moving columns, wind and lightning clouds), that without autopilot it crashes, that the lightning knocks it down, the mid-game high score banner, the effects, the high score, the reward and the scenery of 5 species | `vista_vuelo.png` and `prueba_vuelo.txt` |
 | `Pixbeast_nueva.exe --prueba-resortera` | That the castles of levels 1 to 40 stand still and fit, that an auto-aim wins all 18 levels, 432 varied shots with no overlapping pieces or pieces under the ground, the barrel chain reaction, the rolling boulder, the balloon target, the effects, a game from both sides, the high score and the reward | `vista_resortera.png`, `vista_resortera_grande.png`, `vista_resortera_grande2.png`, `vista_resortera_efectos.png` and `prueba_resortera.txt` |
@@ -349,7 +349,7 @@ In `herramientas\` (each one explains its usage in its first lines):
 
 ### How memory stays low
 
-It collects recent .NET garbage every ~2 s (otherwise .NET lets it grow and the visible memory doubles), doesn't create new strings on every animation frame, releases sprite sheets it no longer needs at the end of fights and races, the tray icon uses the Windows API directly (without loading WinForms), it renders without the GPU, moves its windows in a single step and every 5 minutes returns unused pages to Windows. That's how it uses about 5 MB according to Task Manager; about 7–9 MB while it runs or flies on its own, about 8 MB in the Flight, about 16 MB in the Slingshot and about 19 MB during a desktop fight.
+It collects recent .NET garbage every ~2 s (otherwise .NET lets it grow and the visible memory doubles), doesn't create new strings on every animation frame, releases sprite sheets it no longer needs at the end of fights and races (and, mid-fight, frames unused for 8 s), the tray icon uses the Windows API directly (without loading WinForms), it renders without the GPU, moves its windows in a single step and every 5 minutes returns unused pages to Windows. That's how it uses 5 to 9 MB at rest according to Task Manager; about 8–10 MB while it runs or flies on its own and in the Flight, about 17 MB in the Slingshot and 25 to 40 MB during a desktop fight, even one that lasts several minutes.
 
 ## Creating creatures
 

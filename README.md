@@ -18,7 +18,7 @@ Lo que la hace especial:
 - **Minijuegos con récord.** La **Carrera** y el **Vuelo**, cada uno en su ventana, y la **Resortera**, que sale sobre la barra de tareas: jalas a tu mascota hacia atrás y la lanzas contra dianas y castillos de bloques.
 - **Batallas por turnos.** 16 ataques y un set de hasta 4 que tú armas, con ventaja elemental.
 - **Colección.** Cría varias: hasta 8 descansan en la reserva, y un álbum guarda las 32 formas.
-- **Ligera.** Usa unos 5 MB de RAM según el Administrador de tareas, y nada de CPU mientras juegas o ves un video en pantalla completa (se esconde sola).
+- **Ligera.** En reposo usa de 5 a 9 MB de RAM según el Administrador de tareas, y nada de CPU mientras juegas o ves un video en pantalla completa (se esconde sola).
 
 ![Pelea en el escritorio entre Solarion y Dracoryx: ataques de fuego, golpes y choque](docs/capturas/pelea.png)
 
@@ -326,7 +326,7 @@ Córrelas siempre en una **carpeta aparte y vacía**: copia ahí `Pixbeast_nueva
 |---|---|---|
 | `Pixbeast_nueva.exe --prueba-equipo` | Reserva, huevos nuevos, liberar y el ícono de la bandeja | `prueba_equipo.txt` |
 | `Pixbeast_nueva.exe --prueba-datos` | Partidas dañadas o incompletas y sus respaldos, intercambio con fallo al guardar, cerrar una batalla o una carrera a medias, cambiar el tamaño en plena pelea e interrumpir un vuelo | `prueba_datos.txt` |
-| `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | Una pelea completa en el escritorio y el ícono de la bandeja | `vista_pelea.png` (fotos de la coreografía), `vista_bandeja.png`, `vista_icono_bandeja.png` y `prueba_pelea.txt` |
+| `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | Una pelea completa en el escritorio (a media pelea suelta las imágenes guardadas y debe seguir igual) y el ícono de la bandeja | `vista_pelea.png` (fotos de la coreografía), `vista_bandeja.png`, `vista_icono_bandeja.png` y `prueba_pelea.txt` |
 | `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | La carrera con piloto automático (y que sin piloto choque) | `vista_carrera.png` y `prueba_carrera.txt` |
 | `Pixbeast_nueva.exe --prueba-vuelo` | El vuelo con piloto automático (50 columnas, con columnas que se mueven, viento y nubes con rayo), que sin piloto choque, que el rayo tumbe, el aviso de récord a media partida, los efectos, el récord, el premio y los escenarios de 5 especies | `vista_vuelo.png` y `prueba_vuelo.txt` |
 | `Pixbeast_nueva.exe --prueba-resortera` | Que los castillos de los niveles 1 a 40 se queden quietos y quepan, que un apuntado automático gane los 18 niveles, 432 tiros variados sin piezas encimadas ni bajo el suelo, el barril en cadena, la roca que rueda, la diana con globo, los efectos, la partida desde los dos lados, el récord y el premio | `vista_resortera.png`, `vista_resortera_grande.png`, `vista_resortera_grande2.png`, `vista_resortera_efectos.png` y `prueba_resortera.txt` |
@@ -347,7 +347,7 @@ En `herramientas\` (cada una explica su uso en las primeras líneas):
 
 ### Cómo se mantiene baja la memoria
 
-Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la memoria visible se duplica), no crea textos nuevos en cada cuadro de animación, suelta las hojas de sprites que ya no usa al terminar peleas y carreras, el ícono de la bandeja usa la llamada directa de Windows (sin cargar WinForms), dibuja sin GPU, mueve sus ventanas en un solo paso y cada 5 minutos devuelve a Windows las páginas que no usa. Así usa unos 5 MB según el Administrador de tareas; unos 7–9 MB mientras corre o vuela sola, unos 8 MB en el Vuelo, unos 16 MB en la Resortera y unos 19 MB en una pelea en el escritorio.
+Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la memoria visible se duplica), no crea textos nuevos en cada cuadro de animación, suelta las hojas de sprites que ya no usa al terminar peleas y carreras (y, a media pelea, los cuadros que llevan 8 s sin usarse), el ícono de la bandeja usa la llamada directa de Windows (sin cargar WinForms), dibuja sin GPU, mueve sus ventanas en un solo paso y cada 5 minutos devuelve a Windows las páginas que no usa. Así usa de 5 a 9 MB en reposo según el Administrador de tareas; unos 8–10 MB mientras corre o vuela sola y en el Vuelo, unos 17 MB en la Resortera y de 25 a 40 MB en una pelea en el escritorio, aunque dure varios minutos.
 
 ## Crear criaturas
 
