@@ -5,13 +5,16 @@
 **Resortera.** Sobre la barra de tareas aparece una resortera, y del otro lado de la pantalla un castillo de bloques con dianas.
 
 - Jala a tu Pixbeast hacia atrás y suéltala. Unos puntitos te enseñan por dónde va a volar.
-- Bloques de cristal, madera y piedra. Lo que se queda sin apoyo se cae.
-- 3 tiros por nivel, 12 niveles hechos a mano y después niveles al azar.
+- Bloques de cristal, madera y piedra, **barriles** que revientan (a veces en cadena), **rocas** que ruedan y **dianas con globo** que suben y bajan. Lo que se queda sin apoyo se cae.
+- Cada golpe se nota: astillas, confeti y +500 en cada diana, explosiones, polvo, la escena tiembla y tu Pixbeast se marea.
+- 3 tiros por nivel, 18 niveles hechos a mano y después niveles al azar.
 - **Esc** o **clic derecho** para salir.
 
 **Vuelo.** Se abre en su propia ventana, como la Carrera.
 
 - **Espacio, ↑ o clic** para aletear entre columnas de roca. Las galletas dan puntos extra.
+- Se complica poco a poco: columnas que suben y bajan, ráfagas de viento y nubes de tormenta con rayo.
+- Bocanadas al aletear, chispas en las galletas, temblor y estrellitas al chocar, y un aviso de **¡NUEVO RÉCORD!** a media partida.
 - El escenario va con su elemento: volcán, playa, bosque o nubarrones con rayos.
 
 Igual que en la Carrera, jugar le sube el ánimo y le gasta energía y hambre.

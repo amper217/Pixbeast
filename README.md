@@ -189,10 +189,12 @@ Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carre
 
 Minijuego de aletear entre columnas, en su propia ventana como la Carrera. Se abre con **Vuelo** en su menú.
 
-![Cuatro partidas de Vuelo: Dracoryx en el volcán junto a una galleta, Abisaurio en la playa, Silvacorn en el bosque y Tempestad entre nubarrones](docs/capturas/vuelo.png)
+![Seis momentos del Vuelo: una nube de tormenta lanza su rayo, una ráfaga de viento con rayitas blancas, el aviso ¡NUEVO RÉCORD! junto a una galleta de +5, las estrellitas de mareo tras un choque, Abisaurio en la playa y Tempestad entre nubarrones](docs/capturas/vuelo.png)
 
 - **Espacio, ↑ o clic** para aletear; **Esc** para salir. Si chocas, **Espacio** para otra. La ventana se arrastra del título.
 - Pasa por el hueco entre las columnas de roca: cada columna da 1 punto, y la galleta que sale en algunos huecos da 5. El hueco se cierra poco a poco y todo va un poco más rápido.
+- **Se complica poco a poco.** Desde la columna 8 hay columnas que suben y bajan; desde la 14, ráfagas de viento (las rayitas blancas) que te empujan hacia arriba o hacia abajo; y desde la 20, a veces, una nube de tormenta. Por encima de la nube siempre se pasa; por debajo, su rayo te tumba. Antes de caer, la nube parpadea y marca por dónde va a caer.
+- Cada aleteo suelta bocanadas de aire, las galletas truenan en chispas con su +5 y, al chocar, hay destello, la ventana tiembla y le dan vueltas estrellitas. Si a media partida pasas tu récord, sale **¡NUEVO RÉCORD!** arriba.
 - El escenario va con su elemento: volcán (Fuego), playa (Agua), bosque (Planta) y nubarrones con rayos (Tormenta). De 8 pm a 7 am es de noche, con estrellas.
 - Desde el adulto aletea con sus cuadros de vuelo de las peleas; los bebés y niños usan sus cuadros de brinco y de ataque.
 - El récord se guarda en `ajustes.txt`. Al salir le sube el ánimo y le gasta energía y hambre según cuántas columnas pasó. Necesita lo mismo que la Carrera: estar despierta, sana y con 10 de energía.
@@ -201,17 +203,21 @@ Minijuego de aletear entre columnas, en su propia ventana como la Carrera. Se ab
 
 Sobre la barra de tareas aparece una resortera de madera junto a tu mascota, y del otro lado de la pantalla un castillo de bloques con dianas. Se abre con **Resortera** en su menú.
 
-![Resortera: Dracoryx junto a la resortera, los puntitos de la trayectoria y un castillo de piedra y cristal con tres dianas](docs/capturas/resortera.png)
+![Dos niveles de la Resortera, con Dracoryx junto a la resortera y los puntitos de la trayectoria: arriba, una roca sobre una torre de piedra, un barril y tres dianas; abajo, dos dianas con globo, un arco de piedra y una torre de cristal](docs/capturas/resortera.png)
 
 - **Jala a tu Pixbeast hacia atrás y suéltala.** Mientras la jalas, unos puntitos marcan por dónde va a volar. Después del tiro regresa sola a la resortera.
 - **Tira todas las dianas** para pasar de nivel. Hay 3 tiros por nivel: cada diana da 500 puntos, cada bloque roto 50 y cada tiro que sobra 1000.
 - Hay bloques de **cristal** (se rompen con cualquier golpe), de **madera** (aguantan un golpe mediano) y de **piedra** (solo un golpe muy fuerte). Un golpe que no alcanza a romper deja el bloque agrietado. Lo que se queda sin apoyo se cae, y una diana que cae de alto también cuenta.
-- 12 niveles hechos a mano y después niveles al azar, cada vez más grandes.
+- También hay **barriles** que revientan y tumban lo que tienen cerca (a veces en cadena), **rocas redondas** que ruedan y derriban lo que encuentran, y **dianas con globo** que suben y bajan en el aire: cualquier roce las tumba.
+- Cada golpe se nota: astillas del material, confeti y **+500** en cada diana, explosión y humo en el barril, polvo al caer y, con los golpes fuertes, la escena tiembla y tu mascota se queda mareada con estrellitas.
+- 18 niveles hechos a mano y después niveles al azar, cada vez más grandes y también con barriles, rocas y globos.
 - Si se te acaban los tiros, **Otra vez** repite el nivel con los puntos que llevabas al empezarlo.
 - Sale del lado donde está tu mascota: si está en la mitad derecha de la pantalla, todo va al revés.
 - Todo crece con el tamaño de tu mascota, igual que las carreras solas.
 - **Esc**, **clic derecho** sobre cualquier parte del juego o **Salir** en el marcador lo terminan. También termina si escondes a tu mascota, le cambias el tamaño o abres un juego a pantalla completa.
 - Al terminar le sube el ánimo y le gasta energía y hambre según cuántos tiros hizo. El récord se guarda en `ajustes.txt`. Necesita lo mismo que la Carrera, y no se cruza con las peleas ni con las carreras solas.
+
+![Los efectos de la Resortera: astillas de madera y de cristal con su +50, confeti y +500 de una diana, la explosión de un barril, polvo y tu mascota mareada con estrellitas](docs/capturas/resortera_efectos.png)
 
 <img src="docs/capturas/resortera_marcador.png" alt="El marcador de la resortera, arriba de la pantalla: nivel, tiros, récord, puntos y el botón Salir" width="334">
 
@@ -322,8 +328,8 @@ Córrelas siempre en una **carpeta aparte y vacía**: copia ahí `Pixbeast_nueva
 | `Pixbeast_nueva.exe --prueba-datos` | Partidas dañadas o incompletas y sus respaldos, intercambio con fallo al guardar, cerrar una batalla o una carrera a medias, cambiar el tamaño en plena pelea e interrumpir un vuelo | `prueba_datos.txt` |
 | `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | Una pelea completa en el escritorio y el ícono de la bandeja | `vista_pelea.png` (fotos de la coreografía), `vista_bandeja.png`, `vista_icono_bandeja.png` y `prueba_pelea.txt` |
 | `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | La carrera con piloto automático (y que sin piloto choque) | `vista_carrera.png` y `prueba_carrera.txt` |
-| `Pixbeast_nueva.exe --prueba-vuelo` | El vuelo con piloto automático (50 columnas), que sin piloto choque, el récord, el premio y los escenarios de 5 especies | `vista_vuelo.png` y `prueba_vuelo.txt` |
-| `Pixbeast_nueva.exe --prueba-resortera` | Que los castillos de los niveles 1 a 40 se queden quietos y quepan, que un apuntado automático gane los 12 niveles, 288 tiros variados sin piezas encimadas ni bajo el suelo, la partida desde los dos lados, el récord y el premio | `vista_resortera.png`, `vista_resortera_grande.png` y `prueba_resortera.txt` |
+| `Pixbeast_nueva.exe --prueba-vuelo` | El vuelo con piloto automático (50 columnas, con columnas que se mueven, viento y nubes con rayo), que sin piloto choque, que el rayo tumbe, el aviso de récord a media partida, los efectos, el récord, el premio y los escenarios de 5 especies | `vista_vuelo.png` y `prueba_vuelo.txt` |
+| `Pixbeast_nueva.exe --prueba-resortera` | Que los castillos de los niveles 1 a 40 se queden quietos y quepan, que un apuntado automático gane los 18 niveles, 432 tiros variados sin piezas encimadas ni bajo el suelo, el barril en cadena, la roca que rueda, la diana con globo, los efectos, la partida desde los dos lados, el récord y el premio | `vista_resortera.png`, `vista_resortera_grande.png`, `vista_resortera_grande2.png`, `vista_resortera_efectos.png` y `prueba_resortera.txt` |
 | `Pixbeast_nueva.exe --prueba-muelle` | Las carreras solas de 6 especies, en tierra y en el aire, en Grande y Gigante con la escala de Windows al 125 % | `vista_muelle.png` y `prueba_muelle.txt` (los choques deben ser 0) |
 | `Pixbeast_nueva.exe --prueba-reposo` | Cada animación de reposo | `vista_reposo.png` y `prueba_reposo.txt` |
 
@@ -341,7 +347,7 @@ En `herramientas\` (cada una explica su uso en las primeras líneas):
 
 ### Cómo se mantiene baja la memoria
 
-Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la memoria visible se duplica), no crea textos nuevos en cada cuadro de animación, suelta las hojas de sprites que ya no usa al terminar peleas y carreras, el ícono de la bandeja usa la llamada directa de Windows (sin cargar WinForms), dibuja sin GPU, mueve sus ventanas en un solo paso y cada 5 minutos devuelve a Windows las páginas que no usa. Así usa unos 5 MB según el Administrador de tareas; unos 7–9 MB mientras corre o vuela sola, unos 10 MB en el Vuelo, unos 14–16 MB en la Resortera y unos 19 MB en una pelea en el escritorio.
+Recoge la basura reciente de .NET cada ~2 s (si no, .NET la deja crecer y la memoria visible se duplica), no crea textos nuevos en cada cuadro de animación, suelta las hojas de sprites que ya no usa al terminar peleas y carreras, el ícono de la bandeja usa la llamada directa de Windows (sin cargar WinForms), dibuja sin GPU, mueve sus ventanas en un solo paso y cada 5 minutos devuelve a Windows las páginas que no usa. Así usa unos 5 MB según el Administrador de tareas; unos 7–9 MB mientras corre o vuela sola, unos 8 MB en el Vuelo, unos 16 MB en la Resortera y unos 19 MB en una pelea en el escritorio.
 
 ## Crear criaturas
 

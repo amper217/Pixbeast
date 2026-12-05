@@ -191,10 +191,12 @@ A minigame like Chrome's offline dinosaur game, starring your pet. Open it with 
 
 A flap-between-the-columns minigame, in its own window like the Race. Open it with **Vuelo** from its menu.
 
-![Four Flight games: Dracoryx at the volcano next to a cookie, Abisaurio at the beach, Silvacorn in the forest and Tempestad among storm clouds](docs/capturas/vuelo.png)
+![Six Flight moments: a storm cloud strikes with lightning, a gust of wind with white streaks, the ¡NUEVO RÉCORD! (new high score) banner next to a +5 cookie, the dizzy stars after a crash, Abisaurio at the beach and Tempestad among storm clouds](docs/capturas/vuelo.png)
 
 - **Space, ↑ or click** to flap; **Esc** to quit. If you crash, **Space** for another round. Drag the window by its title.
 - Fly through the gap between the rock columns: each column is worth 1 point, and the cookie that shows up in some gaps is worth 5. The gap slowly closes and everything gets a little faster.
+- **It gets trickier bit by bit.** From column 8 on, some columns move up and down; from column 14, gusts of wind (the white streaks) push you up or down; and from column 20, sometimes, a storm cloud. Above the cloud you can always pass; below it, its lightning knocks you down. Before it strikes, the cloud flickers and marks where the bolt will fall.
+- Every flap puffs out a little air, cookies burst into sparks with their +5, and when you crash there is a flash, the window shakes and dizzy stars spin around its head. If you beat your high score mid-game, **¡NUEVO RÉCORD!** (new high score) shows up at the top.
 - The scenery matches its element: volcano (Fire), beach (Water), forest (Plant) and storm clouds with lightning (Storm). From 8 pm to 7 am it's night, with stars.
 - From the adult stage on it flaps with its flying frames from the fights; babies and children use their jumping and attack frames.
 - The high score is saved in `ajustes.txt`. When you quit, its mood goes up and it uses energy and food depending on how many columns it passed. It needs the same as the Race: awake, healthy and 10 energy.
@@ -203,17 +205,21 @@ A flap-between-the-columns minigame, in its own window like the Race. Open it wi
 
 A wooden slingshot pops up on the taskbar next to your pet, and on the other side of the screen a block castle with targets. Open it with **Resortera** from its menu.
 
-![Slingshot: Dracoryx next to the slingshot, the dotted trajectory and a stone and crystal castle with three targets](docs/capturas/resortera.png)
+![Two Slingshot levels, with Dracoryx next to the slingshot and the dotted trajectory: on top, a boulder on a stone tower, a barrel and three targets; below, two targets with balloons, a stone arch and a crystal tower](docs/capturas/resortera.png)
 
 - **Pull your Pixbeast back and let go.** While you pull, a few dots show where it will fly. After the shot it walks back to the slingshot by itself.
 - **Knock down every target** to clear the level. You get 3 shots per level: each target is worth 500 points, each broken block 50 and each shot left over 1000.
 - There are **crystal** blocks (they break with any hit), **wood** (they take a medium hit) and **stone** (only a very hard hit). A hit that isn't enough to break a block leaves it cracked. Whatever loses its support falls, and a target that falls from high up counts too.
-- 12 hand-made levels and then random ones, getting bigger and bigger.
+- There are also **barrels** that burst and knock down whatever is near them (sometimes in a chain), **round boulders** that roll and topple whatever they meet, and **targets with balloons** that bob up and down in the air: any touch brings them down.
+- Every hit shows: splinters of the material, confetti and **+500** on each target, an explosion and smoke from the barrel, dust when things land and, with hard hits, the scene shakes and your pet gets dizzy with stars.
+- 18 hand-made levels and then random ones, getting bigger and bigger and also with barrels, boulders and balloons.
 - If you run out of shots, **Otra vez** (Again) replays the level with the points you had when you started it.
 - It appears on the side where your pet is: if it's on the right half of the screen, everything is mirrored.
 - Everything grows with your pet's size, just like the solo races.
 - **Esc**, **right-click** on any part of the game or **Salir** (Quit) on the scoreboard ends it. It also ends if you hide your pet, change its size or open a full-screen game.
 - When it ends, its mood goes up and it uses energy and food depending on how many shots it took. The high score is saved in `ajustes.txt`. It needs the same as the Race, and it never overlaps with fights or solo races.
+
+![The Slingshot effects: wood and crystal splinters with their +50, confetti and +500 from a target, a barrel explosion, dust and your pet dizzy with stars](docs/capturas/resortera_efectos.png)
 
 <img src="docs/capturas/resortera_marcador.png" alt="The slingshot scoreboard at the top of the screen: level, shots, high score, points and the Quit button" width="334">
 
@@ -324,8 +330,8 @@ Always run them in a **separate, empty folder**: copy `Pixbeast_nueva.exe`, `spr
 | `Pixbeast_nueva.exe --prueba-datos` | Damaged or incomplete save games and their backups, a swap whose save fails, closing a battle or a race halfway, resizing mid-fight and interrupting a flight | `prueba_datos.txt` |
 | `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | A full desktop fight and the tray icon | `vista_pelea.png` (snapshots of the choreography), `vista_bandeja.png`, `vista_icono_bandeja.png` and `prueba_pelea.txt` |
 | `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | The race on autopilot (and that without autopilot it crashes) | `vista_carrera.png` and `prueba_carrera.txt` |
-| `Pixbeast_nueva.exe --prueba-vuelo` | The flight on autopilot (50 columns), that without autopilot it crashes, the high score, the reward and the scenery of 5 species | `vista_vuelo.png` and `prueba_vuelo.txt` |
-| `Pixbeast_nueva.exe --prueba-resortera` | That the castles of levels 1 to 40 stand still and fit, that an auto-aim wins all 12 levels, 288 varied shots with no overlapping pieces or pieces under the ground, a game from both sides, the high score and the reward | `vista_resortera.png`, `vista_resortera_grande.png` and `prueba_resortera.txt` |
+| `Pixbeast_nueva.exe --prueba-vuelo` | The flight on autopilot (50 columns, with moving columns, wind and lightning clouds), that without autopilot it crashes, that the lightning knocks it down, the mid-game high score banner, the effects, the high score, the reward and the scenery of 5 species | `vista_vuelo.png` and `prueba_vuelo.txt` |
+| `Pixbeast_nueva.exe --prueba-resortera` | That the castles of levels 1 to 40 stand still and fit, that an auto-aim wins all 18 levels, 432 varied shots with no overlapping pieces or pieces under the ground, the barrel chain reaction, the rolling boulder, the balloon target, the effects, a game from both sides, the high score and the reward | `vista_resortera.png`, `vista_resortera_grande.png`, `vista_resortera_grande2.png`, `vista_resortera_efectos.png` and `prueba_resortera.txt` |
 | `Pixbeast_nueva.exe --prueba-muelle` | The solo races of 6 species, on the ground and in the air, at Grande and Gigante with Windows scaling at 125 % | `vista_muelle.png` and `prueba_muelle.txt` (crashes must be 0) |
 | `Pixbeast_nueva.exe --prueba-reposo` | Every idle animation | `vista_reposo.png` and `prueba_reposo.txt` |
 
@@ -343,7 +349,7 @@ In `herramientas\` (each one explains its usage in its first lines):
 
 ### How memory stays low
 
-It collects recent .NET garbage every ~2 s (otherwise .NET lets it grow and the visible memory doubles), doesn't create new strings on every animation frame, releases sprite sheets it no longer needs at the end of fights and races, the tray icon uses the Windows API directly (without loading WinForms), it renders without the GPU, moves its windows in a single step and every 5 minutes returns unused pages to Windows. That's how it uses about 5 MB according to Task Manager; about 7–9 MB while it runs or flies on its own, about 10 MB in the Flight, about 14–16 MB in the Slingshot and about 19 MB during a desktop fight.
+It collects recent .NET garbage every ~2 s (otherwise .NET lets it grow and the visible memory doubles), doesn't create new strings on every animation frame, releases sprite sheets it no longer needs at the end of fights and races, the tray icon uses the Windows API directly (without loading WinForms), it renders without the GPU, moves its windows in a single step and every 5 minutes returns unused pages to Windows. That's how it uses about 5 MB according to Task Manager; about 7–9 MB while it runs or flies on its own, about 8 MB in the Flight, about 16 MB in the Slingshot and about 19 MB during a desktop fight.
 
 ## Creating creatures
 

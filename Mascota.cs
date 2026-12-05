@@ -175,7 +175,7 @@ static class Arte
     // Hojas que el juego sabe dibujar solo (ver ArteJuegos): nombre -> cómo dibujarla.
     public static readonly Dictionary<string, Func<BitmapSource>> Generadas = new Dictionary<string, Func<BitmapSource>>
     {
-        { "resortera", ArteJuegos.Resortera }, { "vuelo", ArteJuegos.Vuelo }
+        { "resortera", ArteJuegos.Resortera }, { "resortera2", ArteJuegos.Resortera2 }, { "vuelo", ArteJuegos.Vuelo }
     };
 
     // Píxeles armados por el juego (un bloque, una columna): se dibujan con el estilo actual, igual que un recorte.
@@ -2757,15 +2757,25 @@ class Mascota : Window
         var root = (FrameworkElement)v.Content; v.Content = null;
         v.Paso(); fotos.Add(FotoDe(root));
         v.Tocar();
-        int i = 0;
-        for (; i < 9000 && v.Muertes == 0 && v.Pasadas < 60; i++) { v.Paso(); if (i % 450 == 200 && fotos.Count < 7) fotos.Add(FotoDe(root)); }
+        int i = 0, maxElementos = 0, ticsRayo = 0, ticsViento = 0;
+        for (; i < 9000 && v.Muertes == 0 && v.Pasadas < 60; i++)
+        {
+            v.Paso(); maxElementos = Math.Max(maxElementos, v.Elementos);
+            if (i % 500 == 200 && fotos.Count < 5) fotos.Add(FotoDe(root));
+            // El rayo, ya sin el destello de cuando cae, y una ráfaga con su mascota adentro.
+            if (ticsRayo < 3 && v.RayoVisible && ++ticsRayo == 3) fotos.Add(FotoDe(root));
+            if (ticsViento < 8 && v.EnViento && ++ticsViento == 8) fotos.Add(FotoDe(root));
+        }
         ok(v.Pasadas >= 50, string.Format("con piloto pasa {0} columnas en {1} tics sin caer ({2} galletas, {3} caídas{4})", v.Pasadas, i, v.Galletas, v.Muertes, v.Muertes > 0 ? ": " + v.UltimoChoque : ""));
+        ok(v.Moviles > 0 && v.Vientos > 0 && v.Nubes > 0 && v.Rayos > 0, string.Format("desde la columna 8 hay columnas que suben y bajan ({0}), desde la 14 ráfagas de viento ({1}) y desde la 20 nubes ({2}) con rayos ({3})", v.Moviles, v.Vientos, v.Nubes, v.Rayos));
+        ok(v.Bocanadas > 50 && v.Chispazos == v.Galletas && maxElementos < 75, string.Format("cada aleteo suelta bocanadas ({0}), cada galleta chispas y +5 ({1} de {2}), y las piezas no se acumulan (máx. {3})", v.Bocanadas, v.Chispazos, v.Galletas, maxElementos));
         // Sin aletear se cae al suelo.
         v.Auto = false; v.Empezar();
         int antes = v.Muertes, tic = 0;
         for (; tic < 400 && v.Muertes == antes; tic++) v.Paso();
         ok(v.Muertes > antes && tic < 60, "sin aletear se cae al suelo (tic " + tic + ")");
         for (int k = 0; k < 15; k++) v.Paso();
+        ok(v.EstrellasVisibles && v.Polvos > 0, "al chocar le dan vueltas estrellitas y levanta polvo al llegar al suelo");
         fotos.Add(FotoDe(root));
         // Aleteando sin parar no se sale por arriba: choca con la primera columna.
         v.Empezar();
@@ -2773,6 +2783,18 @@ class Mascota : Window
         for (tic = 0; tic < 600 && v.Muertes == antes; tic++) { if (tic % 5 == 0) v.Tocar(); v.Paso(); }
         ok(v.Muertes > antes && v.Pasadas == pasadas && tic > 60, "aleteando sin parar choca con la primera columna (tic " + tic + ")");
         fotos.Add(FotoDe(root));
+        // Si cae el rayo mientras pasas por debajo de la nube, te tumba.
+        v.Auto = false; v.Empezar(); v.NubeDePrueba(); v.RayoFijo = true;
+        antes = v.Muertes;
+        for (tic = 0; tic < 200 && v.Muertes == antes; tic++) { if (tic % 9 == 0) v.Tocar(); v.Paso(); }
+        ok(v.Muertes > antes && v.UltimoChoque.StartsWith("rayo"), "si cae el rayo mientras pasas debajo de la nube, te tumba (" + v.UltimoChoque + ")");
+        v.RayoFijo = false;
+        // A media partida, al pasar tu récord sale el aviso, una sola vez.
+        Ajustes.RecordVuelo = 4; v.Auto = true; v.Empezar(); v.Tocar();
+        int avisos = v.AvisosRecord; bool visto = false;
+        for (tic = 0; tic < 3000 && v.Puntos <= 9 && v.EnJuego; tic++) { v.Paso(); if (v.BannerVisible && !visto) { visto = true; fotos.Add(FotoDe(root)); } }
+        ok(v.AvisosRecord == avisos + 1 && visto, string.Format("al pasar tu récord a media partida sale «¡NUEVO RÉCORD!» una vez ({0} puntos)", v.Puntos));
+        v.Contar();
         // Salir a medio vuelo cuenta el intento y el récord.
         Ajustes.RecordVuelo = 0; v.Auto = true; v.Empezar(); v.Tocar();
         for (tic = 0; tic < 1200; tic++) v.Paso();
@@ -2829,7 +2851,9 @@ class Mascota : Window
                 bool quieto = w.Puntos == 0, cabe = true, encima = false;
                 foreach (var p in w.Piezas)
                 {
-                    if (p.Suelta || p.Rota || p.Caida || Math.Abs(p.X - p.XInicial) > 0.01 || Math.Abs(p.Y - p.YInicial) > 0.01) quieto = false;
+                    // La diana con globo sí se mueve (sube y baja), pero no se cae ni baja hasta el suelo.
+                    if (p.Suelta || p.Rota || p.Caida || Math.Abs(p.X - p.XInicial) > 0.01 || (!p.Vuela && Math.Abs(p.Y - p.YInicial) > 0.01)) quieto = false;
+                    if (p.Vuela && (p.B > -8 || Math.Abs(p.Y - p.YInicial) > p.Amp + 0.01)) quieto = false;
                     if (p.L < w.HondaX + 60 || p.R > ancho - 4) cabe = false;
                     foreach (var q in w.Piezas) if (q != p && Math.Min(p.R, q.R) - Math.Max(p.L, q.L) > 0.5 && Math.Min(p.B, q.B) - Math.Max(p.T, q.T) > 0.5) encima = true;
                 }
@@ -2837,12 +2861,14 @@ class Mascota : Window
             }
         ok(malos == 0, "los niveles 1 a 40 se quedan quietos sin tirarles, sin piezas encimadas, y caben a 640 y a 420 de ancho");
 
-        // 2. El apuntado automático gana los 12 niveles hechos a mano con 3 tiros o menos.
+        // 2. El apuntado automático gana los niveles hechos a mano con 3 tiros o menos.
+        int hechos = MundoR.NivelesHechos;
+        var conFoto = new HashSet<int> { 1, 3, 5, 7, 10, 13, 16, hechos };
         int ganados = 0, totalTiros = 0, rarezas = 0;
-        for (int n = 1; n <= 12; n++)
+        for (int n = 1; n <= hechos; n++)
         {
             var w = MundoR.Nivel(n, 640, 340);
-            fotos.Add(new KeyValuePair<string, BitmapSource>("nivel " + n, Resortera.Foto(w, m.D.Id, w.HondaX, w.HondaY, 0, 1, 130, 0, 0)));
+            if (conFoto.Contains(n)) fotos.Add(new KeyValuePair<string, BitmapSource>("nivel " + n, Resortera.Foto(w, m.D.Id, w.HondaX, w.HondaY, 0, 1, 130, 0, 0)));
             int tiros = 0;
             while (w.DianasEnPie > 0 && tiros < 3)
             {
@@ -2860,7 +2886,7 @@ class Mascota : Window
                 if (k >= 900)
                 {
                     mal = (mal != null ? mal + "; " : "") + "no se calmó en 900 tics (mascota " + (w.Volando ? "volando" : "quieta") + ")";
-                    foreach (var p in w.Piezas) if (p.Suelta && !p.Rota && !p.Fuera) mal += string.Format("; suelta {0}{1} en ({2:0.0},{3:0.0}) v ({4:0.00},{5:0.00}) giro {6}", "MPCD"[p.Mat], "ctpd"[p.Forma], p.X, p.Y, p.Vx, p.Vy, p.Giro);
+                    foreach (var p in w.Piezas) if (p.Suelta && !p.Rota && !p.Fuera) mal += string.Format("; suelta {0}{1} en ({2:0.0},{3:0.0}) v ({4:0.00},{5:0.00}) giro {6}", "MPCDBR"[p.Mat], "ctpdbr"[p.Forma], p.X, p.Y, p.Vx, p.Vy, p.Giro);
                 }
                 if (mal != null) { rarezas++; r.Add(string.Format("       nivel {0}, tiro {1}: {2}", n, tiros, mal)); }
                 w.MX = w.HondaX; w.MY = w.HondaY; w.MVx = w.MVy = 0;
@@ -2868,23 +2894,24 @@ class Mascota : Window
             totalTiros += tiros;
             bool gano = w.DianasEnPie == 0;
             if (gano) ganados++;
-            r.Add(string.Format("       nivel {0}: {1} con {2} tiro(s), {3} puntos", n, gano ? "ganado" : "NO ganado", tiros, w.Puntos));
-            fotos.Add(new KeyValuePair<string, BitmapSource>("nivel " + n + (gano ? " ganado" : " sin ganar"), Resortera.Foto(w, m.D.Id, w.HondaX, w.HondaY, 0, 1, 130, 0, 0)));
+            r.Add(string.Format("       nivel {0}: {1} con {2} tiro(s), {3} puntos{4}", n, gano ? "ganado" : "NO ganado", tiros, w.Puntos, w.Explosiones > 0 ? ", " + w.Explosiones + " explosión(es)" : ""));
+            if (conFoto.Contains(n)) fotos.Add(new KeyValuePair<string, BitmapSource>("nivel " + n + (gano ? " ganado" : " sin ganar"), Resortera.Foto(w, m.D.Id, w.HondaX, w.HondaY, 0, 1, 130, 0, 0)));
         }
-        ok(ganados == 12, string.Format("el apuntado automático gana {0} de 12 niveles ({1} tiros en total)", ganados, totalTiros));
-        // Una foto al tamaño Normal (3 píxeles de pantalla por píxel), para revisar el dibujo de cerca.
+        ok(ganados == hechos, string.Format("el apuntado automático gana {0} de {1} niveles ({2} tiros en total)", ganados, hechos, totalTiros));
+        // Fotos al tamaño Normal (3 píxeles de pantalla por píxel), para revisar el dibujo de cerca.
+        foreach (var nf in new[] { new KeyValuePair<int, string>(13, "vista_resortera_grande.png"), new KeyValuePair<int, string>(16, "vista_resortera_grande2.png") })
         {
-            var w = MundoR.Nivel(12, 640, 340);
+            var w = MundoR.Nivel(nf.Key, 640, 340);
             double jx, jy; MundoR.MejorTiro(w, out jx, out jy);
             var grande = Resortera.Foto(w, m.D.Id, w.HondaX + jx, w.HondaY + jy, 4, 3, 150, jx, jy);
             var enc0 = new PngBitmapEncoder(); enc0.Frames.Add(BitmapFrame.Create(grande));
-            using (var fs = File.Create(Path.Combine(Dir, "vista_resortera_grande.png"))) enc0.Save(fs);
+            using (var fs = File.Create(Path.Combine(Dir, nf.Value))) enc0.Save(fs);
         }
         ok(rarezas == 0, "después de cada tiro nada queda bajo el suelo, encimado o con números raros, y todo se calma");
 
         // 2b. Tiros de todo tipo (como los de una persona, no los perfectos): después de cada uno todo sigue en orden.
         int probados = 0, malos2 = 0;
-        for (int n = 1; n <= 12; n++)
+        for (int n = 1; n <= hechos; n++)
             for (double ang = 5; ang <= 75; ang += 10)
                 foreach (double f in new[] { 0.45, 0.7, 1.0 })
                 {
@@ -2898,11 +2925,46 @@ class Mascota : Window
                     if (k >= 900) mal = (mal ?? "") + " no se calmó";
                     if (mal != null) { malos2++; if (malos2 <= 6) r.Add(string.Format("       nivel {0}, {1}° al {2:0}%: {3}", n, ang, f * 100, mal)); }
                 }
-        ok(malos2 == 0, string.Format("{0} tiros variados en los 12 niveles: {1} dejaron algo fuera de orden", probados, malos2));
+        ok(malos2 == 0, string.Format("{0} tiros variados en los {1} niveles: {2} dejaron algo fuera de orden", probados, hechos, malos2));
 
-        // 3. Niveles al azar (13 en adelante): el apuntado automático tira al menos una diana en cada uno.
-        int conDiana = 0;
-        for (int n = 13; n <= 24; n++)
+        // 2c. Las piezas nuevas, una por una.
+        {
+            var romper = typeof(MundoR).GetMethod("Romper", BindingFlags.NonPublic | BindingFlags.Instance);
+            // Dos barriles juntos: uno revienta al otro y entre los dos tiran la diana.
+            var w = MundoR.DeTexto("B0,0 B3,0 D6,0 Pc9,0", 640, 340);
+            romper.Invoke(w, new object[] { w.Piezas[0] });
+            bool explota = false, diana = false;
+            foreach (var ev in w.Eventos) { if (ev.Tipo == MundoR.EExplota) explota = true; if (ev.Tipo == MundoR.EDiana && ev.Puntos == 500) diana = true; }
+            int k = 0; for (; k < 900 && !w.Quieto; k++) w.Tic();
+            string mal = Sanidad(w);
+            ok(w.Explosiones == 2 && w.DianasEnPie == 0 && explota && diana && mal == null && k < 900, string.Format("el barril revienta en cadena y tira la diana ({0} explosiones, {1} dianas en pie, {2} tics{3})", w.Explosiones, w.DianasEnPie, k, mal != null ? ", " + mal : ""));
+            fotos.Add(new KeyValuePair<string, BitmapSource>("barriles", Resortera.Foto(MundoR.DeTexto("B0,0 B3,0 D6,0 Pc9,0", 640, 340), m.D.Id, w.HondaX, w.HondaY, 0, 1, 130, 0, 0)));
+            // La roca, empujada, rueda, gira y tumba la diana que está lejos.
+            w = MundoR.DeTexto("R0,0 D10,0", 640, 340);
+            var roca = w.Piezas[0]; double x0 = roca.X;
+            roca.Suelta = true; roca.Vx = 3.5;
+            bool giro = false;
+            for (k = 0; k < 900 && (!w.Quieto || k < 5); k++) { w.Tic(); if (roca.Giro != 0) giro = true; }
+            mal = Sanidad(w);
+            ok(roca.X - x0 > 60 && giro && !roca.Rota && w.DianasEnPie == 0 && mal == null, string.Format("la roca rueda {0:0} px girando y tumba la diana{1}", roca.X - x0, mal != null ? " (" + mal + ")" : ""));
+            // La diana con globo sube y baja; lo que le cae encima la tumba, revienta el globo y queda en el suelo.
+            w = MundoR.DeTexto("G2,8", 640, 340);
+            var globo = w.Piezas[0]; double yMin = globo.Y, yMax = globo.Y;
+            for (k = 0; k < 170; k++) { w.Tic(); yMin = Math.Min(yMin, globo.Y); yMax = Math.Max(yMax, globo.Y); }
+            bool vuela = !globo.Caida && yMax - yMin > 20 && yMax - yMin <= 2 * globo.Amp + 1;
+            w = MundoR.DeTexto("G2,8 Mc2,15", 640, 340); globo = w.Piezas[0];
+            for (k = 0; k < 900 && (!w.Quieto || k < 5); k++) w.Tic();
+            bool reventado = false; foreach (var ev in w.Eventos) if (ev.Tipo == MundoR.EGlobo) reventado = true;
+            ok(vuela && globo.Caida && !globo.Vuela && globo.B > -1 && reventado, string.Format("la diana con globo sube y baja {0:0} px, y lo que le cae encima la tumba", yMax - yMin));
+            // Las copias del apuntado automático no anotan lo que pasa (no gastan memoria en eso).
+            var c = MundoR.Nivel(3, 640, 340).Copia();
+            romper.Invoke(c, new object[] { c.Piezas[3] });
+            ok(c.Eventos.Count == 0 && c.Explosiones == 1, "las copias del apuntado automático no anotan efectos");
+        }
+
+        // 3. Niveles al azar (después de los hechos a mano): el apuntado automático tira al menos una diana en cada uno.
+        int conDiana = 0, primero = hechos + 1, ultimo = hechos + 12;
+        for (int n = primero; n <= ultimo; n++)
         {
             var w = MundoR.Nivel(n, 640, 340);
             int antes = w.DianasEnPie;
@@ -2913,21 +2975,35 @@ class Mascota : Window
                 w.MX = w.HondaX; w.MY = w.HondaY; w.MVx = w.MVy = 0;
             }
             if (w.DianasEnPie < antes) conDiana++;
-            if (n == 13 || n == 20) fotos.Add(new KeyValuePair<string, BitmapSource>("nivel " + n + " (al azar)", Resortera.Foto(w, m.D.Id, w.HondaX, w.HondaY, 0, 1, 130, 0, 0)));
+            if (n == primero || n == primero + 7) fotos.Add(new KeyValuePair<string, BitmapSource>("nivel " + n + " (al azar)", Resortera.Foto(w, m.D.Id, w.HondaX, w.HondaY, 0, 1, 130, 0, 0)));
         }
-        ok(conDiana == 12, string.Format("en los niveles al azar 13 a 24 tira dianas en {0} de 12", conDiana));
+        ok(conDiana == 12, string.Format("en los niveles al azar {0} a {1} tira dianas en {2} de 12", primero, ultimo, conDiana));
 
-        // 4. La vista de verdad (ventanas sin mostrar) juega sola de los dos lados de la pantalla.
+        // 4. La vista de verdad (ventanas sin mostrar) juega sola de los dos lados de la pantalla, hasta pasar
+        //    los niveles del barril, la roca y el globo, con sus efectos.
         var wa = SystemParameters.WorkArea;
         Ajustes.RecordResortera = 0;
         foreach (double cx in new[] { wa.Left + 120, wa.Right - 120 })
         {
             var juego = new Resortera(m, cx, wa.Bottom - 40, true, true);
-            int k = 0;
-            for (; k < 9000 && !juego.Terminada && juego.NivelesGanados < 2; k++) juego.Tic();
-            bool bien = !juego.Terminada && juego.NivelesGanados >= 2;
+            int k = 0, pendientes = 0;
+            for (; k < 30000 && !juego.Terminada && juego.NivelesGanados < 7; k++) { juego.Tic(); pendientes = Math.Max(pendientes, juego.W.Eventos.Count); }
+            bool bien = !juego.Terminada && juego.NivelesGanados >= 7;
+            int efectos = juego.EfectosVistos, temblores = juego.Temblores, ventanas = juego.VentanasEfecto;
             juego.Terminar(false);
+            if (cx < wa.Left + wa.Width / 2)
+            {
+                // Foto de los efectos, a los 4 y a los 14 tics (una tira arriba de la otra).
+                var tiras = new List<BitmapSource>();
+                foreach (int t in new[] { 4, 14 }) { var j2 = new Resortera(m, cx, wa.Bottom - 40, true, true); tiras.Add(j2.FotoEfectos(t)); j2.Terminar(false); }
+                var dv = new DrawingVisual();
+                using (var dc = dv.RenderOpen()) for (int i = 0; i < tiras.Count; i++) dc.DrawImage(tiras[i], new Rect(0, i * tiras[0].PixelHeight, tiras[i].PixelWidth, tiras[i].PixelHeight));
+                var rt = new RenderTargetBitmap(tiras[0].PixelWidth, tiras[0].PixelHeight * tiras.Count, 96, 96, PixelFormats.Pbgra32); rt.Render(dv);
+                var encE = new PngBitmapEncoder(); encE.Frames.Add(BitmapFrame.Create(rt));
+                using (var fs = File.Create(Path.Combine(Dir, "vista_resortera_efectos.png"))) encE.Save(fs);
+            }
             ok(bien && Resortera.Actual == null, string.Format("la vista juega sola desde la {0}: {1} niveles en {2} tics, {3} tiros, mejor {4}", cx < wa.Left + wa.Width / 2 ? "izquierda" : "derecha", juego.NivelesGanados, k, juego.TirosSesion, juego.Mejor));
+            ok(efectos > 10 && temblores > 0 && ventanas <= 5 && pendientes == 0, string.Format("con efectos: {0} (astillas, puntos, explosiones), {1} temblores, {2} ventanitas de efectos, nada se queda sin mostrar", efectos, temblores, ventanas));
             if (juego.Mejor > 0)
             {
                 ok(Ajustes.RecordResortera >= juego.Mejor, "el récord de la resortera se actualiza al terminar (" + Ajustes.RecordResortera + ")");
@@ -2940,8 +3016,8 @@ class Mascota : Window
         ok(m.D.Animo > 50 && m.D.Energia < 80 && m.D.Hambre < 80 && !m.EnBatalla, string.Format("la resortera sube el ánimo y gasta energía y hambre ({0:0}, {1:0}, {2:0})", m.D.Animo, m.D.Energia, m.D.Hambre));
 
         // Vista: las fotos y el marcador.
-        TextBlock a, b, c, d; Border e; var tiros3 = new List<Image>();
-        var marco = Resortera.Marco(m.D.Nombre, out a, out b, out c, out d, tiros3, out e, null, null);
+        TextBlock a, b, c3, d; Border e; var tiros3 = new List<Image>();
+        var marco = Resortera.Marco(m.D.Nombre, out a, out b, out c3, out d, tiros3, out e, null, null);
         a.Text = "NIVEL 3"; b.Text = "01650"; d.Text = "¡NIVEL 3 LISTO!  +1000 por tiros de sobra"; d.Visibility = Visibility.Visible; tiros3[2].Opacity = 0.25;
         var grid = new UniformGrid { Columns = 2, Background = new SolidColorBrush(Arte.Hex("101010")) };
         foreach (var f in fotos)
@@ -6197,6 +6273,107 @@ static class ArteJuegos
         return l.Bmp();
     }
 
+    // Piezas nuevas de la resortera (resortera2.png). Fila de arriba: barril, roca, globo y globo reventado, dibujados
+    // en 16x16 con cada píxel al doble (se muestran a 16 px del mundo). Fila de abajo, en 32x32: explosión y humo.
+    public static BitmapSource Resortera2()
+    {
+        var l = new Lienzo(128, 64);
+        int ma = C("A86A34"), mo = C("6E4220"), mc = C("D49A5C"), fierro = C("5A5F72"), brillo = C("9AA0B5");
+        // 0: barril de pólvora con aros de fierro, banda roja y una chispa pintada.
+        var b = new Lienzo(16, 16);
+        for (int j = 1; j < 15; j++) { int m = (j == 1 || j == 14) ? 3 : (j == 2 || j == 13) ? 2 : 1; b.Rect(2 + m, j, 12 - 2 * m, 1, ma); b.Px(2 + m, j, mc); b.Px(13 - m, j, mo); }
+        b.Rect(3, 3, 10, 1, fierro); b.Rect(3, 12, 10, 1, fierro); b.Px(4, 3, brillo); b.Px(4, 12, brillo);
+        b.Rect(3, 7, 10, 2, C("D83A3A")); b.Rect(4, 7, 2, 1, C("FF7A6A"));
+        b.Px(8, 5, C("FFD23F")); b.Px(7, 6, C("FFD23F")); b.Px(8, 9, C("FFD23F")); b.Px(9, 10, C("FFD23F"));
+        b.Contorno(0, 0, 16, 16);
+        Doble(l, b, 0, 0);
+        // 1: roca redonda con musgo.
+        var r = new Lienzo(16, 16);
+        r.Elipse(8, 8.5, 6.8, 6.3, C("8C8C9C"));
+        r.Elipse(6.5, 7, 4, 3.5, C("A8A8B8")); r.Elipse(6, 6, 1.6, 1.3, C("C8C8D6"));
+        for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) { double dx = i + 0.5 - 8, dy = j + 0.5 - 8.5; if (dx * dx / 46.0 + dy * dy / 40.0 <= 1 && dx + dy > 5) r.Px(i, j, C("6A6A7A")); }
+        r.Px(5, 3, C("5CBF4A")); r.Px(6, 3, C("5CBF4A")); r.Px(7, 2, C("4FA04A")); r.Px(9, 3, C("4FA04A")); r.Px(10, 4, C("5CBF4A"));
+        r.Px(10, 10, C("6A6A7A")); r.Px(11, 9, C("6A6A7A"));
+        r.Contorno(0, 0, 16, 16);
+        Doble(l, r, 32, 0);
+        // 2: globo rojo con su hilo (llega a la orilla de abajo: ahí se amarra la diana).
+        var g = new Lienzo(16, 16);
+        g.Elipse(8, 5.5, 4.6, 5.2, C("E8434F")); g.Elipse(6.5, 4, 1.4, 1.8, C("FF9AA0")); g.Px(6, 3, C("FFFFFF"));
+        g.Rect(7, 11, 2, 1, C("B82A36"));
+        g.Contorno(0, 0, 16, 13);
+        int hilo = C("D8D0E0"); g.Px(8, 12, hilo); g.Px(7, 13, hilo); g.Px(8, 14, hilo); g.Px(8, 15, hilo);
+        Doble(l, g, 64, 0);
+        // 3: el globo reventado (tiritas).
+        var gr = new Lienzo(16, 16);
+        gr.Rect(3, 6, 3, 1, C("E8434F")); gr.Rect(10, 5, 2, 2, C("E8434F")); gr.Rect(6, 10, 2, 1, C("B82A36")); gr.Rect(11, 11, 2, 1, C("E8434F")); gr.Px(7, 3, C("FF9AA0"));
+        gr.Contorno(0, 0, 16, 16);
+        Doble(l, gr, 96, 0);
+        // 4: explosión (estrella de fuego).
+        for (int k = 0; k < 12; k++)
+        {
+            double a = k * Math.PI / 6 + 0.2, largo = k % 2 == 0 ? 14 : 10;
+            for (double t = 4; t < largo; t += 0.5) l.Elipse(16 + Math.Cos(a) * t, 48 + Math.Sin(a) * t, 1.6, 1.6, C(t > largo - 3 ? "D83A3A" : "FF7A2F"));
+        }
+        l.Elipse(16, 48, 8, 8, C("FF7A2F")); l.Elipse(16, 48, 5.5, 5.5, C("FFD23F")); l.Elipse(15, 47, 2.5, 2.5, C("FFF6C8"));
+        l.Contorno(0, 32, 32, 32);
+        // 5: humo.
+        l.Elipse(44, 50, 7, 6, C("7A7488")); l.Elipse(53, 45, 7, 7, C("8A8498")); l.Elipse(50, 53, 6, 5, C("6A6478"));
+        l.Elipse(43, 49, 5, 4, C("A8A4B8")); l.Elipse(52, 44, 5, 5, C("B8B4C8"));
+        l.Contorno(32, 32, 32, 32);
+        return l.Bmp();
+    }
+
+    // Copia un dibujo de 16x16 a una celda de 32x32 con cada píxel al doble.
+    static void Doble(Lienzo destino, Lienzo src, int cx, int cy)
+    {
+        for (int j = 0; j < src.H; j++) for (int i = 0; i < src.W; i++) { int c = src.P[j * src.W + i]; if (((c >> 24) & 0xFF) != 0) destino.Rect(cx + i * 2, cy + j * 2, 2, 2, c); }
+    }
+
+    // Piezas de resortera2.png: 0 barril, 1 roca, 2 globo, 3 globo reventado, 4 explosión, 5 humo.
+    public static BitmapSource Extra(int i) { return Arte.Recorte("resortera2", (i % 4) * 32, (i / 4) * 32, 32, 32, 0); }
+
+    // Colores para las astillas de cada material (sacados de su textura, así siguen al arte de Codex).
+    static readonly Dictionary<int, Brush[]> astillas = new Dictionary<int, Brush[]>();
+    public static Brush[] Astillas(int mat)
+    {
+        Brush[] r;
+        if (astillas.TryGetValue(mat, out r)) return r;
+        if (mat == 3) r = new Brush[] { Pincel(C("D83A3A")), Pincel(C("F4F0E6")), Pincel(C("FFD23F")) };
+        else if (mat == 4) r = new Brush[] { Pincel(C("FFD23F")), Pincel(C("FF7A2F")), Pincel(C("D83A3A")), Pincel(C("5A5060")) };
+        else if (mat == 5) r = new Brush[] { Pincel(C("8C8C9C")), Pincel(C("6A6A7A")) };
+        else if (mat < 0) r = new Brush[] { Pincel(C("D8D4E4")), Pincel(C("A8A4B8")) };   // polvo
+        else
+        {
+            var px = Arte.Pixeles("resortera", mat * 32, 32, 32, 32);
+            var lista = new List<Brush>();
+            foreach (var pt in new[] { 6 * 32 + 6, 14 * 32 + 20, 24 * 32 + 11, 10 * 32 + 27 })
+            {
+                int c = px[pt];
+                if (((c >> 24) & 0xFF) < 128) continue;
+                lista.Add(Pincel(c | unchecked((int)0xFF000000)));
+            }
+            if (lista.Count == 0) lista.Add(Pincel(C("8A8A8A")));
+            r = lista.ToArray();
+        }
+        astillas[mat] = r;
+        return r;
+    }
+    static Brush Pincel(int c) { var b = new SolidColorBrush(Color.FromArgb(255, (byte)(c >> 16), (byte)(c >> 8), (byte)c)); b.Freeze(); return b; }
+
+    // Nube de tormenta del vuelo (32x14): oscura, con orilla clara abajo.
+    static BitmapSource nube;
+    public static BitmapSource Nube()
+    {
+        if (nube != null) return nube;
+        var l = new Lienzo(32, 14);
+        l.Elipse(9, 8, 8, 5, C("3A3A5A")); l.Elipse(18, 6, 9, 6, C("3A3A5A")); l.Elipse(25, 8.5, 6.5, 4.5, C("3A3A5A"));
+        l.Elipse(16, 5, 6, 3.5, C("4E4E72")); l.Elipse(8, 7, 4, 2.5, C("4E4E72"));
+        for (int i = 3; i < 30; i++) for (int j = 9; j < 13; j++) if (((l.P[j * 32 + i] >> 24) & 0xFF) != 0 && ((l.P[Math.Min(13, j + 1) * 32 + i] >> 24) & 0xFF) == 0) l.Px(i, j, C("6A6A9A"));
+        l.Contorno(0, 0, 32, 14);
+        nube = Arte.DeCrudo(l.P, 32, 14);
+        return nube;
+    }
+
     // Puntas de la resortera (donde se amarran las ligas), en píxeles de su celda.
     static Point[] puntas;
     public static Point[] Puntas()
@@ -6217,7 +6394,7 @@ static class ArteJuegos
 
     // Un bloque de w x h píxeles: la textura de su material, contorno, brillo arriba y a la izquierda y, si está dañado, grietas.
     static readonly Dictionary<string, BitmapSource> bloques = new Dictionary<string, BitmapSource>();
-    public static void Olvidar() { bloques.Clear(); puntas = null; }
+    public static void Olvidar() { bloques.Clear(); puntas = null; astillas.Clear(); nube = null; }
     public static BitmapSource Bloque(int material, int w, int h, bool danado)
     {
         string clave = material + "|" + w + "|" + h + "|" + danado + "|" + Arte.Suave;
@@ -6253,10 +6430,14 @@ static class ArteJuegos
 // Así es estable (un castillo armado no se cae solo) y se puede probar sin ventanas (--prueba-resortera).
 class PiezaR
 {
-    public int Mat, Forma, Giro;               // Mat: 0 madera, 1 piedra, 2 cristal, 3 diana. Forma: 0 cuadro, 1 tabla, 2 poste, 3 diana
+    // Mat: 0 madera, 1 piedra, 2 cristal, 3 diana, 4 barril (explota), 5 roca (rueda).
+    // Forma: 0 cuadro, 1 tabla, 2 poste, 3 diana, 4 barril, 5 roca.
+    public int Mat, Forma, Giro;
     public double X, Y, Vx, Vy, W0, H0;        // centro, velocidad y medidas sin girar
     public double XInicial, YInicial;
     public bool Suelta, Gira, Rota, Caida, Contada, Fuera;
+    public bool Vuela; public double Amp; public int Periodo;   // diana con globo: sube y baja en el aire
+    public double Rodado;                      // lo que ha rodado la roca (gira su dibujo)
     public int Danio, Quieta, TicsSuelta;
     public double W { get { return Giro % 2 == 0 ? W0 : H0; } }
     public double H { get { return Giro % 2 == 0 ? H0 : W0; } }
@@ -6265,10 +6446,14 @@ class PiezaR
     public double T { get { return Y - H / 2; } }
     public double B { get { return Y + H / 2; } }
     public bool Diana { get { return Mat == 3; } }
+    public bool Roca { get { return Mat == 5; } }
     public bool Activa { get { return !Rota && !Fuera && !(Diana && Caida); } }   // choca con lo demás
-    public double Masa { get { return W0 * H0 / 128.0 * (Mat == 1 ? 2.6 : Mat == 2 ? 0.7 : Mat == 3 ? 0.4 : 1.0); } }
+    public double Masa { get { return W0 * H0 / 128.0 * (Mat == 1 ? 2.6 : Mat == 2 ? 0.7 : Mat == 3 ? 0.4 : Mat == 4 ? 0.8 : Mat == 5 ? 3.0 : 1.0); } }
     public PiezaR Copia() { return (PiezaR)MemberwiseClone(); }
 }
+
+// Algo que pasó en el mundo y se tiene que ver (astillas, puntos, temblor). La Resortera los recoge en cada tic.
+class EvR { public int Tipo, Mat, Puntos; public double X, Y; }
 
 class MundoR
 {
@@ -6278,9 +6463,22 @@ class MundoR
     public readonly List<PiezaR> Piezas = new List<PiezaR>();
     public double MX, MY, MVx, MVy;              // la mascota (centro de su caja de 20x20)
     public bool Volando;
-    public int Puntos, Tics, Calma, TicsVuelo, quietaM;
+    public int Puntos, Tics, Calma, TicsVuelo, quietaM, Explosiones;
+    // Lo que pasó y se tiene que ver. Las copias del apuntado automático no lo anotan (Silencio).
+    public const int ERompe = 0, EDiana = 1, EPuntos = 2, EExplota = 3, EGolpe = 4, EGlobo = 5, EPolvo = 6;
+    public const double RadioExplosion = 44;
+    public readonly List<EvR> Eventos = new List<EvR>();
+    public bool Silencio;
 
     public MundoR(double ancho, double alto) { Ancho = ancho; Alto = alto; HondaX = Math.Max(36, ancho * 0.12); MX = HondaX; MY = HondaY; }
+
+    void Evento(int tipo, double x, double y, int mat, int puntos)
+    {
+        if (tipo == EExplota) Explosiones++;
+        if (Silencio) return;
+        if (Eventos.Count >= 80) Eventos.RemoveAt(0);
+        Eventos.Add(new EvR { Tipo = tipo, X = x, Y = y, Mat = mat, Puntos = puntos });
+    }
 
     // Velocidad de un jalón completo: a 45° llega a ~85 % del espacio hacia el castillo.
     public double VMax { get { return Math.Sqrt(Math.Max(200, Ancho - HondaX) * 0.95 * G); } }
@@ -6289,7 +6487,7 @@ class MundoR
 
     public MundoR Copia()
     {
-        var w = new MundoR(Ancho, Alto) { HondaX = HondaX, HondaY = HondaY, MX = MX, MY = MY, MVx = MVx, MVy = MVy, Volando = Volando, Puntos = Puntos, Tics = Tics, Calma = Calma, TicsVuelo = TicsVuelo };
+        var w = new MundoR(Ancho, Alto) { HondaX = HondaX, HondaY = HondaY, MX = MX, MY = MY, MVx = MVx, MVy = MVy, Volando = Volando, Puntos = Puntos, Tics = Tics, Calma = Calma, TicsVuelo = TicsVuelo, Silencio = true };
         foreach (var p in Piezas) w.Piezas.Add(p.Copia());
         return w;
     }
@@ -6307,35 +6505,45 @@ class MundoR
 
     // ---------------------------------------------------------------- niveles
     // Cada pieza: material (M madera, P piedra, C cristal) + forma (c cuadro 2x2, t tabla 4x1, p poste 1x4) + x,y;
-    // D x,y = diana (3 de ancho y 3.5 de alto, como su dibujo). Unidades de 8 px; y = altura de su base sobre el suelo.
+    // D x,y = diana (3 de ancho y 3.5 de alto, como su dibujo); G x,y = diana con globo (sube y baja 2 unidades);
+    // B x,y = barril que explota (2x2); R x,y = roca redonda que rueda (2x2).
+    // Unidades de 8 px; y = altura de su base sobre el suelo.
+    // Las piezas nuevas salen pronto: barril en el 3, roca en el 5 y globo en el 7.
     static readonly string[] Niveles =
     {
         "Mp0,0 Mp3,0 Mt0,4 D0,5",
         "Mc0,0 Mc0,2 D0,4 Mc5,0 D5,2",
+        "Pc0,0 Pc0,2 D0,4 B3,0 Pc5,0 Pc5,2 D5,4",
         "Cp0,0 Cp3,0 Ct0,4 Cp0,5 Cp3,5 Ct0,9 D0,10",
+        "Mp0,0 Mp3,0 Mt0,4 R1,5 D6,0 D10,0",
         "Mp0,0 Mp3,0 Mp4,0 Mp7,0 Mt0,4 Mt4,4 D0,5 D5,5",
+        "Mp0,0 Mp3,0 Mt0,4 D0,5 G6,9",
         "Mc0,0 Mc2,0 Mc4,0 Mc1,2 Mc3,2 Mc2,4 D1,6",
         "Pc0,0 Pc2,0 Pt0,2 Mp0,3 Mp3,3 Mt0,7 D0,8 D7,0",
+        "Mc0,0 Mc0,2 B2,0 B2,2 Mc5,0 Mc5,2 Mt0,4 Mt4,4 D0,5 D5,5",
         "Cc0,0 Cc0,2 Cc0,4 Cc0,6 D0,8 Mp5,0 Mp8,0 Mt5,4 D5,5",
         "Pc0,0 Pc0,2 Pc0,4 Pc6,0 Pc6,2 Pc6,4 Mt0,6 Mt4,6 D0,7 D5,7 D3,0",
+        "Pc0,0 Pc0,2 Pc0,4 Mt0,6 R0,7 B6,0 D8,0 D11,0 Mp14,0 Mp17,0 Mt14,4 D14,5",
         "Mp0,0 Mp3,0 Ct0,4 Mp0,5 Mp3,5 Mt0,9 Cc1,10 D0,12 Pc6,0 D6,2",
         "Pp0,0 Pp3,0 Pt0,4 Pp0,5 Pp3,5 Pt0,9 D0,10 Mc6,0 Mc6,2 Mc6,4 D6,6",
+        "Pp0,0 Pp3,0 Pt0,4 D0,5 G5,11 Cc6,0 Cc6,2 D6,4 G10,6",
         "Cc0,0 Cc2,0 Cc4,0 Cc6,0 Mt0,2 Mt4,2 D0,3 D5,3 Pc3,3 D9,0",
         "Pc0,0 Pc0,2 Pc0,4 Pc0,6 Pc8,0 Pc8,2 Pc8,4 Pc8,6 Mt0,8 Mt7,8 Cp4,0 Cp7,0 Ct4,4 D4,5 D0,9 D7,9",
     };
     public static int NivelesHechos { get { return Niveles.Length; } }
 
-    // Después del 12, niveles al azar (siempre iguales para el mismo número) con mesas, torres, pirámides y edificios.
+    // Después de los hechos a mano, niveles al azar (siempre iguales para el mismo número) con mesas, torres, pirámides,
+    // edificios, barriles, rocas y dianas con globo. Cada módulo mide a lo más 6 unidades, para que quepan en pantallas chicas.
     public static string Generar(int n)
     {
         var r = new Random(n * 7919);
         var sb = new System.Text.StringBuilder();
         string[] mats = { "M", "P", "C" };
-        int x = 0, modulos = n > 18 ? 3 : 2;
+        int x = 0, modulos = n > NivelesHechos + 6 ? 3 : 2;
         for (int k = 0; k < modulos; k++)
         {
             string m = mats[r.Next(3)];
-            switch (r.Next(4))
+            switch (r.Next(7))
             {
                 case 0: sb.AppendFormat("{0}p{1},0 {0}p{2},0 {0}t{1},4 D{1},5 ", m, x, x + 3); x += 4; break;
                 case 1:
@@ -6343,6 +6551,9 @@ class MundoR
                     for (int i = 0; i < alto; i++) sb.AppendFormat("{0}c{1},{2} ", m, x, i * 2);
                     sb.AppendFormat("D{0},{1} ", x, alto * 2); x += 3; break;
                 case 2: sb.AppendFormat("{0}c{1},0 {0}c{2},0 {0}c{3},0 {0}c{4},2 {0}c{5},2 {0}c{6},4 D{7},6 ", m, x, x + 2, x + 4, x + 1, x + 3, x + 2, x + 1); x += 6; break;
+                case 3: sb.AppendFormat("B{1},0 {0}c{2},0 {0}c{2},2 D{2},4 ", m, x, x + 2); x += 5; break;
+                case 4: sb.AppendFormat("G{0},{1} ", x, 6 + r.Next(5)); x += 3; break;
+                case 5: sb.AppendFormat("{0}c{1},0 R{1},2 D{2},0 ", m, x, x + 3); x += 6; break;
                 default: sb.AppendFormat("{0}p{1},0 {0}p{2},0 {0}t{1},4 {0}p{1},5 {0}p{2},5 {0}t{1},9 D{1},10 ", m, x, x + 3); x += 4; break;
             }
             x += 1 + r.Next(2);
@@ -6350,22 +6561,29 @@ class MundoR
         return sb.ToString().Trim();
     }
 
-    public static MundoR Nivel(int n, double ancho, double alto)
+    public static MundoR Nivel(int n, double ancho, double alto) { return DeTexto(n >= 1 && n <= Niveles.Length ? Niveles[n - 1] : Generar(n), ancho, alto); }
+
+    // Un mundo armado con la lista de piezas (también lo usan las pruebas para casos chicos).
+    public static MundoR DeTexto(string def, double ancho, double alto)
     {
         var w = new MundoR(ancho, alto);
-        string def = n >= 1 && n <= Niveles.Length ? Niveles[n - 1] : Generar(n);
         var lista = new List<PiezaR>();
         double derecha = 0;
         foreach (var tok in def.Split(' '))
         {
             if (tok.Length < 3) continue;
             int mat, forma; string resto;
-            if (tok[0] == 'D') { mat = 3; forma = 3; resto = tok.Substring(1); }
+            if (tok[0] == 'D' || tok[0] == 'G') { mat = 3; forma = 3; resto = tok.Substring(1); }
+            else if (tok[0] == 'B') { mat = 4; forma = 4; resto = tok.Substring(1); }
+            else if (tok[0] == 'R') { mat = 5; forma = 5; resto = tok.Substring(1); }
             else { mat = tok[0] == 'M' ? 0 : tok[0] == 'P' ? 1 : 2; forma = tok[1] == 'c' ? 0 : tok[1] == 't' ? 1 : 2; resto = tok.Substring(2); }
             var xy = resto.Split(',');
             double ux = double.Parse(xy[0], CultureInfo.InvariantCulture), uy = double.Parse(xy[1], CultureInfo.InvariantCulture);
-            double w0 = forma == 0 ? 16 : forma == 1 ? 32 : forma == 2 ? 8 : 24, h0 = forma == 0 ? 16 : forma == 1 ? 8 : forma == 2 ? 32 : 28;
-            lista.Add(new PiezaR { Mat = mat, Forma = forma, W0 = w0, H0 = h0, X = ux * 8 + w0 / 2, Y = -uy * 8 - h0 / 2 });
+            double w0 = forma == 0 || forma >= 4 ? 16 : forma == 1 ? 32 : forma == 2 ? 8 : 24, h0 = forma == 0 || forma >= 4 ? 16 : forma == 1 ? 8 : forma == 2 ? 32 : 28;
+            var p = new PiezaR { Mat = mat, Forma = forma, W0 = w0, H0 = h0, X = ux * 8 + w0 / 2, Y = -uy * 8 - h0 / 2 };
+            // La diana con globo sube y baja; cada una a su ritmo, para que no vayan parejas.
+            if (tok[0] == 'G') { p.Vuela = true; p.Amp = 16; p.Periodo = 110 + (int)(ux * 9 + uy * 5) % 50; }
+            lista.Add(p);
             derecha = Math.Max(derecha, ux * 8 + w0);
         }
         // El castillo, del lado contrario a la resortera, sin salirse de la pantalla.
@@ -6375,19 +6593,35 @@ class MundoR
     }
 
     // ---------------------------------------------------------------- física
-    static double Rompe(PiezaR p) { return p.Mat == 2 ? 8 : p.Mat == 0 ? 110 : 600; }
-    static double Empuja(PiezaR p) { return p.Mat == 1 ? 60 : 6; }
+    // Golpe que rompe: cristal con cualquiera, barril con uno mediano (y explota), madera con uno fuerte, piedra con uno muy fuerte.
+    // La roca no se rompe: rueda.
+    static double Rompe(PiezaR p) { return p.Mat == 2 ? 8 : p.Mat == 4 ? 45 : p.Mat == 0 ? 110 : p.Mat == 5 ? 1e9 : 600; }
+    static double Empuja(PiezaR p) { return p.Mat == 1 ? 60 : p.Mat == 5 ? 20 : 6; }
     static bool Cruzan(double x, double y, double w, double h, PiezaR q) { return x - w / 2 < q.R && q.L < x + w / 2 && y - h / 2 < q.B && q.T < y + h / 2; }
     static bool Cruzan(PiezaR p, PiezaR q) { return p.L < q.R - 0.01 && q.L < p.R - 0.01 && p.T < q.B - 0.01 && q.T < p.B - 0.01; }
 
     public void Tic()
     {
         Tics++;
+        Flotar();
         if (Volando) MoverMascota();
         bool algo = false;
         foreach (var p in Piezas.ToArray()) if (p.Suelta && !p.Rota && !p.Fuera) { MoverPieza(p); algo = true; }
         Apoyos();
         Calma = (algo || Volando) ? 0 : Calma + 1;
+    }
+
+    // Las dianas con globo suben y bajan. Si en su vaivén tocan algo (una pieza que cayó ahí), se caen.
+    void Flotar()
+    {
+        foreach (var p in Piezas)
+        {
+            if (!p.Vuela || p.Caida || p.Fuera) continue;
+            double a = 2 * Math.PI * Tics / p.Periodo;
+            p.Y = p.YInicial + p.Amp * Math.Sin(a);
+            p.Vy = p.Amp * 2 * Math.PI / p.Periodo * Math.Cos(a);
+            foreach (var q in Piezas) if (q != p && q.Activa && Cruzan(p, q)) { Derribar(p, 0, 0); break; }
+        }
     }
 
     void MoverMascota()
@@ -6405,6 +6639,7 @@ class MundoR
             if (MY + LadoM / 2 > 0)
             {
                 MY = -LadoM / 2; apoyada = true;
+                if (MVy > 3.5) Evento(EPolvo, MX, 0, 0, 0);
                 MVy = MVy > 2 ? -MVy * 0.3 : 0;
                 MVx *= 0.8;
             }
@@ -6417,9 +6652,10 @@ class MundoR
     bool ChocaMascota(PiezaR p)
     {
         double v = Math.Sqrt(MVx * MVx + MVy * MVy);
-        if (p.Diana) { if (v > 1.2) Derribar(p, MVx * 0.6, MVy * 0.6 - 1); MVx *= 0.85; MVy *= 0.85; return false; }
+        if (p.Diana) { if (v > 1.2 || p.Vuela) Derribar(p, MVx * 0.6, MVy * 0.6 - 1); MVx *= 0.85; MVy *= 0.85; return false; }
         double e = MasaM * v * v;
-        if (e > Rompe(p) * (p.Danio > 0 ? 0.5 : 1)) { Romper(p); double f = p.Mat == 2 ? 0.85 : 0.55; MVx *= f; MVy *= f; return false; }
+        if (e > 60) Evento(EGolpe, MX, MY, p.Mat, (int)e);
+        if (e > Rompe(p) * (p.Danio > 0 ? 0.5 : 1)) { double f = p.Mat == 2 ? 0.85 : 0.55; MVx *= f; MVy *= f; Romper(p); return false; }
         if (e > Rompe(p) * 0.4 && p.Mat != 2) p.Danio = 1;
         if (e > Empuja(p)) Empujar(p, MVx, MVy, MasaM);
         // Se separa por el lado que menos se metió y rebota poquito.
@@ -6440,22 +6676,62 @@ class MundoR
         double f = m / (m + p.Masa) * 1.6;
         p.Suelta = true; p.Quieta = 0;
         p.Vx += vx * f; p.Vy += vy * f - 0.4;
-        if (Math.Abs(vx * f) > 1.2 || p.H > p.W) p.Gira = true;
+        if (!p.Roca && (Math.Abs(vx * f) > 1.2 || p.H > p.W)) p.Gira = true;
     }
 
-    void Romper(PiezaR p) { if (p.Rota) return; p.Rota = true; p.Suelta = false; if (!p.Contada) { p.Contada = true; Puntos += 50; } }
+    void Romper(PiezaR p)
+    {
+        if (p.Rota) return;
+        p.Rota = true; p.Suelta = false;
+        int pts = 0;
+        if (!p.Contada) { p.Contada = true; Puntos += 50; pts = 50; }
+        Evento(ERompe, p.X, p.Y, p.Mat, pts);
+        if (p.Mat == 4) Explotar(p);
+    }
+
+    // El barril revienta: tira las dianas cercanas, rompe el cristal, la madera de cerca y otros barriles (en cadena),
+    // agrieta la piedra y avienta todo lo demás hacia afuera.
+    void Explotar(PiezaR b)
+    {
+        Evento(EExplota, b.X, b.Y, 4, 0);
+        foreach (var q in Piezas)
+        {
+            if (q == b || !q.Activa) continue;
+            double dx = q.X - b.X, dy = q.Y - b.Y, d = Math.Sqrt(dx * dx + dy * dy);
+            double alcance = RadioExplosion + Math.Max(q.W, q.H) / 2;
+            if (d >= alcance) continue;
+            double f = Math.Max(0.2, 1 - d / alcance);
+            if (d < 0.01) { dx = 0; dy = -1; d = 1; }
+            double nx = dx / d, ny = dy / d;
+            if (q.Diana) { Derribar(q, nx * 3 * f, ny * 3 * f - 2.5 * f); continue; }
+            if (q.Mat == 4 || q.Mat == 2 || (q.Mat == 0 && f > 0.45)) { Romper(q); continue; }
+            if (q.Mat == 1 && f > 0.5) q.Danio = 1;
+            double k = 7 * f / Math.Sqrt(Math.Max(0.5, q.Masa));
+            q.Suelta = true; q.Quieta = 0; q.TicsSuelta = 0;
+            q.Vx += nx * k; q.Vy += ny * k - 2 * f;
+            if (!q.Roca) q.Gira = true;
+        }
+        // A la mascota también la avienta, si anda cerca.
+        if (Volando)
+        {
+            double dx = MX - b.X, dy = MY - b.Y, d = Math.Sqrt(dx * dx + dy * dy), alcance = RadioExplosion + 10;
+            if (d < alcance && d > 0.01) { double f = 1 - d / alcance; MVx += dx / d * 4 * f; MVy += dy / d * 4 * f - 2 * f; }
+        }
+    }
 
     void Derribar(PiezaR p, double vx, double vy)
     {
         if (p.Caida) return;
+        if (p.Vuela) { p.Vuela = false; Evento(EGlobo, p.X, p.T - 8, 3, 0); }
         p.Caida = true; p.Suelta = true; p.Vx = vx; p.Vy = vy; p.Contada = true;
         Puntos += 500;
+        Evento(EDiana, p.X, p.Y, 3, 500);
     }
 
     void Contar(PiezaR p)
     {
         if (p.Contada || p.Diana) return;
-        if (p.Fuera || p.Y - p.YInicial > 6 || Math.Abs(p.X - p.XInicial) > 10) { p.Contada = true; Puntos += 50; }
+        if (p.Fuera || p.Y - p.YInicial > 6 || Math.Abs(p.X - p.XInicial) > 10) { p.Contada = true; Puntos += 50; if (!p.Fuera) Evento(EPuntos, p.X, p.Y, p.Mat, 50); }
     }
 
     // Una pieza que se iba a quedar quieta encimada en otra (apretada entre dos) se sube encima de ellas.
@@ -6487,15 +6763,17 @@ class MundoR
             {
                 p.Y -= p.B; apoyada = true;
                 if (p.Gira) { Acostar(p); p.Gira = false; }
-                if (p.Vy > 2.5 && p.Mat == 2 && p.Vy > 4) { Romper(p); break; }
+                if (p.Mat == 2 && p.Vy > 4) { Romper(p); break; }
+                if (p.Mat == 4 && p.Vy > 5) { Romper(p); break; }   // un barril que cae de alto revienta
                 p.Vy = p.Vy > 2.5 ? -p.Vy * 0.15 : 0;
-                p.Vx *= 0.7;
+                p.Vx *= p.Roca ? 0.975 : 0.7;                        // la roca sigue rodando
                 if (p.Diana && !p.Caida && p.Y - p.YInicial > 7) Derribar(p, p.Vx, 0);
             }
             if (fantasma) continue;
             foreach (var q in Piezas)
             {
                 if (q == p || !q.Activa || !Cruzan(p, q)) continue;
+                if (q.Diana && q.Vuela) { Derribar(q, p.Vx * 0.5, p.Vy * 0.5 - 0.5); continue; }   // al globo lo tumba cualquier roce
                 double rx = p.Vx - q.Vx, ry = p.Vy - q.Vy, rel = Math.Sqrt(rx * rx + ry * ry);
                 if (rel > 1.5)
                 {
@@ -6515,7 +6793,7 @@ class MundoR
                     {
                         p.Y -= oy; apoyada = true;
                         if (p.Diana && !p.Caida && (p.Vy > 3 || p.Y - p.YInicial > 7)) Derribar(p, p.Vx, 0);
-                        if (p.Vy > 0) p.Vy = 0; p.Vx *= 0.8;
+                        if (p.Vy > 0) p.Vy = 0; p.Vx *= p.Roca ? 0.975 : 0.8;
                     }
                     else { p.Y += oy; if (p.Vy < 0) p.Vy = 0; }
                 }
@@ -6527,6 +6805,7 @@ class MundoR
         // Si en 13 s no se acomoda (atorada entre dos piezas), se rompe: mejor eso que temblar para siempre.
         if (++p.TicsSuelta > 400) { Romper(p); return; }
         if (p.Gira && !apoyada && Tics % 4 == 0) p.Giro = (p.Giro + 1) % 4;
+        if (p.Roca) { p.Rodado += p.Vx; p.Giro = (((int)Math.Floor(p.Rodado / 10)) % 4 + 4) % 4; }   // gira al rodar
         if (p.X < -80 || p.X > Ancho + 80) { p.Fuera = true; p.Suelta = false; Contar(p); return; }
         if (apoyada && Math.Abs(p.Vx) < 0.25 && Math.Abs(p.Vy) < 0.4) p.Quieta++; else p.Quieta = 0;
         if (p.Quieta >= 4)
@@ -6544,11 +6823,11 @@ class MundoR
     {
         foreach (var p in Piezas)
         {
-            if (p.Suelta || !p.Activa || p.B >= -0.5) continue;
+            if (p.Suelta || !p.Activa || p.B >= -0.5 || p.Vuela) continue;   // el globo la sostiene
             double minL = double.MaxValue, maxR = double.MinValue; bool alguno = false;
             foreach (var q in Piezas)
             {
-                if (q == p || !q.Activa || q.Suelta) continue;
+                if (q == p || !q.Activa || q.Suelta || q.Vuela) continue;
                 if (Math.Abs(q.T - p.B) <= 1.0 && q.R > p.L + 0.5 && q.L < p.R - 0.5) { alguno = true; minL = Math.Min(minL, q.L); maxR = Math.Max(maxR, q.R); }
             }
             if (!alguno) { p.Suelta = true; p.Vy = 0; continue; }
@@ -6558,15 +6837,19 @@ class MundoR
 
     // ---------------------------------------------------------------- jugador automático (pruebas y --medir)
     // Prueba muchos tiros en copias del mundo y se queda con el que tira más dianas.
-    public static void MejorTiro(MundoR w, out double jx, out double jy)
+    // adelanto = cuántos tics pasan entre apuntar y soltar (las dianas con globo se siguen moviendo).
+    public static void MejorTiro(MundoR w, out double jx, out double jy) { MejorTiro(w, 0, out jx, out jy); }
+    public static void MejorTiro(MundoR w, int adelanto, out double jx, out double jy)
     {
         double mejor = double.MinValue; jx = -Radio * 0.7; jy = Radio * 0.7;
         int antes = w.DianasEnPie;
+        var base0 = w.Copia();
+        for (int k = 0; k < adelanto; k++) base0.Tic();
         for (double ang = 5; ang <= 80; ang += 2.5)
             for (double f = 0.4; f <= 1.0001; f += 0.05)
             {
                 double a = ang * Math.PI / 180, x = -Math.Cos(a) * f * Radio, y = Math.Sin(a) * f * Radio;
-                var c = w.Copia();
+                var c = base0.Copia();
                 c.Disparar(x, y);
                 for (int k = 0; k < 900 && !c.Quieto; k++) c.Tic();
                 double valor = (antes - c.DianasEnPie) * 10000.0 + c.Puntos - f;
@@ -6588,7 +6871,9 @@ class VentanaR : Window
     readonly ScaleTransform voltea = new ScaleTransform(1, 1);
     IntPtr hwnd; double ultL = double.NaN, ultT = double.NaN;
 
-    public VentanaR(double w, double h)
+    public VentanaR(double w, double h) : this(w, h, false) { }
+    // atravesable: los clics pasan de largo (efectos que solo se ven).
+    public VentanaR(double w, double h, bool atravesable)
     {
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent;
         ShowInTaskbar = false; Topmost = true; ResizeMode = ResizeMode.NoResize; ShowActivated = false;
@@ -6599,8 +6884,12 @@ class VentanaR : Window
         var tg = new TransformGroup(); tg.Children.Add(voltea); tg.Children.Add(rota); Img.RenderTransform = tg;
         Lienzo.Children.Add(Img);
         Content = Lienzo;
-        SourceInitialized += (s, e) => { if (Mascota.Midiendo) Win.Atravesable(this); else Win.SinFoco(this); hwnd = new WindowInteropHelper(this).Handle; };
+        if (atravesable) IsHitTestVisible = false;
+        SourceInitialized += (s, e) => { if (Mascota.Midiendo || atravesable) Win.Atravesable(this); else Win.SinFoco(this); hwnd = new WindowInteropHelper(this).Handle; };
     }
+
+    // Pasa al frente de las demás ventanitas del juego.
+    public void AlFrente() { if (IsVisible) { Topmost = false; Topmost = true; } }
 
     public void Ver(BitmapSource b, double w, double h, int giro, bool volteada)
     {
@@ -6635,12 +6924,22 @@ class Resortera
     readonly VentanaR honda, yo;
     readonly List<VentanaR> puntitos = new List<VentanaR>();
     readonly System.Windows.Shapes.Line ligaA, ligaB;
-    class VP { public PiezaR P; public VentanaR V; public int Estado, T; }
+    class VP { public PiezaR P; public VentanaR V; public int Estado, T; public Image Globo; }
     readonly List<VP> piezas = new List<VP>();
     Window hud;
     TextBlock txtNivel, txtPuntos, txtRecord, aviso;
     readonly List<Image> iconosTiros = new List<Image>();
     Border btnOtra;
+    // Efectos: astillas, polvo, puntos que flotan y explosiones, en unas pocas ventanitas que se reusan.
+    class Particula { public Border E; public double X, Y, Vx, Vy; }
+    class Efecto { public VentanaR V; public int T = 99, Max; public double X, Y, TextoY; public bool ConSprite; public readonly List<Particula> Ps = new List<Particula>(); public Border Texto; }
+    readonly List<Efecto> efectos = new List<Efecto>();
+    const double LadoEfecto = 88; const int MaxEfectos = 5;
+    readonly Random azar = new Random();
+    int temblor; double fuerzaTemblor, tdx, tdy;     // la escena tiembla tras los golpes fuertes
+    readonly List<Image> estrellas = new List<Image>();   // estrellitas de mareo sobre su cabeza
+    public int EfectosVistos, Temblores;
+    public int VentanasEfecto { get { return efectos.Count; } }
     public int Total { get { return puntosAntes + (W != null ? W.Puntos : 0); } }
 
     public Resortera(Mascota mascota, double cx, double cy, bool auto, bool sinVentanas)
@@ -6670,8 +6969,14 @@ class Resortera
             v.Lienzo.Opacity = 0;
             puntitos.Add(v);
         }
-        // Tu mascota: se jala con el mouse.
-        yo = new VentanaR(40 * u, 40 * u);
+        // Tu mascota: se jala con el mouse. Su ventana deja lugar arriba para las estrellitas de mareo.
+        yo = new VentanaR(44 * u, 56 * u);
+        for (int i = 0; i < 3; i++)
+        {
+            var st = new Image { Source = Arte.Objeto(Arte.OEstrellita), Width = 9 * u, Height = 9 * u, Stretch = Stretch.Fill, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+            Arte.Escalar(st);
+            yo.Lienzo.Children.Add(st); estrellas.Add(st);
+        }
         yo.Img.IsHitTestVisible = true; yo.Img.Cursor = Cursors.Hand;
         yo.ToolTip = "Jálala hacia atrás y suéltala · Clic derecho: salir";
         yo.MouseLeftButtonDown += (s, e) =>
@@ -6714,11 +7019,13 @@ class Resortera
         yield return honda; yield return yo;
         foreach (var v in puntitos) yield return v;
         foreach (var p in piezas) if (p.V != null && p.Estado != 4) yield return p.V;
+        foreach (var e in efectos) yield return e.V;
     }
 
     // ---------------------------------------------------------------- mundo <-> pantalla
-    double SX(double wx) { return dir > 0 ? wa.Left + wx * u : wa.Right - wx * u; }
-    double SY(double wy) { return wa.Bottom + wy * u; }
+    // (tdx, tdy) = el temblor tras un golpe fuerte: mueve todo el juego unos píxeles.
+    double SX(double wx) { return (dir > 0 ? wa.Left + wx * u : wa.Right - wx * u) + tdx; }
+    double SY(double wy) { return wa.Bottom + wy * u + tdy; }
     double WX(double sx) { return dir > 0 ? (sx - wa.Left) / u : (wa.Right - sx) / u; }
     double WY(double sy) { return (sy - wa.Bottom) / u; }
 
@@ -6732,9 +7039,18 @@ class Resortera
         foreach (var p in W.Piezas)
         {
             double lado = p.Diana ? 32 : Math.Max(p.W0, p.H0);
-            var v = new VentanaR((lado + 2) * u, (lado + 2) * u);
+            // La diana con globo: ventana más alta, con el globo arriba (su hilo llega a la diana).
+            var v = p.Vuela ? new VentanaR(34 * u, 74 * u) : new VentanaR((lado + 2) * u, (lado + 2) * u);
             v.MouseRightButtonUp += (s, e) => { e.Handled = true; Terminar(true); };
-            piezas.Add(new VP { P = p, V = v });
+            var vp = new VP { P = p, V = v };
+            if (p.Vuela)
+            {
+                vp.Globo = new Image { Source = ArteJuegos.Extra(2), Width = 16 * u, Height = 16 * u, Stretch = Stretch.Fill, IsHitTestVisible = false };
+                Arte.Escalar(vp.Globo);
+                Canvas.SetLeft(vp.Globo, 9 * u); Canvas.SetTop(vp.Globo, (37 - 16 - 13) * u);
+                v.Lienzo.Children.Add(vp.Globo);
+            }
+            piezas.Add(vp);
         }
     }
 
@@ -6755,6 +7071,14 @@ class Resortera
             Tics++; tFase++;
             if (Tics % 60 == 0) Win.RecogerBasura();   // cada ~2 s
             if (fase != Fase.Fin && fase != Fase.Entrada) W.Tic();
+            if (W.Eventos.Count > 0) { foreach (var ev in W.Eventos) Mostrar(ev); W.Eventos.Clear(); }
+            if (temblor > 0)
+            {
+                temblor--;
+                double a = fuerzaTemblor * u * (0.35 + temblor / (temblor + 4.0));
+                tdx = Math.Round((azar.NextDouble() * 2 - 1) * a); tdy = Math.Round((azar.NextDouble() * 2 - 1) * a * 0.6);
+                if (temblor == 0) { fuerzaTemblor = 0; tdx = tdy = 0; }
+            }
             switch (fase)
             {
                 case Fase.Entrada:
@@ -6768,7 +7092,8 @@ class Resortera
                     }
                 case Fase.Listo:
                     px = W.HondaX; py = W.HondaY; mira = 1;
-                    if (Auto && tFase > 12 && W.Quieto) { MundoR.MejorTiro(W, out autoJx, out autoJy); Cambiar(Fase.Jalando); }
+                    // Apunta contando los 22 tics que tarda en jalar (las dianas con globo se siguen moviendo).
+                    if (Auto && tFase > 12 && W.Quieto) { MundoR.MejorTiro(W, 22, out autoJx, out autoJy); Cambiar(Fase.Jalando); }
                     break;
                 case Fase.Jalando:
                     if (Auto) { double f = Math.Min(1, tFase / 15.0); jx = autoJx * f; jy = autoJy * f; if (tFase >= 22) Soltar(); }
@@ -6793,7 +7118,7 @@ class Resortera
                     }
                     break;
                 case Fase.Mareo:
-                    if (tFase >= 18) { desdeX = Math.Max(10, Math.Min(W.Ancho - 10, W.MX)); desdeY = Math.Min(-10, W.MY); Regresar(); }
+                    if (tFase >= (golpeFuerte ? 30 : 18)) { desdeX = Math.Max(10, Math.Min(W.Ancho - 10, W.MX)); desdeY = Math.Min(-10, W.MY); Regresar(); }
                     break;
                 case Fase.Regreso:
                     {
@@ -6812,6 +7137,7 @@ class Resortera
                     if (Auto && tFase >= 40) OtraVez();
                     break;
             }
+            MoverEfectos();
             Dibujar();
         }
         catch (Exception ex) { Mascota.Log("error resortera: " + ex.Message + " @ " + ex.StackTrace); Terminar(true); }
@@ -6833,8 +7159,10 @@ class Resortera
         if (Math.Sqrt(jx * jx + jy * jy) < 5) { Cambiar(Fase.Listo); return; }   // casi no la jalaste: no tira
         W.Disparar(jx, jy);
         Tiros--; TirosSesion++;
+        golpeFuerte = false;
         Cambiar(Fase.Vuelo);
     }
+    bool golpeFuerte;    // en este tiro chocó fuerte: al caer queda mareada con estrellitas
 
     // Ya se calmó todo tras un tiro: ¿ganaste el nivel, te quedaste sin tiros o sigue?
     void Revisar()
@@ -6917,8 +7245,23 @@ class Resortera
     void Dibujar()
     {
         // Tu mascota: su dibujo va 5 px arriba del centro de su caja de choque (así pisa el suelo).
-        yo.Ver(CuadroMascota(), 32 * u, 32 * u, 0, (mira < 0) != (dir < 0));
+        var cuadro = CuadroMascota();
+        yo.Ver(cuadro, 32 * u, 32 * u, 0, (mira < 0) != (dir < 0));
         yo.Centrar(SX(px), SY(py - 5));
+        // Mareada tras un golpe fuerte: tres estrellitas le dan vueltas sobre la cabeza.
+        bool mareada = fase == Fase.Mareo && golpeFuerte;
+        double cabeza = (yo.Height - 32 * u) / 2 + (Carrera.Contorno(cuadro).Y - 1) * u;
+        for (int i = 0; i < estrellas.Count; i++)
+        {
+            var st = estrellas[i];
+            var vis = mareada ? Visibility.Visible : Visibility.Collapsed;
+            if (st.Visibility != vis) st.Visibility = vis;
+            if (!mareada) continue;
+            double ang = tFase * 0.28 + i * 2 * Math.PI / 3;
+            Canvas.SetLeft(st, yo.Width / 2 + Math.Cos(ang) * 10 * u - st.Width / 2);
+            Canvas.SetTop(st, cabeza + Math.Sin(ang) * 2.5 * u - st.Height / 2);
+        }
+        honda.Centrar(SX(W.HondaX), SY(-36));   // por si tiembla
         // Ligas: de cada punta a la mascota mientras está en la resortera; si no, rectas de punta a punta.
         var pt = ArteJuegos.Puntas();
         double hl = SX(W.HondaX) - honda.Width / 2, ht = SY(-36) - honda.Height / 2;
@@ -6968,14 +7311,180 @@ class Resortera
         else if (p.Diana)
         {
             v.V.Ver(ArteJuegos.Pieza(v.Estado >= 2 ? 2 : 1), 32 * u, 32 * u, 0, dir < 0);
+            if (v.Globo != null && p.Caida && v.Globo.Visibility == Visibility.Visible) v.Globo.Visibility = Visibility.Collapsed;   // el globo revienta
             if (v.Estado == 2 && !p.Suelta && v.T > 40) { v.Estado = 3; v.T = 0; }
             if (v.Estado == 3) { double op = Math.Max(0, 1 - v.T / 15.0); if (v.V.Lienzo.Opacity != op) v.V.Lienzo.Opacity = op; if (v.T >= 15) { Quitar(v); return; } }
         }
+        else if (p.Mat >= 4) v.V.Ver(ArteJuegos.Extra(p.Mat == 4 ? 0 : 1), 16 * u, 16 * u, p.Giro, dir < 0);
         else v.V.Ver(ArteJuegos.Bloque(p.Mat, (int)p.W0, (int)p.H0, p.Danio > 0), p.W0 * u, p.H0 * u, p.Giro, dir < 0);
         v.V.Centrar(SX(p.X), SY(p.Y));
     }
 
+    // ---------------------------------------------------------------- efectos
+    void Temblar(int tics, double fuerza)
+    {
+        if (fuerza <= 0) return;
+        Temblores++;
+        temblor = Math.Max(temblor, tics);
+        fuerzaTemblor = Math.Max(fuerzaTemblor, fuerza);
+    }
+
+    // Lo que pasó en el mundo, a la vista: astillas del material, confeti de la diana, puntos que suben, explosión y temblor.
+    void Mostrar(EvR ev)
+    {
+        int n = 0; Brush[] colores = null; double tam = 2, empuje = 1; string texto = null; Color colTexto = Colors.White; double fuente = 16; bool sprite = false;
+        switch (ev.Tipo)
+        {
+            case MundoR.ERompe:
+                n = 9; colores = ArteJuegos.Astillas(ev.Mat); tam = ev.Mat == 1 ? 3 : 2;
+                if (ev.Puntos > 0) texto = "+" + ev.Puntos;
+                if (ev.Mat == 1) Temblar(5, 1.2); else if (ev.Mat == 0) Temblar(3, 0.6);
+                if (fase == Fase.Vuelo) golpeFuerte = true;
+                break;
+            case MundoR.EDiana: n = 8; colores = ArteJuegos.Astillas(3); texto = "+500"; colTexto = Arte.Hex("FFE45C"); fuente = 18; Temblar(4, 0.8); break;
+            case MundoR.EPuntos: texto = "+" + ev.Puntos; break;
+            case MundoR.EExplota: n = 12; colores = ArteJuegos.Astillas(4); tam = 3; empuje = 1.5; sprite = true; Temblar(12, 2.6); if (fase == Fase.Vuelo) golpeFuerte = true; break;
+            case MundoR.EGolpe: Temblar(5, Math.Min(2, ev.Puntos / 110.0)); if (fase == Fase.Vuelo) golpeFuerte = true; return;
+            case MundoR.EGlobo: n = 6; colores = ArteJuegos.Astillas(3); break;
+            case MundoR.EPolvo: n = 5; colores = ArteJuegos.Astillas(-1); empuje = 0.7; break;
+        }
+        if (n == 0 && texto == null) return;
+        EfectosVistos++;
+        var e = PedirEfecto();
+        e.T = 0; e.Max = sprite ? 30 : 26; e.X = ev.X; e.Y = ev.Y; e.ConSprite = sprite;
+        e.V.Lienzo.Opacity = 1;
+        for (int i = 0; i < e.Ps.Count; i++)
+        {
+            var p = e.Ps[i];
+            if (i >= n) { if (p.E.Visibility != Visibility.Collapsed) p.E.Visibility = Visibility.Collapsed; continue; }
+            double lado = (tam + (i % 3 == 0 ? 1 : 0)) * u;
+            p.E.Width = p.E.Height = lado; p.E.Background = colores[i % colores.Length];
+            p.X = (azar.NextDouble() * 2 - 1) * 3; p.Y = (azar.NextDouble() * 2 - 1) * 3;
+            p.Vx = (azar.NextDouble() * 2 - 1) * 1.3 * empuje; p.Vy = -(0.8 + azar.NextDouble() * 2.0) * empuje;
+            if (ev.Tipo == MundoR.EPolvo) { p.Vy *= 0.5; p.Vx *= 1.6; }
+            p.E.Visibility = Visibility.Visible;
+        }
+        if (texto != null)
+        {
+            e.Texto.Child = Arte.Texto(texto, Math.Max(9, fuente * u / 3), colTexto);
+            e.Texto.Visibility = Visibility.Visible; e.TextoY = -4;
+        }
+        else e.Texto.Visibility = Visibility.Collapsed;
+        if (sprite) { e.V.Img.Source = ArteJuegos.Extra(4); e.V.Img.Visibility = Visibility.Visible; }
+        else e.V.Img.Visibility = Visibility.Collapsed;
+        PintarEfecto(e);
+        e.V.AlFrente();
+    }
+
+    Efecto PedirEfecto()
+    {
+        foreach (var e in efectos) if (e.T >= e.Max) return e;
+        if (efectos.Count < MaxEfectos)
+        {
+            var v = new VentanaR(LadoEfecto * u, LadoEfecto * u, true);
+            v.Lienzo.IsHitTestVisible = false; v.Lienzo.Opacity = 0;
+            var nuevo = new Efecto { V = v };
+            for (int i = 0; i < 12; i++) { var b = new Border { IsHitTestVisible = false, Visibility = Visibility.Collapsed }; v.Lienzo.Children.Add(b); nuevo.Ps.Add(new Particula { E = b }); }
+            nuevo.Texto = new Border { Background = new SolidColorBrush(Color.FromArgb(200, 0x1B, 0x14, 0x26)), Padding = new Thickness(3, 0, 3, 0), CornerRadius = new CornerRadius(3), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+            v.Lienzo.Children.Add(nuevo.Texto);
+            v.MouseRightButtonUp += (s, ev) => { ev.Handled = true; Terminar(true); };
+            efectos.Add(nuevo);
+            if (!SinVentanas) v.Show();
+            return nuevo;
+        }
+        // Todas ocupadas: reusa la que va más adelantada.
+        Efecto vieja = efectos[0];
+        foreach (var e in efectos) if (e.T > vieja.T) vieja = e;
+        return vieja;
+    }
+
+    void MoverEfectos()
+    {
+        foreach (var e in efectos)
+        {
+            if (e.T >= e.Max) continue;
+            e.T++;
+            foreach (var p in e.Ps)
+            {
+                if (p.E.Visibility != Visibility.Visible) continue;
+                p.Vy += MundoR.G * 0.6; p.X += p.Vx; p.Y += p.Vy;
+                if (e.Y + p.Y > 0) { p.Y = -e.Y; p.Vy = -p.Vy * 0.3; p.Vx *= 0.6; }   // rebotan en la barra
+            }
+            if (e.Texto.Visibility == Visibility.Visible) e.TextoY -= 0.9;
+            double op = e.T > e.Max - 8 ? Math.Max(0, (e.Max - e.T) / 8.0) : 1;
+            e.V.Lienzo.Opacity = op;
+            if (e.T >= e.Max)
+            {
+                foreach (var p in e.Ps) p.E.Visibility = Visibility.Collapsed;
+                e.Texto.Visibility = Visibility.Collapsed; e.Texto.Child = null;
+                e.V.Img.Source = null;
+                continue;
+            }
+            PintarEfecto(e);
+        }
+    }
+
+    void PintarEfecto(Efecto e)
+    {
+        double c = LadoEfecto / 2 * u;
+        foreach (var p in e.Ps)
+        {
+            if (p.E.Visibility != Visibility.Visible) continue;
+            Canvas.SetLeft(p.E, c + (dir < 0 ? -p.X : p.X) * u - p.E.Width / 2);
+            Canvas.SetTop(p.E, c + p.Y * u - p.E.Height / 2);
+        }
+        if (e.Texto.Visibility == Visibility.Visible)
+        {
+            e.Texto.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(e.Texto, c - e.Texto.DesiredSize.Width / 2);
+            Canvas.SetTop(e.Texto, c + (e.TextoY - 10) * u - e.Texto.DesiredSize.Height / 2);
+        }
+        if (e.ConSprite)
+        {
+            // La explosión crece de golpe y se queda un momento.
+            double lado = Math.Min(64, 26 + e.T * 7);
+            e.V.Ver(ArteJuegos.Extra(e.T > 12 ? 5 : 4), lado * u, lado * u, 0, false);
+        }
+        e.V.Centrar(SX(e.X), SY(e.Y));
+    }
+
     void Quitar(VP v) { if (v.Estado == 4) return; v.Estado = 4; if (!SinVentanas) v.V.Close(); }
+
+    // Para las pruebas: cómo se ven los efectos a media animación (astillas de madera y de cristal, la diana con su +500,
+    // la explosión del barril y el polvo), uno junto al otro sobre un cielo. Usa un juego sin ventanas.
+    public BitmapSource FotoEfectos(int tics)
+    {
+        var tipos = new[] { MundoR.ERompe, MundoR.ERompe, MundoR.EDiana, MundoR.EExplota, MundoR.EPolvo };
+        var mats = new[] { 0, 2, 3, 4, -1 };
+        var usados = new List<Efecto>();
+        for (int i = 0; i < tipos.Length; i++)
+        {
+            Mostrar(new EvR { Tipo = tipos[i], Mat = mats[i], Puntos = i < 2 ? 50 : 0, X = 0, Y = -24 });
+            foreach (var e in efectos) if (!usados.Contains(e) && e.T == 0) { usados.Add(e); break; }
+        }
+        for (int k = 0; k < tics; k++) MoverEfectos();
+        // Y tu mascota mareada, con sus estrellitas.
+        fase = Fase.Mareo; golpeFuerte = true; tFase = tics * 3;
+        Dibujar();
+        double lado = LadoEfecto * u;
+        int celdas = usados.Count + 1;
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            dc.DrawRectangle(new LinearGradientBrush(Arte.Hex("2E3A58"), Arte.Hex("4A6688"), 90), null, new Rect(0, 0, lado * celdas, lado));
+            for (int i = 0; i < celdas; i++)
+            {
+                var l = i < usados.Count ? usados[i].V.Lienzo : yo.Lienzo;
+                double w = i < usados.Count ? lado : yo.Width, h = i < usados.Count ? lado : yo.Height;
+                l.Measure(new Size(w, h)); l.Arrange(new Rect(0, 0, w, h)); l.UpdateLayout();
+                var r = new RenderTargetBitmap((int)w, (int)h, 96, 96, PixelFormats.Pbgra32); r.Render(l);
+                dc.DrawImage(r, new Rect(i * lado + (lado - w) / 2, (lado - h) / 2, w, h));
+            }
+        }
+        var rtb = new RenderTargetBitmap((int)(lado * celdas), (int)lado, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(dv);
+        return rtb;
+    }
 
     // ---------------------------------------------------------------- marcador
     void CrearHud()
@@ -7096,9 +7605,15 @@ class Resortera
             foreach (var p in w.Piezas)
             {
                 if (p.Rota || p.Fuera) continue;
-                if (p.Diana) { dc.DrawImage(ArteJuegos.Pieza(p.Caida ? 2 : 1), new Rect(X(p.X - 16), Y(p.Y - 16), 32 * escala, 32 * escala)); continue; }
+                if (p.Diana)
+                {
+                    if (p.Vuela) dc.DrawImage(ArteJuegos.Extra(2), new Rect(X(p.X - 8), Y(p.Y - 16 - 13), 16 * escala, 16 * escala));
+                    dc.DrawImage(ArteJuegos.Pieza(p.Caida ? 2 : 1), new Rect(X(p.X - 16), Y(p.Y - 16), 32 * escala, 32 * escala));
+                    continue;
+                }
                 dc.PushTransform(new RotateTransform((p.Giro % 4) * 90, X(p.X), Y(p.Y)));
-                dc.DrawImage(ArteJuegos.Bloque(p.Mat, (int)p.W0, (int)p.H0, p.Danio > 0), new Rect(X(p.X - p.W0 / 2), Y(p.Y - p.H0 / 2), p.W0 * escala, p.H0 * escala));
+                if (p.Mat >= 4) dc.DrawImage(ArteJuegos.Extra(p.Mat == 4 ? 0 : 1), new Rect(X(p.X - 8), Y(p.Y - 8), 16 * escala, 16 * escala));
+                else dc.DrawImage(ArteJuegos.Bloque(p.Mat, (int)p.W0, (int)p.H0, p.Danio > 0), new Rect(X(p.X - p.W0 / 2), Y(p.Y - p.H0 / 2), p.W0 * escala, p.H0 * escala));
                 dc.Pop();
             }
             dc.DrawImage(Arte.Cuadro(especie, cuadro, 0), new Rect(X(petX - 16), Y(petY - 5 - 16), 32 * escala, 32 * escala));
@@ -7126,8 +7641,33 @@ class Vuelo : Window
     readonly TextBlock txtPuntos, txtRecord, aviso;
     readonly DispatcherTimer reloj = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
     readonly Random rnd = new Random();
-    class Col { public Canvas C; public double X, Centro, Hueco; public bool Pasada; public Image Galleta; public readonly List<Rect> Partes = new List<Rect>(); }
+    class Col
+    {
+        public Canvas C; public double X, Centro, Hueco, Ancho = AnchoCol; public bool Pasada; public Image Galleta; public readonly List<Rect> Partes = new List<Rect>();
+        public bool Mueve; public double Base, Amp, Fase, Dy;                  // desde la columna 8: el hueco sube y baja
+        public double Viento; public readonly List<Border> Rayas = new List<Border>(); public readonly List<double> RayasY = new List<double>();   // desde la 14
+        public bool Nube, RayoActivo; public double NubeY; public int Ciclo; public Image NubeImg; public UIElement Rayo, Aviso;              // desde la 20
+    }
     readonly List<Col> cols = new List<Col>();
+    const double Ola = 2 * Math.PI / 130, ZonaViento = 40;
+    const int CicloRayo = 75, AvisoRayo = 50, RayoDesde = 65;
+    int creadas; double topeNube; string choqueCon = "";
+    // Efectos: bocanadas, chispas, polvo, el +5 que sube, estrellitas de mareo, el aviso de récord y el temblor de la ventana.
+    class Chispa { public Border E; public double X, Y, Vx, Vy, Peso; public int Vida, Max; }
+    readonly List<Chispa> chispas = new List<Chispa>();
+    const int MaxChispas = 24;
+    readonly Dictionary<string, Brush> pinceles = new Dictionary<string, Brush>();
+    readonly Border flotanteCaja, banner; readonly TextBlock flotante;
+    double flotX, flotY; int flotVida, bannerHasta; bool avisoRecord, enSuelo;
+    readonly List<Image> estrellas = new List<Image>();
+    int sacudir; double baseLeft, baseTop;
+    public int Bocanadas, Chispazos, Moviles, Vientos, Nubes, Rayos, AvisosRecord, Polvos, Sacudidas;
+    public bool RayoFijo;                                // pruebas: el rayo no se apaga
+    public bool EstrellasVisibles { get { return estrellas.Count > 0 && estrellas[0].Visibility == Visibility.Visible; } }
+    public bool BannerVisible { get { return banner.Visibility == Visibility.Visible; } }
+    public bool RayoVisible { get { foreach (var o in cols) if (o.RayoActivo) return true; return false; } }
+    public int Elementos { get { return juego.Children.Count; } }
+    public bool EnViento { get { return VientoEn(Caja()) != 0; } }
     readonly ImageBrush cuerpo;
     readonly BitmapSource tapa; readonly int tapaX, tapaAncho, tapaAlto;
     double y = 70, vy, vel = 1.7, dist, proxima, ultimoCentro = 80;
@@ -7188,6 +7728,14 @@ class Vuelo : Window
         yo = Arte.Imagen(Cuadro(7), U); yo.IsHitTestVisible = false; juego.Children.Add(yo);
         Poner(Cuadro(AnchoJ, AltoJ - Piso, Suelo[tema]), 0, Piso);
         Poner(Cuadro(AnchoJ, 2, Orilla[tema]), 0, Piso);
+        for (int i = 0; i < 3; i++)
+        {
+            var st = new Image { Source = Arte.Objeto(Arte.OEstrellita), Width = 8 * s, Height = 8 * s, Stretch = Stretch.Fill, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+            Arte.Escalar(st); juego.Children.Add(st); estrellas.Add(st);
+        }
+        flotante = Arte.Texto("+5", 13, Arte.Hex("FFE45C"));
+        flotanteCaja = new Border { Background = new SolidColorBrush(Color.FromArgb(190, 0x1B, 0x14, 0x26)), Padding = new Thickness(3, 0, 3, 0), CornerRadius = new CornerRadius(3), Child = flotante, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+        juego.Children.Add(flotanteCaja);
         destello = new Border { Width = juego.Width, Height = juego.Height, Background = Brushes.White, Opacity = 0, IsHitTestVisible = false };
         juego.Children.Add(destello);
 
@@ -7199,6 +7747,11 @@ class Vuelo : Window
         aviso.SizeChanged += (sd, ev) => Canvas.SetLeft(avisoCaja, (juego.Width - avisoCaja.ActualWidth) / 2);
         Canvas.SetLeft(avisoCaja, AnchoJ * s / 4); Canvas.SetTop(avisoCaja, 30 * s);
         juego.Children.Add(avisoCaja);
+        // A media partida, al pasar tu récord: un aviso arriba que no tapa el camino.
+        banner = new Border { Background = new SolidColorBrush(Color.FromArgb(200, 0x1B, 0x14, 0x26)), Padding = new Thickness(6, 1, 6, 1), CornerRadius = new CornerRadius(3), IsHitTestVisible = false, Visibility = Visibility.Collapsed, Child = Arte.Texto("¡NUEVO RÉCORD!", 14, Arte.Hex("FFE45C")) };
+        banner.SizeChanged += (sd, ev) => Canvas.SetLeft(banner, (juego.Width - banner.ActualWidth) / 2);
+        Canvas.SetLeft(banner, AnchoJ * s / 3); Canvas.SetTop(banner, 2 * s);
+        juego.Children.Add(banner);
 
         var cab = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Background = Brushes.Transparent };
         var der = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -7294,21 +7847,32 @@ class Vuelo : Window
         return Arte.Cuadro(id, que == 7 ? (t / 8) % 2 : 0, 0);
     }
 
-    // Un par de columnas con su hueco. Partes = rectángulos de choque, relativos a la orilla izquierda de la columna.
-    Col NuevaCol()
+    // Un par de columnas con su hueco. Partes = rectángulos de choque, relativos a la orilla izquierda de la columna
+    // (en las que se mueven, con el hueco en su lugar de en medio). Desde la columna 8 algunas suben y bajan, desde la 14
+    // algunas traen una ráfaga de viento y desde la 20 a veces les sigue una nube de tormenta con su rayo.
+    void NuevaCol()
     {
-        double hueco = Math.Max(58, 80 - columnas * 0.5);
-        double min = 18 + hueco / 2, max = Piso - 12 - hueco / 2;
+        int n = creadas++;
+        bool tope = topeNube > 0;
+        bool mueve = n >= 7 && !tope && rnd.Next(100) < 40;
+        double amp = mueve ? 10 : 0;
+        double hueco = Math.Max(58, 80 - columnas * 0.5) + (mueve ? 8 : 0);
+        double min = 18 + hueco / 2 + amp, max = Piso - 12 - hueco / 2 - amp;
+        if (tope) { min = Math.Max(min, topeNube - 40); max = Math.Max(min, Math.Min(max, topeNube - 15)); }   // tras la nube, a su altura
+        topeNube = 0;
         double centro = Math.Max(min, Math.Min(max, ultimoCentro + rnd.Next(-32, 33)));
         ultimoCentro = centro;
         double arriba = Math.Round(centro - hueco / 2), abajo = Math.Round(centro + hueco / 2);
         var o = new Col { X = AnchoJ + 4, Centro = centro, Hueco = hueco, C = new Canvas { IsHitTestVisible = false } };
+        if (mueve) { o.Mueve = true; o.Base = centro; o.Amp = amp; o.Fase = rnd.NextDouble() * 2 * Math.PI; Moviles++; }
+        // Las que se mueven son más largas por los dos lados, para que no se despeguen del techo ni del piso.
+        double ext = mueve ? 20 : 0;
         // Arriba: cuerpo desde el techo y la tapa volteada justo encima del hueco.
-        Cuerpo(o.C, 0, arriba - tapaAlto + 1);
+        Cuerpo(o.C, -ext, arriba - tapaAlto + 1 + ext);
         o.Partes.Add(new Rect(0, -40, AnchoCol, arriba + 40));
         // Abajo: tapa sobre el hueco y cuerpo hasta el piso.
-        Cuerpo(o.C, abajo + tapaAlto - 1, Piso - (abajo + tapaAlto - 1));
-        o.Partes.Add(new Rect(0, abajo, AnchoCol, Piso - abajo));
+        Cuerpo(o.C, abajo + tapaAlto - 1, Piso + ext - (abajo + tapaAlto - 1));
+        o.Partes.Add(new Rect(0, abajo, AnchoCol, Piso + ext - abajo));
         if (tapa != null)
         {
             double dx = (AnchoCol - tapaAncho) / 2.0;
@@ -7326,8 +7890,45 @@ class Vuelo : Window
             Canvas.SetLeft(o.Galleta, (AnchoCol / 2 - 8) * s); Canvas.SetTop(o.Galleta, (centro - 8) * s);
             o.C.Children.Add(o.Galleta);
         }
+        // Ráfaga: rayitas que suben o bajan antes de la columna; empuja todo el rato que vas por ahí.
+        if (n >= 13 && !mueve && !tope && rnd.Next(100) < 35)   // nunca justo tras una nube: serían dos sustos seguidos
+        {
+            o.Viento = rnd.Next(2) == 0 ? -0.08 : 0.08; Vientos++;
+            for (int i = 0; i < 8; i++)
+            {
+                var b = new Border { Width = s, Height = (6 + rnd.Next(5)) * s, Background = Brushes.White, Opacity = 0.5, IsHitTestVisible = false };
+                Canvas.SetLeft(b, Math.Round(-ZonaViento + 2 + rnd.NextDouble() * (ZonaViento - 8)) * s);
+                o.C.Children.Add(b); o.Rayas.Add(b); o.RayasY.Add(Techo + rnd.NextDouble() * (Piso - 8 - Techo));
+            }
+        }
         juego.Children.Insert(juego.Children.IndexOf(yo), o.C);
-        return o;
+        cols.Add(o);
+        // Nube de tormenta en el claro que sigue: por arriba siempre se pasa; por abajo, solo si no está cayendo su rayo.
+        if (n >= 19 && o.Viento == 0 && centro <= 92 && rnd.Next(100) < 35) { NuevaNube(o.X + AnchoCol + 24, Math.Min(114, centro + 22 + rnd.Next(10))); proxima += 30; }
+    }
+
+    void NuevaNube(double x, double nubeY)
+    {
+        var o = new Col { X = x, Ancho = 32, Nube = true, NubeY = nubeY, Pasada = true, Ciclo = rnd.Next(AvisoRayo), C = new Canvas { IsHitTestVisible = false } };
+        o.Partes.Add(new Rect(2, nubeY + 2, 28, 10));
+        // El rayo: zigzag del fondo de la nube hasta el piso, con un brillo morado alrededor.
+        var puntos = new PointCollection();
+        double yy = nubeY + 12; bool lado = false;
+        puntos.Add(new Point(16 * s, yy * s));
+        while (yy < Piso) { yy = Math.Min(Piso, yy + 9); lado = !lado; puntos.Add(new Point((16 + (yy >= Piso ? 0 : lado ? 3 : -3)) * s, yy * s)); }
+        var rayo = new Canvas { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+        rayo.Children.Add(new System.Windows.Shapes.Polyline { Points = puntos, Stroke = new SolidColorBrush(Arte.Hex("8F7BFF")), StrokeThickness = 4 * s, Opacity = 0.6, StrokeLineJoin = PenLineJoin.Miter });
+        rayo.Children.Add(new System.Windows.Shapes.Polyline { Points = puntos, Stroke = new SolidColorBrush(Arte.Hex("FFF6A0")), StrokeThickness = 2 * s, StrokeLineJoin = PenLineJoin.Miter });
+        // Aviso: el mismo camino, delgadito y tenue, antes de que caiga.
+        var aviso = new System.Windows.Shapes.Polyline { Points = puntos, Stroke = new SolidColorBrush(Arte.Hex("FFF6A0")), StrokeThickness = s * 0.6, Opacity = 0.45, IsHitTestVisible = false, Visibility = Visibility.Collapsed, StrokeDashArray = new DoubleCollection { 2, 2 } };
+        o.C.Children.Add(aviso); o.C.Children.Add(rayo);
+        o.NubeImg = new Image { Source = ArteJuegos.Nube(), Width = 32 * s, Height = 14 * s, Stretch = Stretch.Fill, IsHitTestVisible = false };
+        Arte.Escalar(o.NubeImg); Canvas.SetTop(o.NubeImg, nubeY * s);
+        o.C.Children.Add(o.NubeImg);
+        o.Rayo = rayo; o.Aviso = aviso;
+        juego.Children.Insert(juego.Children.IndexOf(yo), o.C);
+        cols.Add(o); Nubes++;
+        topeNube = nubeY;
     }
 
     void Cuerpo(Canvas c, double top, double alto)
@@ -7359,6 +7960,9 @@ class Vuelo : Window
         foreach (var o in cols) juego.Children.Remove(o.C);
         cols.Clear();
         y = 70; vy = 0; dist = 0; puntos = 0; columnas = 0; proxima = 70; vel = 1.7; ultimoCentro = 80;
+        creadas = 0; topeNube = 0; avisoRecord = false; bannerHasta = 0; enSuelo = false;
+        banner.Visibility = Visibility.Collapsed;
+        foreach (var st in estrellas) st.Visibility = Visibility.Collapsed;
         enJuego = true; perdio = false; pedido = false; aviso.Text = "";
         ((FrameworkElement)aviso.Parent).Visibility = Visibility.Collapsed;
         vuelos++;
@@ -7367,14 +7971,37 @@ class Vuelo : Window
     void Perder()
     {
         var a = Caja();
-        UltimoChoque = string.Format("caja ({0:0.0}-{1:0.0}), vy {2:0.0}, columna {3}", a.Top, a.Bottom, vy, columnas + 1);
-        foreach (var o in cols) if (o.X + AnchoCol + 4 > a.Left) { UltimoChoque += string.Format(", hueco {0:0.0}-{1:0.0} en x {2:0.0}", o.Centro - o.Hueco / 2, o.Centro + o.Hueco / 2, o.X); break; }
+        UltimoChoque = string.Format("{0}: caja ({1:0.0}-{2:0.0}), vy {3:0.0}, columna {4}", choqueCon, a.Top, a.Bottom, vy, columnas + 1);
+        Col antes = null;
+        foreach (var o in cols)
+        {
+            double arr, aba;
+            if (o.X + o.Ancho + 4 <= a.Left) { antes = o; continue; }
+            Hueco(o, a, out arr, out aba);
+            UltimoChoque += string.Format(", {0} {1:0.0}-{2:0.0} en x {3:0.0}{4}", o.Nube ? "nube, libre" : o.Mueve ? "hueco que se mueve" : "hueco", arr, aba, o.X, o.Viento != 0 ? ", viento " + o.Viento : "");
+            if (antes != null) { Hueco(antes, a, out arr, out aba); UltimoChoque += string.Format("; antes {0} {1:0.0}-{2:0.0}{3}", antes.Nube ? "nube" : antes.Mueve ? "móvil" : "columna", arr, aba, antes.Viento != 0 ? ", viento " + antes.Viento : ""); }
+            break;
+        }
         enJuego = false; perdio = true; tPerdio = t; Muertes++; vy = Math.Min(vy, 0) - 2;
         mejorSesion = Math.Max(mejorSesion, puntos); totalSesion += puntos;
         bool record = puntos > Ajustes.RecordVuelo;
-        if (record) { Ajustes.RecordVuelo = puntos; Ajustes.Guardar(); txtRecord.Text = "REC " + puntos.ToString("00000"); }
+        if (record) { Ajustes.RecordVuelo = puntos; Ajustes.Guardar(); }
+        txtRecord.Text = "REC " + Ajustes.RecordVuelo.ToString("00000");
+        banner.Visibility = Visibility.Collapsed;
         aviso.Text = (record ? "¡RÉCORD! " : "¡Ay! ") + puntos + " puntos\nESPACIO para otra · ESC para salir";
         ((FrameworkElement)aviso.Parent).Visibility = Visibility.Visible;
+        // El golpe: destello, chispas, la ventana tiembla y le dan vueltas estrellitas. Al llegar al piso, polvo.
+        destelloHasta = t + 2; enSuelo = false;
+        Soltar(8, PX + 6, y, -1, -1.2, 1.8, 0.2, 16, "FFE45C", 2);
+        Soltar(4, PX + 6, y, -1, -1.2, 1.8, 0.2, 14, "FFFFFF", 2);
+        Sacudir();
+    }
+
+    void Sacudir()
+    {
+        if (!IsLoaded || Mascota.Midiendo || double.IsNaN(Left) || double.IsNaN(Top)) return;
+        if (sacudir == 0) { baseLeft = Left; baseTop = Top; }
+        sacudir = 10; Sacudidas++;
     }
 
     // Si sales a medio vuelo, ese intento también cuenta (puntos, récord y efecto en ánimo y energía).
@@ -7390,13 +8017,19 @@ class Vuelo : Window
     {
         t++;
         if (t % 60 == 0) Win.RecogerBasura();   // cada ~2 s
+        if (sacudir > 0)
+        {
+            sacudir--;
+            double d = sacudir == 0 ? 0 : Math.Ceiling(sacudir / 3.0) * (sacudir % 2 == 0 ? 1 : -1);
+            Left = baseLeft + d; Top = baseTop + (sacudir % 3 == 1 ? d * 0.5 : 0);
+        }
         if (enJuego)
         {
             vel = Math.Min(2.8, 1.7 + dist / 4000.0);
             dist += vel;
             if (Auto) Piloto();
-            if (pedido) { vy = Aleteo; pedido = false; }
-            vy = Math.Min(CaidaMax, vy + Gravedad);
+            if (pedido) { vy = Aleteo; pedido = false; Bocanada(); }
+            vy = Math.Min(CaidaMax, vy + Gravedad + VientoEn(Caja()));
             y += vy;
             if (y < Techo) { y = Techo; if (vy < 0) vy = 0; }
             var c = Caja();
@@ -7404,20 +8037,43 @@ class Vuelo : Window
             {
                 var o = cols[i];
                 o.X -= vel;
-                if (!o.Pasada && o.X + AnchoCol < c.X) { o.Pasada = true; puntos++; columnas++; Pasadas++; }
+                if (o.Mueve) { o.Dy = o.Amp * Math.Sin(o.Fase + t * Ola); o.Centro = o.Base + o.Dy; }
+                if (o.Viento != 0)
+                    for (int k = 0; k < o.Rayas.Count; k++)
+                    {
+                        double ry = o.RayasY[k] + (o.Viento < 0 ? -3 : 3);
+                        if (ry < Techo) ry = Piso - 10; else if (ry > Piso - 10) ry = Techo;
+                        o.RayasY[k] = ry;
+                    }
+                if (o.Nube) Tormenta(o);
+                if (!o.Pasada && o.X + o.Ancho < c.X) { o.Pasada = true; puntos++; columnas++; Pasadas++; }
                 if (o.Galleta != null && c.IntersectsWith(new Rect(o.X + AnchoCol / 2 - 6, o.Centro - 6, 12, 12)))
-                { o.C.Children.Remove(o.Galleta); o.Galleta = null; puntos += 5; Galletas++; }
+                {
+                    o.C.Children.Remove(o.Galleta); o.Galleta = null; puntos += 5; Galletas++;
+                    Soltar(7, o.X + AnchoCol / 2, o.Centro, -vel * 0.3, -1, 1.6, 0.12, 16, "FFE45C", 2);
+                    Soltar(3, o.X + AnchoCol / 2, o.Centro, -vel * 0.3, -1, 1.6, 0.12, 14, "FFFFFF", 2);
+                    Flotar("+5", o.X + AnchoCol / 2, o.Centro - 10); Chispazos++;
+                }
                 if (o.X < -40) { juego.Children.Remove(o.C); cols.RemoveAt(i); }
             }
             proxima -= vel;
-            if (proxima <= 0) { cols.Add(NuevaCol()); proxima = 104 + rnd.Next(25); }
+            if (proxima <= 0) { proxima = 104 + rnd.Next(25); NuevaCol(); }
+            // Pasaste tu récord: aviso arriba y el REC sube contigo.
+            if (!avisoRecord && Ajustes.RecordVuelo > 0 && puntos > Ajustes.RecordVuelo)
+            {
+                avisoRecord = true; AvisosRecord++; bannerHasta = t + 50; banner.Visibility = Visibility.Visible;
+                Soltar(6, AnchoJ / 2, 10, 0, -0.5, 1.4, 0.1, 18, "FFE45C", 2);
+            }
+            if (bannerHasta > 0 && t >= bannerHasta) { bannerHasta = 0; banner.Visibility = Visibility.Collapsed; }
             if (Choca()) Perder();
         }
         else if (perdio)
         {
-            // Cae al suelo, aturdida.
+            // Cae al suelo, aturdida; al llegar levanta polvo.
             vy = Math.Min(CaidaMax, vy + Gravedad);
             y = Math.Min(Piso - 12, y + vy);
+            if (y >= Piso - 12 && !enSuelo) { enSuelo = true; Polvos++; Soltar(7, PX, Piso - 2, 0, -0.9, 1.4, 0.09, 18, Orilla[tema], 2.5); }
+            foreach (var o in cols) if (o.Nube) Tormenta(o);
             if (Seguir && t >= tPerdio + 40) Empezar();
         }
         else
@@ -7425,9 +8081,83 @@ class Vuelo : Window
             y = 70 + Math.Sin(t / 6.0) * 3;
             if (Seguir && t > 20) { Empezar(); pedido = true; }
         }
+        MoverChispas();
         // Relámpagos de la tormenta.
         if (tema == 3 && --proxDestello <= 0) { destelloHasta = t + 4; proxDestello = 150 + rnd.Next(250); }
         Dibujar();
+    }
+
+    // La nube: un rato quieta, luego avisa (parpadea y se ve por dónde caerá) y luego cae el rayo hasta el piso.
+    void Tormenta(Col o)
+    {
+        o.Ciclo = RayoFijo ? RayoDesde : (o.Ciclo + 1) % CicloRayo;
+        bool avisa = o.Ciclo >= AvisoRayo && o.Ciclo < RayoDesde, cae = o.Ciclo >= RayoDesde;
+        if (cae && !o.RayoActivo) { Rayos++; if (destelloHasta < t) destelloHasta = t + 1; }
+        o.RayoActivo = cae;
+        var va = avisa ? Visibility.Visible : Visibility.Collapsed;
+        if (o.Aviso.Visibility != va) o.Aviso.Visibility = va;
+        var vr = cae ? Visibility.Visible : Visibility.Collapsed;
+        if (o.Rayo.Visibility != vr) o.Rayo.Visibility = vr;
+        double op = avisa && (o.Ciclo / 2) % 2 == 0 ? 0.6 : 1;
+        if (o.NubeImg.Opacity != op) o.NubeImg.Opacity = op;
+    }
+
+    double VientoEn(Rect a)
+    {
+        foreach (var o in cols) if (o.Viento != 0 && a.Right > o.X - ZonaViento && a.Left < o.X + AnchoCol + 8) return o.Viento;
+        return 0;
+    }
+
+    // ---------------------------------------------------------------- efectos
+    Brush Pincel(string col)
+    {
+        Brush b;
+        if (!pinceles.TryGetValue(col, out b)) { b = new SolidColorBrush(Arte.Hex(col)); b.Freeze(); pinceles[col] = b; }
+        return b;
+    }
+
+    void Soltar(int n, double x, double yy, double vx, double vyy, double dispersion, double peso, int vida, string col, double lado)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            Chispa ch = null;
+            foreach (var c in chispas) if (c.Vida <= 0) { ch = c; break; }
+            if (ch == null)
+            {
+                if (chispas.Count >= MaxChispas) { ch = chispas[0]; foreach (var c in chispas) if (c.Vida < ch.Vida) ch = c; }
+                else { ch = new Chispa { E = new Border { IsHitTestVisible = false } }; juego.Children.Insert(juego.Children.IndexOf(destello), ch.E); chispas.Add(ch); }
+            }
+            ch.X = x; ch.Y = yy;
+            ch.Vx = vx + (rnd.NextDouble() * 2 - 1) * dispersion; ch.Vy = vyy + (rnd.NextDouble() * 2 - 1) * dispersion;
+            ch.Peso = peso; ch.Vida = ch.Max = vida + rnd.Next(4);
+            double l = (lado + (i % 3 == 0 ? 1 : 0)) * s;
+            ch.E.Width = ch.E.Height = l; ch.E.Background = Pincel(col); ch.E.Visibility = Visibility.Visible;
+        }
+    }
+
+    // Al aletear: tres bocanadas de aire que se quedan atrás.
+    void Bocanada()
+    {
+        Bocanadas++;
+        Soltar(3, PX - 10, y + 5, -vel * 0.6, 0.5, 0.45, -0.01, 11, "F4F4FF", 2);
+    }
+
+    void Flotar(string texto, double x, double yy)
+    {
+        flotante.Text = texto; flotX = x; flotY = yy; flotVida = 26;
+        flotanteCaja.Visibility = Visibility.Visible;
+    }
+
+    void MoverChispas()
+    {
+        foreach (var ch in chispas)
+        {
+            if (ch.Vida <= 0) continue;
+            ch.Vida--; ch.Vy += ch.Peso; ch.X += ch.Vx; ch.Y += ch.Vy;
+            if (ch.Y > Piso - 1) { ch.Y = Piso - 1; ch.Vy = -ch.Vy * 0.3; ch.Vx *= 0.7; }
+            if (ch.Vida <= 0) ch.E.Visibility = Visibility.Collapsed;
+        }
+        if (flotVida > 0) { flotVida--; flotY -= 0.7; if (flotVida == 0) flotanteCaja.Visibility = Visibility.Collapsed; }
     }
 
     // Caja de choque de la voladora (en píxeles del juego), un poco más chica que su dibujo para ser justos.
@@ -7437,28 +8167,81 @@ class Vuelo : Window
         return new Rect(PX - 16 + c.X + 3, y - 16 + c.Y + 5, Math.Max(4, c.Width - 6), Math.Max(4, c.Height - 10));
     }
 
+    // Para el piloto: la caja que abarca todos los cuadros de vuelo (al aletear cambia el dibujo, y con él su caja).
+    Rect envolvente = Rect.Empty;
+    Rect CajaPiloto()
+    {
+        if (envolvente.IsEmpty)
+        {
+            int t0 = t;
+            foreach (int que in new[] { 0, 1, 3 })
+                for (t = 0; t < 8; t++)
+                {
+                    var c = Carrera.Contorno(Cuadro(que));
+                    var r = new Rect(c.X + 3, c.Y + 5, Math.Max(4, c.Width - 6), Math.Max(4, c.Height - 10));
+                    envolvente = envolvente.IsEmpty ? r : Rect.Union(envolvente, r);
+                }
+            t = t0;
+        }
+        return new Rect(PX - 16 + envolvente.X, y - 16 + envolvente.Y, envolvente.Width, envolvente.Height);
+    }
+
     bool Choca()
     {
         var a = Caja();
-        if (a.Bottom >= Piso) return true;
+        if (a.Bottom >= Piso) { choqueCon = "suelo"; return true; }
         foreach (var o in cols)
+        {
+            double dy = o.Mueve ? o.Dy : 0;
             foreach (var p in o.Partes)
-                if (a.Left < o.X + p.Right && o.X + p.Left < a.Right && a.Top < p.Bottom && p.Top < a.Bottom) return true;
+                if (a.Left < o.X + p.Right && o.X + p.Left < a.Right && a.Top < p.Bottom + dy && p.Top + dy < a.Bottom) { choqueCon = o.Nube ? "nube" : "columna"; return true; }
+            if (o.RayoActivo && a.Left < o.X + 19 && o.X + 13 < a.Right && a.Bottom > o.NubeY + 12) { choqueCon = "rayo"; return true; }
+        }
         return false;
     }
 
-    // Jugador automático: aletea al bajar a la altura justa para que el brinco quede a la mitad del próximo hueco
-    // (entre no rozar la orilla de arriba al subir y no tocar la de abajo al caer).
+    // Lo que queda libre en un obstáculo mientras lo cruzas: el hueco (si se mueve, lo que sobra en todo el rato que
+    // tardas en pasarlo) o, en la nube, de su orilla de arriba para arriba (por abajo puede caer el rayo).
+    void Hueco(Col o, Rect a, out double arriba, out double abajo)
+    {
+        if (o.Nube) { arriba = Math.Max(Techo - 4, o.NubeY - 62); abajo = o.NubeY; return; }
+        if (!o.Mueve) { arriba = o.Centro - o.Hueco / 2; abajo = o.Centro + o.Hueco / 2; return; }
+        double v = Math.Max(0.5, vel);
+        int desde = (int)Math.Max(0, (o.X - a.Right) / v), hasta = (int)Math.Ceiling(Math.Max(0, o.X + o.Ancho - a.Left) / v) + 1;
+        double cMax = double.MinValue, cMin = double.MaxValue;
+        for (int k = desde; k <= hasta; k++) { double c = o.Base + o.Amp * Math.Sin(o.Fase + (t + k) * Ola); cMax = Math.Max(cMax, c); cMin = Math.Min(cMin, c); }
+        arriba = cMax - o.Hueco / 2; abajo = cMin + o.Hueco / 2;
+    }
+
+    // Jugador automático: aletea un momento antes de que su panza pase de la altura justa, para que el brinco quede a la
+    // mitad del hueco que viene (y, si ya está cerca, también del siguiente). Cuenta las ráfagas, que alargan o acortan
+    // el brinco; si los dos huecos no caben juntos, se pega al lado del primero que queda más cerca del segundo.
     void Piloto()
     {
-        var a = Caja();
+        var a = CajaPiloto();
         Col sig = null;
-        foreach (var o in cols) if (o.X + AnchoCol + 4 > a.Left) { sig = o; break; }
-        if (sig == null) { if (a.Bottom >= AltoJ / 2 + 10 && vy >= 0) pedido = true; return; }
-        double subida = Aleteo * Aleteo / (2 * Gravedad);
-        double arriba = sig.Centro - sig.Hueco / 2, abajo = sig.Centro + sig.Hueco / 2;
-        double fondo = Math.Min(abajo - 3, (arriba + a.Height + subida + abajo - 3) / 2);
-        if (a.Bottom >= fondo && vy >= 0) pedido = true;
+        foreach (var o in cols) if (o.X + o.Ancho + 4 > a.Left) { sig = o; break; }
+        double viento = VientoEn(a);
+        if (sig == null) { if (vy >= 0 && a.Bottom + vy + Gravedad + viento >= AltoJ / 2 + 10) pedido = true; return; }
+        double horizonte = a.Right + vel * 24;
+        double vMin = Math.Min(0, viento);
+        foreach (var o in cols) if (o.X + o.Ancho + 4 > a.Left && o.Viento < 0 && o.X - ZonaViento < horizonte) vMin = Math.Min(vMin, o.Viento);
+        double subida = Aleteo * Aleteo / (2 * (Gravedad + vMin));
+        double arriba = double.MinValue, abajo = double.MaxValue, sigCentro = double.NaN; int cuantos = 0;
+        foreach (var o in cols)
+        {
+            if (o.X + o.Ancho + 4 <= a.Left) continue;
+            if (cuantos > 0 && o.X > horizonte) break;
+            double ar, ab; Hueco(o, a, out ar, out ab);
+            if (cuantos > 0 && Math.Min(abajo, ab) - Math.Max(arriba, ar) < a.Height + subida + 10) { sigCentro = (ar + ab) / 2; break; }
+            arriba = Math.Max(arriba, ar); abajo = Math.Min(abajo, ab); cuantos++;
+        }
+        const double vTipica = 4.4, vMax = 6.5;
+        double fondo;
+        if (double.IsNaN(sigCentro)) fondo = Math.Min(abajo - 2, (arriba + a.Height + subida + vTipica + abajo - 2) / 2);
+        else if (sigCentro > (arriba + abajo) / 2) fondo = abajo - 2;                              // lo que sigue va más abajo
+        else fondo = Math.Min(abajo - 2, arriba + a.Height + subida + vMax + 2);                   // lo que sigue va más arriba
+        if (vy >= 0 && a.Bottom + Math.Min(CaidaMax, vy + Gravedad + viento) >= fondo) pedido = true;
     }
 
     void Dibujar()
@@ -7467,18 +8250,52 @@ class Vuelo : Window
         var b = Cuadro(que);
         if (!ReferenceEquals(yo.Source, b)) yo.Source = b;
         Canvas.SetLeft(yo, (PX - 16) * s); Canvas.SetTop(yo, Math.Round(y - 16) * s);
-        foreach (var o in cols) Canvas.SetLeft(o.C, Math.Round(o.X) * s);
+        foreach (var o in cols)
+        {
+            Canvas.SetLeft(o.C, Math.Round(o.X) * s);
+            if (o.Mueve) Canvas.SetTop(o.C, Math.Round(o.Dy) * s);
+            for (int k = 0; k < o.Rayas.Count; k++) Canvas.SetTop(o.Rayas[k], Math.Round(o.RayasY[k]) * s);
+        }
         if (enJuego)
         {
             Canvas.SetLeft(lejos, -Math.Round((dist * 0.3) % AnchoJ) * s);
             Canvas.SetLeft(techo, -Math.Round((dist * 0.5) % AnchoJ) * s);
         }
-        double op = t <= destelloHasta ? 0.15 * (destelloHasta - t + 1) : 0;
-        if (destello.Opacity != op) destello.Opacity = op;
+        // Estrellitas de mareo sobre su cabeza mientras cae.
+        double cabeza = y - 16 + Carrera.Contorno(b).Y - 2;
+        for (int i = 0; i < estrellas.Count; i++)
+        {
+            var st = estrellas[i];
+            var vis = perdio ? Visibility.Visible : Visibility.Collapsed;
+            if (st.Visibility != vis) st.Visibility = vis;
+            if (!perdio) continue;
+            double ang = t * 0.3 + i * 2 * Math.PI / 3;
+            Canvas.SetLeft(st, (PX + Math.Cos(ang) * 9 - 4) * s); Canvas.SetTop(st, (cabeza + Math.Sin(ang) * 2 - 4) * s);
+        }
+        foreach (var ch in chispas)
+        {
+            if (ch.Vida <= 0) continue;
+            Canvas.SetLeft(ch.E, Math.Round(ch.X) * s - ch.E.Width / 2); Canvas.SetTop(ch.E, Math.Round(ch.Y) * s - ch.E.Height / 2);
+            double op = Math.Min(1, ch.Vida / (ch.Max * 0.5));
+            if (ch.E.Opacity != op) ch.E.Opacity = op;
+        }
+        if (flotVida > 0)
+        {
+            flotanteCaja.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(flotanteCaja, flotX * s - flotanteCaja.DesiredSize.Width / 2); Canvas.SetTop(flotanteCaja, flotY * s - flotanteCaja.DesiredSize.Height / 2);
+            flotanteCaja.Opacity = Math.Min(1, flotVida / 8.0);
+        }
+        double opd = t <= destelloHasta ? 0.15 * (destelloHasta - t + 1) : 0;
+        if (destello.Opacity != opd) destello.Opacity = opd;
         string pts = puntos.ToString("00000");
         if (txtPuntos.Text != pts) txtPuntos.Text = pts;
+        string rec = "REC " + Math.Max(Ajustes.RecordVuelo, enJuego ? puntos : 0).ToString("00000");
+        if (txtRecord.Text != rec) txtRecord.Text = rec;
     }
 
     // Foto del juego (para las pruebas).
     public FrameworkElement Juego { get { return juego; } }
+
+    // Para las pruebas: una nube justo enfrente y tu mascota a la altura de su rayo.
+    public void NubeDePrueba() { NuevaNube(PX + 10, 50); proxima = 9999; y = 100; vy = 0; }
 }

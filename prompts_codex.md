@@ -338,7 +338,7 @@ A 16-bit pixel art icon sheet, one 1024x512 image, 8x4 grid of 128x128 cells, ea
 
 ## Minijuegos
 
-Estas dos hojas son opcionales: si faltan, la Resortera y el Vuelo usan un arte sencillo dibujado por el propio juego. Las texturas (bloques y columnas) deben llenar la celda completa, porque el juego recorta de ellas bloques y columnas de cualquier tamaño.
+Estas hojas son opcionales: si faltan, la Resortera y el Vuelo usan un arte sencillo dibujado por el propio juego. Las texturas (bloques y columnas) deben llenar la celda completa, porque el juego recorta de ellas bloques y columnas de cualquier tamaño.
 
 ### 39. `resortera.png` — Resortera: resortera, dianas y texturas de bloques
 
@@ -352,5 +352,13 @@ Estas dos hojas son opcionales: si faltan, la Resortera y el Vuelo usan un arte 
 16-bit pixel art obstacle sheet for a side-scrolling flying mini-game. One 1024x512 image, a 4-column x 2-row grid of 256x256 cells. Every item is drawn on a strict 32x32 pixel grid per cell and upscaled with nearest-neighbor so each art pixel is a perfect 8x8 square block: no anti-aliasing, no blur, no gradients, no dithering noise. Flat colors, at most 8 colors per item, simple 2-tone shading with light from the top-left. Transparent background (if transparency is not possible use solid flat magenta #FF00FF). No text, no labels, no grid lines, no watermark, no characters, no pipes. Top row, left to right: four seamless VERTICAL textures for floating rock pillars, each one filling the ENTIRE cell edge to edge and tiling seamlessly from top to bottom, no outline, no empty border: 1) dark volcanic basalt with glowing orange lava veins; 2) teal sea rock with pink coral and white barnacles; 3) grey mossy stone with green vines; 4) dark violet storm crystal with light blue shine. Bottom row, in the same order: the matching wide rocky end cap for each pillar, spanning the full cell width, about 10 pixels tall, touching the TOP edge of the cell with transparent space below it, 1-pixel dark outline #1B1426.
 ```
 
+### 41. `resortera2.png` — Resortera: barril, roca, globo, explosión y humo
+
+La fila de arriba se dibuja en una cuadrícula de 16x16 (el juego la muestra del mismo tamaño que un bloque); la de abajo, en 32x32. El hilo del globo debe llegar a la orilla de abajo de su celda: ahí se amarra la diana.
+
+```
+16-bit pixel art prop sheet for a desktop slingshot mini-game. One 1024x512 image, a 4-column x 2-row grid of 256x256 cells. Transparent background (if transparency is not possible use solid flat magenta #FF00FF). No text, no labels, no grid lines, no frame borders, no watermark, no characters, no animals. Flat colors, at most 8 colors per item, simple 2-tone shading with light from the top-left, 1-pixel dark outline #1B1426, no anti-aliasing, no blur, no gradients, no dithering noise. TOP ROW: each item is drawn on a strict 16x16 pixel grid and upscaled with nearest-neighbor so each art pixel is a perfect 16x16 square block, filling its cell: 1) a small wooden powder barrel standing upright with two dark iron hoops, a red band around the middle and a little yellow spark symbol painted on it, filling the cell; 2) a round grey boulder with a lighter top-left side and a few green moss pixels on top, almost filling the cell; 3) a round red party balloon in the upper two thirds of the cell with a white shine pixel, and its thin light grey string hanging straight down to touch the BOTTOM edge of the cell; 4) the same balloon popped: a few torn red rubber scraps scattered in the cell, no string. BOTTOM ROW: each item is drawn on a strict 32x32 pixel grid and upscaled with nearest-neighbor so each art pixel is a perfect 8x8 square block: 5) a bright cartoon explosion burst, a yellow and white core with orange and red spiky flames radiating out, centered, filling most of the cell; 6) a puffy cloud of grey-violet smoke made of three overlapping round puffs, centered; 7) empty, fully transparent; 8) empty, fully transparent.
+```
+
 ---
-Total: 40 hojas principales (las hojas extra no tienen prompt aquí). Puedes ir agregándolas poco a poco: las que falten en `arte\` siguen usando el sprite que ya está en `sprites\`.
+Total: 41 hojas principales (las hojas extra no tienen prompt aquí). Puedes ir agregándolas poco a poco: las que falten en `arte\` siguen usando el sprite que ya está en `sprites\`.
