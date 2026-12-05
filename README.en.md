@@ -191,7 +191,7 @@ A minigame like Chrome's offline dinosaur game, starring your pet. Open it with 
 
 A flap-between-the-columns minigame, in its own window like the Race. Open it with **Vuelo** from its menu.
 
-![Four Flight games: Dracoryx at the volcano with cookies, Abisaurio at the beach, Silvacorn in the forest and Tempestad among storm clouds](docs/capturas/vuelo.png)
+![Four Flight games: Dracoryx at the volcano next to a cookie, Abisaurio at the beach, Silvacorn in the forest and Tempestad among storm clouds](docs/capturas/vuelo.png)
 
 - **Space, ↑ or click** to flap; **Esc** to quit. If you crash, **Space** for another round. Drag the window by its title.
 - Fly through the gap between the rock columns: each column is worth 1 point, and the cookie that shows up in some gaps is worth 5. The gap slowly closes and everything gets a little faster.

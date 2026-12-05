@@ -189,7 +189,7 @@ Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carre
 
 Minijuego de aletear entre columnas, en su propia ventana como la Carrera. Se abre con **Vuelo** en su menú.
 
-![Cuatro partidas de Vuelo: Dracoryx en el volcán con galletas, Abisaurio en la playa, Silvacorn en el bosque y Tempestad entre nubarrones](docs/capturas/vuelo.png)
+![Cuatro partidas de Vuelo: Dracoryx en el volcán junto a una galleta, Abisaurio en la playa, Silvacorn en el bosque y Tempestad entre nubarrones](docs/capturas/vuelo.png)
 
 - **Espacio, ↑ o clic** para aletear; **Esc** para salir. Si chocas, **Espacio** para otra. La ventana se arrastra del título.
 - Pasa por el hueco entre las columnas de roca: cada columna da 1 punto, y la galleta que sale en algunos huecos da 5. El hueco se cierra poco a poco y todo va un poco más rápido.
