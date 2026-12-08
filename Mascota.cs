@@ -27,8 +27,8 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.21.1.0")]
-[assembly: AssemblyFileVersion("4.21.1.0")]
+[assembly: AssemblyVersion("4.22.0.0")]
+[assembly: AssemblyFileVersion("4.22.0.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -692,6 +692,7 @@ class Mascota : Window
         Arte.CambiarEstilo(Ajustes.Estilo);
         try { Arte.Dpi = Win.GetDpiForSystem() / 96.0; } catch { }
         Actualizada = args.Length > 0 && args[0] == "--actualizada";
+        Recuperada = args.Length > 0 && args[0] == "--recuperada";
         if (args.Length > 0 && args[0] == "--buscar-actualizacion") { File.WriteAllText(Path.Combine(Dir, "prueba_actualizacion.txt"), Actualizador.Buscar(false) + "\r\n"); return; }
         if (args.Length > 0 && args[0] == "--vista") { Vista.Generar(); return; }
         if (args.Length > 0 && args[0] == "--prueba") { Vista.ProbarBatalla(); Environment.ExitCode = Fallas > 0 ? 1 : 0; return; }
@@ -747,12 +748,14 @@ class Mascota : Window
         var ventana = new Mascota();
         app.SessionEnding += (s, e) => ventana.Guardar();   // apagar o cerrar sesión
         app.Run(ventana);
-        if (Actualizador.Reiniciar)
+        if (Actualizador.Reiniciar || Reabrir)
         {
-            // Suelta el seguro de una sola copia y abre la versión nueva (ya quedó como Pixbeast.exe).
+            // Suelta el seguro de una sola copia y se vuelve a abrir: la versión nueva (ya quedó como Pixbeast.exe)
+            // o, tras recuperar un respaldo, este mismo programa con la partida recuperada.
             try { if (unico != null) { unico.ReleaseMutex(); unico.Dispose(); unico = null; } } catch { }
-            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(Dir, "Pixbeast.exe"), "--actualizada") { WorkingDirectory = Dir }); }
-            catch (Exception ex) { Log("error: no pude abrir la versión nueva: " + ex.Message); }
+            string exe = Actualizador.Reiniciar ? Path.Combine(Dir, "Pixbeast.exe") : Assembly.GetExecutingAssembly().Location;
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, Actualizador.Reiniciar ? "--actualizada" : "--recuperada") { WorkingDirectory = Dir }); }
+            catch (Exception ex) { Log("error: no pude volver a abrirme: " + ex.Message); }
         }
         GC.KeepAlive(unico);
     }
@@ -768,6 +771,7 @@ class Mascota : Window
     static int MedirJuego;                   // 1 resortera, 2 vuelo
     static bool MedirTamanos;
     static bool Actualizada;                 // se abrió tras actualizarse sola
+    static bool Recuperada, Reabrir;         // se abrió tras recuperar un respaldo / al cerrar, volver a abrirse
 
     // log.txt nunca pasa de ~64 KB y no se llena si un error se repite.
     public static void Log(string texto)
@@ -920,6 +924,7 @@ class Mascota : Window
             Animar();
             if (origen == "nuevo") { D.Album.Clear(); eligiendo = true; Vigilar(); PedirHuevo(false); }
             else if (Actualizada) Decir("¡Me actualicé a la " + Actualizador.Actual.ToString(2) + "!", 90);
+            else if (Recuperada) Decir("¡Volví! Recuperé mi partida", 90);
             else if (D.Esp.Etapa == 0) Decir("¡Un huevo!", 60);
             Log(string.Format("inicio {0} nivel {1} (datos: {2})", D.Id, D.Nivel, origen));
             if (!MedirSinBandeja) try { bandeja = new Bandeja(this); } catch (Exception ex) { Log("error: sin ícono en la bandeja: " + ex.Message); }
@@ -1004,8 +1009,10 @@ class Mascota : Window
     // y antes pasa la copia anterior a .bak2 (así un error nunca se lleva los dos respaldos de un golpe).
     // Devuelve false si no pudo; la primera vez lo avisa en pantalla (por ejemplo, si la carpeta no deja escribir).
     bool avisoSinGuardar, sinGuardar;   // sinGuardar: la partida dañada no se pudo apartar; no se escribe encima
+    bool recuperada;                    // ya se puso la partida de un respaldo: al cerrar no se escribe encima
     public bool Guardar()
     {
+        if (recuperada) return false;
         if (sinGuardar)
         {
             if (!avisoSinGuardar) { avisoSinGuardar = true; Log("error: partida dañada sin copia: no se guarda encima"); }
@@ -1843,6 +1850,54 @@ class Mascota : Window
             d = Datos.Cargar(p, out o); ok(o == "principal-incompleto" && d.Nivel == 9, "si solo hay un archivo cortado, se rescata lo que tiene");
             p = Path.Combine(dir, "sin_copia.txt"); File.WriteAllText(p, "basura"); Directory.CreateDirectory(p + ".dañado");
             d = Datos.Cargar(p, out o); ok(o == "dañado" && Directory.GetFiles(dir, "sin_copia.txt.*.dañado").Length == 1, "si no se puede apartar con el nombre de siempre, usa otro");
+
+            // Respaldo: armar el zip, leerlo, recuperarlo en otra carpeta y no dejar pasar nombres raros.
+            string rsA = Path.Combine(dir, "respaldo_a"), rsB = Path.Combine(dir, "respaldo_b"), rsZip = Path.Combine(dir, "respaldo.zip"), rsErr;
+            Directory.CreateDirectory(Path.Combine(rsA, "reserva", "liberadas"));
+            var rsMia = new Datos { Id = "brasa_4_aurodrake", Nivel = 14, Apodo = "Chispa" }; rsMia.Anotar(rsMia.Id); rsMia.Guardar(Path.Combine(rsA, "mascota.txt"));
+            buena.Guardar(Path.Combine(rsA, "reserva", "20261208_120000_000_marea_3_coralix.txt"));
+            buena.Guardar(Path.Combine(rsA, "reserva", "liberadas", "20261208_120001_000_marea_3_coralix.txt"));
+            File.WriteAllText(Path.Combine(rsA, "ajustes.txt"), "tamano=5\nrecordVuelo=77\n");
+            File.WriteAllText(Path.Combine(rsA, "log.txt"), "no va en el respaldo");
+            rsErr = Respaldo.Crear(rsA, rsZip);
+            Respaldo.Contenido rsCont = null;
+            if (rsErr == null) rsCont = Respaldo.Leer(rsZip, out rsErr);
+            ok(rsErr == null && rsCont != null && rsCont.Mascota.Nivel == 14 && rsCont.Mascota.Apodo == "Chispa" && rsCont.Reserva == 1 && rsCont.Archivos.Count == 4 && !rsCont.Archivos.ContainsKey("log.txt"),
+                "el respaldo .zip lleva mascota, reserva, liberadas y ajustes (no el log) y se vuelve a leer" + (rsErr != null ? " (" + rsErr + ")" : ""));
+            // Recuperar en una carpeta con otra partida: la de antes queda en antes_de_recuperar\<fecha>.
+            Directory.CreateDirectory(Path.Combine(rsB, "reserva"));
+            var rsOtra = new Datos { Id = "marea_2_aletin", Nivel = 3 }; rsOtra.Anotar(rsOtra.Id); rsOtra.Guardar(Path.Combine(rsB, "mascota.txt"));
+            File.WriteAllText(Path.Combine(rsB, "reserva", "vieja.txt"), "x");
+            rsErr = rsCont != null ? Respaldo.Aplicar(rsCont, rsB) : "sin respaldo";
+            var rsYa = Datos.LeerArchivo(Path.Combine(rsB, "mascota.txt"));
+            var rsApartes = Directory.Exists(Path.Combine(rsB, "antes_de_recuperar")) ? Directory.GetDirectories(Path.Combine(rsB, "antes_de_recuperar")) : new string[0];
+            ok(rsErr == null && rsYa != null && rsYa.Nivel == 14 && File.ReadAllText(Path.Combine(rsB, "ajustes.txt")).Contains("recordVuelo=77")
+                && File.Exists(Path.Combine(rsB, "reserva", "20261208_120000_000_marea_3_coralix.txt")) && !File.Exists(Path.Combine(rsB, "reserva", "vieja.txt"))
+                && rsApartes.Length == 1 && Datos.LeerArchivo(Path.Combine(rsApartes[0], "mascota.txt")).Id == "marea_2_aletin" && File.Exists(Path.Combine(rsApartes[0], "reserva", "vieja.txt")),
+                "recuperar pone la partida del respaldo y aparta la de antes en antes_de_recuperar" + (rsErr != null ? " (" + rsErr + ")" : ""));
+            // Una carpeta de Pixbeast copiada a mano también sirve: se elige su mascota.txt.
+            rsCont = Respaldo.Leer(Path.Combine(rsA, "mascota.txt"), out rsErr);
+            ok(rsCont != null && rsCont.Mascota.Nivel == 14 && rsCont.Archivos.ContainsKey("reserva/liberadas/20261208_120001_000_marea_3_coralix.txt") && !rsCont.Archivos.ContainsKey("log.txt"),
+                "también se recupera desde el mascota.txt de una carpeta copiada a mano");
+            // Nombres raros dentro del zip (../, rutas absolutas, subcarpetas) se ignoran: nada se escribe fuera de la carpeta.
+            string rsMalo = Path.Combine(dir, "malo.zip");
+            using (var zz = ZipFile.Open(rsMalo, ZipArchiveMode.Create))
+            {
+                foreach (var nn in new[] { "../fuera.txt", "reserva/../../fuera2.txt", "C:/fuera3.txt", "reserva/sub/x.txt", "/fuera4.txt" })
+                    using (var ww = new StreamWriter(zz.CreateEntry(nn).Open())) ww.Write("x");
+                using (var ww = new StreamWriter(zz.CreateEntry("mascota.txt").Open())) ww.Write(File.ReadAllText(Path.Combine(rsA, "mascota.txt")));
+            }
+            rsCont = Respaldo.Leer(rsMalo, out rsErr);
+            ok(rsCont != null && rsCont.Archivos.Count == 1 && rsCont.Archivos.ContainsKey("mascota.txt") && Respaldo.Aplicar(rsCont, rsB) == null
+                && !File.Exists(Path.Combine(dir, "fuera.txt")) && !File.Exists(Path.Combine(dir, "fuera2.txt")) && !Directory.Exists(Path.Combine(rsB, "reserva", "sub")),
+                "los nombres raros dentro del zip se ignoran (nada se escribe fuera de la carpeta)");
+            ok(!Respaldo.Valido("../x.txt") && !Respaldo.Valido("reserva/../x.txt") && !Respaldo.Valido("C:/x.txt") && !Respaldo.Valido("reserva/a/b.txt") && !Respaldo.Valido("log.txt")
+                && Respaldo.Valido("reserva/liberadas/a.txt") && Respaldo.Valido("mascota.txt.bak2"), "solo los nombres de una partida son válidos");
+            string rsSin = Path.Combine(dir, "sin_mascota.zip"), rsDañada = Path.Combine(dir, "dañada.zip"), rsE1 = null, rsE2 = null;
+            using (var zz = ZipFile.Open(rsSin, ZipArchiveMode.Create)) using (var ww = new StreamWriter(zz.CreateEntry("ajustes.txt").Open())) ww.Write("tamano=3");
+            using (var zz = ZipFile.Open(rsDañada, ZipArchiveMode.Create)) using (var ww = new StreamWriter(zz.CreateEntry("mascota.txt").Open())) ww.Write("basura");
+            ok(Respaldo.Leer(rsSin, out rsE1) == null && Respaldo.Leer(rsDañada, out rsE2) == null && Respaldo.Leer(Path.Combine(rsA, "log.txt"), out rsErr) == null,
+                "un zip sin mascota, con la mascota dañada u otro archivo se rechaza (" + rsE1 + "; " + rsE2 + "; " + rsErr + ")");
             using (var rsa = Actualizador.NuevoRsa())
             {
                 rsa.KeySize.ToString();
@@ -1983,6 +2038,32 @@ class Mascota : Window
     public void AbrirAtaques() { AbrirVentana(new AtaquesVentana(this, D)); }
     public void AbrirNombre() { AbrirVentana(new PonerNombre(D, CambiarNombre)); }
     public void AbrirAjustes() { AbrirVentana(new AjustesVentana(this)); }
+
+    // Respaldar: guarda la partida al momento y la empaqueta en un .zip donde tú digas. Devuelve null o el error.
+    public string Respaldar(string destino)
+    {
+        if (!Guardar()) return "no pude guardar la partida de ahora";
+        Ajustes.Guardar();
+        string err = Respaldo.Crear(Dir, destino);
+        Log(err == null ? "respaldo: guardado en " + Path.GetFileName(destino) : "error: respaldo: " + err);
+        return err;
+    }
+
+    // Recuperar: pone la partida del respaldo (la de ahora queda en antes_de_recuperar\) y se vuelve a abrir.
+    // Solo si está libre (sin pelea, carrera, resortera ni batalla), para que nada guarde encima a medio camino.
+    public string Recuperar(Respaldo.Contenido c)
+    {
+        if (EnBatalla || PeleaEscritorio.Actual != null || Resortera.Actual != null || estado == Estado.Corriendo) return "Espera a que termine de jugar";
+        Guardar();
+        string err = Respaldo.Aplicar(c, Dir);
+        if (err != null) { Log("error: recuperar respaldo: " + err); return "No pude recuperarlo: " + err; }
+        Log(string.Format("respaldo: recuperado {0} nivel {1} desde {2}", c.Mascota.Id, c.Mascota.Nivel, c.Origen));
+        recuperada = true;   // la partida nueva ya está en su lugar: cerrar no debe escribir la de antes encima
+        Ajustes.Congelados = true;   // ni los ajustes (una carrera o un vuelo abiertos guardan su récord al cerrarse)
+        Reabrir = true;
+        Close();
+        return null;
+    }
     // Suave o pixel: se ve al momento (los cuadros se vuelven a armar con el estilo nuevo).
     public void CambiarEstilo(string estilo)
     {
@@ -4088,6 +4169,11 @@ static class Vista
         PngDe(new ElegirHuevo(new[] { "brasa", "marea", "tormenta" }, false, l => { }), "vista_huevos.png");
         PngDe(new Coleccion(null, dd, res), "vista_coleccion.png");
         PngDe(new AtaquesVentana(null, dd), "vista_ataques.png");
+        PngDe(new AjustesVentana(null), "vista_ajustes.png");
+        var aj = new AjustesVentana(null);
+        var rc = new Respaldo.Contenido { Mascota = new Datos { Id = "brasa_4_aurodrake", Nivel = 14, Apodo = "Chispa", Guardado = new DateTime(2026, 12, 8, 18, 30, 0) }, Reserva = 2 };
+        aj.MostrarRecuperar(rc);
+        PngDe(aj, "vista_ajustes_recuperar.png");
     }
 
     static void PngDe(Window w, string nombre)
@@ -5436,8 +5522,10 @@ static class Ajustes
         catch { }
     }
 
+    public static bool Congelados;   // tras recuperar un respaldo, mientras Pixbeast se cierra para volver a abrirse
     public static void Guardar()
     {
+        if (Congelados) return;
         try { File.WriteAllLines(Ruta, new[] { "# Ajustes de Pixbeast. Se cambian desde su ícono junto al reloj.", "peleas=" + (Peleas ? "si" : "no"), "tamano=" + Tamano, "record=" + Record, "recordResortera=" + RecordResortera, "recordVuelo=" + RecordVuelo, "correr=" + (Correr ? "si" : "no"), "frases=" + (Frases ? "si" : "no"), "opacidad=" + Opacidad, "estilo=" + Estilo, "actualizar=" + (Actualizar ? "si" : "no"), "ultimaBusqueda=" + UltimaBusqueda.ToString("s", CultureInfo.InvariantCulture) }); }
         catch (Exception ex) { Mascota.Log("error: no pude guardar ajustes: " + ex.Message); }
     }
@@ -5698,6 +5786,202 @@ class Bandeja
 }
 
 // Ajustes: interruptores, tamaño y transparencia (antes estaban todos en el menú del reloj).
+// ======================================================================= RESPALDO
+// Tu mascota no vive en Pixbeast.exe sino en archivos de texto de su carpeta: si formateas, se van con ella.
+// Respaldar = un solo .zip con la partida (mascota.txt y sus copias, reserva\ y ajustes.txt) para guardarlo en una
+// USB o en la nube. Recuperar = elegir ese .zip (o el mascota.txt de una carpeta de Pixbeast copiada a mano) y poner
+// esa partida en esta carpeta; la de antes no se borra: se aparta en antes_de_recuperar\<fecha>\.
+static class Respaldo
+{
+    static readonly string[] Sueltos = { "mascota.txt", "mascota.txt.bak", "mascota.txt.bak2", "ajustes.txt" };
+    const int MaxBytes = 1 << 20;   // una partida pesa menos de 1 KB: algo más grande no es parte de una
+    const int MaxArchivos = 300;
+    public const string Filtro = "Respaldo de Pixbeast (*.zip o mascota.txt)|*.zip;mascota.txt|Todos los archivos (*.*)|*.*";
+
+    public class Contenido
+    {
+        public readonly Dictionary<string, byte[]> Archivos = new Dictionary<string, byte[]>();   // nombre con '/' -> bytes
+        public Datos Mascota; public int Reserva; public string Origen;
+    }
+
+    // ¿Este nombre (con '/', como dentro del zip) es parte de una partida? Solo esos se leen y se escriben:
+    // nada de "..", unidades ni subcarpetas raras.
+    public static bool Valido(string n)
+    {
+        if (string.IsNullOrEmpty(n) || n.Contains("..") || n.Contains(":") || n.Contains("\\") || n.StartsWith("/")) return false;
+        foreach (var s in Sueltos) if (n == s) return true;
+        string resto = n.StartsWith("reserva/liberadas/") ? n.Substring(18) : n.StartsWith("reserva/") ? n.Substring(8) : null;
+        return resto != null && resto.Length > 4 && resto.EndsWith(".txt") && resto.IndexOf('/') < 0 && resto.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+    }
+
+    // Los archivos de la partida que hay en una carpeta: nombre con '/' -> ruta.
+    static List<KeyValuePair<string, string>> Archivos(string dir)
+    {
+        var l = new List<KeyValuePair<string, string>>();
+        foreach (var s in Sueltos) { var f = Path.Combine(dir, s); if (File.Exists(f)) l.Add(new KeyValuePair<string, string>(s, f)); }
+        foreach (var sub in new[] { "reserva", "reserva/liberadas" })
+        {
+            var d = Path.Combine(dir, sub.Replace('/', '\\'));
+            if (Directory.Exists(d))
+                foreach (var f in Directory.GetFiles(d, "*.txt"))
+                {
+                    string n = sub + "/" + Path.GetFileName(f);
+                    if (Valido(n)) l.Add(new KeyValuePair<string, string>(n, f));
+                }
+        }
+        return l;
+    }
+
+    const string Leeme =
+        "RESPALDO DE PIXBEAST\r\n\r\nEste zip tiene tu mascota, tu equipo (reserva) y tus récords.\r\n\r\n" +
+        "Para recuperarla: instala Pixbeast, abre Ajustes (clic en su ícono junto al reloj)\r\n" +
+        "y elige \"Recuperar un respaldo...\". Luego busca este archivo.\r\n\r\n" +
+        "No lo descomprimas ni cambies los archivos de adentro.\r\n";
+
+    // Arma el zip en 'destino': primero en un temporal al lado, lo comprueba y luego lo pone en su lugar.
+    // Devuelve null o el error.
+    public static string Crear(string dir, string destino)
+    {
+        var archivos = Archivos(dir);
+        if (!archivos.Exists(a => a.Key == "mascota.txt")) return "no encontré mascota.txt";
+        string tmp = destino + ".tmp";
+        try
+        {
+            if (File.Exists(tmp)) File.Delete(tmp);
+            using (var z = ZipFile.Open(tmp, ZipArchiveMode.Create))
+            {
+                foreach (var a in archivos) z.CreateEntryFromFile(a.Value, a.Key, CompressionLevel.Optimal);
+                using (var w = new StreamWriter(z.CreateEntry("LEEME.txt").Open(), new UTF8Encoding(true))) w.Write(Leeme);
+            }
+            string err;
+            if (Leer(tmp, out err) == null) throw new IOException("el respaldo no se pudo comprobar: " + err);
+            if (File.Exists(destino)) File.Delete(destino);
+            File.Move(tmp, destino);
+            return null;
+        }
+        catch (Exception ex) { try { if (File.Exists(tmp)) File.Delete(tmp); } catch { } return ex.Message; }
+    }
+
+    // Lee un respaldo: un .zip hecho con Respaldar, o el mascota.txt de una carpeta de Pixbeast copiada a mano.
+    // Devuelve null (y el motivo en 'error') si no trae una mascota que se pueda leer.
+    public static Contenido Leer(string ruta, out string error)
+    {
+        error = null;
+        var c = new Contenido { Origen = Path.GetFileName(ruta) };
+        try
+        {
+            if (ruta.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || ruta.EndsWith(".zip.tmp", StringComparison.OrdinalIgnoreCase))
+            {
+                using (var z = ZipFile.OpenRead(ruta))
+                {
+                    if (z.Entries.Count > MaxArchivos) { error = "trae demasiados archivos"; return null; }
+                    foreach (var e in z.Entries)
+                    {
+                        if (!Valido(e.FullName)) continue;                       // LEEME.txt y cualquier otra cosa se ignoran
+                        if (e.Length > MaxBytes) { error = e.FullName + " es demasiado grande"; return null; }
+                        using (var s = e.Open())
+                        using (var ms = new MemoryStream())
+                        {
+                            var buf = new byte[8192]; int n, total = 0;
+                            while ((n = s.Read(buf, 0, buf.Length)) > 0) { total += n; if (total > MaxBytes) { error = e.FullName + " es demasiado grande"; return null; } ms.Write(buf, 0, n); }
+                            c.Archivos[e.FullName] = ms.ToArray();
+                        }
+                    }
+                }
+            }
+            else if (Path.GetFileName(ruta).Equals("mascota.txt", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var a in Archivos(Path.GetDirectoryName(ruta)))
+                {
+                    if (new FileInfo(a.Value).Length > MaxBytes) { error = a.Key + " es demasiado grande"; return null; }
+                    c.Archivos[a.Key] = File.ReadAllBytes(a.Value);
+                }
+            }
+            else { error = "elige un respaldo .zip o un mascota.txt"; return null; }
+        }
+        catch (Exception ex) { error = "no se pudo abrir (" + ex.Message + ")"; return null; }
+
+        if (!c.Archivos.ContainsKey("mascota.txt") && !c.Archivos.ContainsKey("mascota.txt.bak")) { error = "no trae ninguna mascota"; return null; }
+        // Se lee con el mismo lector de siempre (en una carpeta temporal): si no se puede leer, no se recupera.
+        string tmp = Path.Combine(Path.GetTempPath(), "pixbeast_respaldo_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(tmp);
+            foreach (var s in new[] { "mascota.txt", "mascota.txt.bak", "mascota.txt.bak2" })
+                if (c.Archivos.ContainsKey(s)) File.WriteAllBytes(Path.Combine(tmp, s), c.Archivos[s]);
+            string origen;
+            var d = Datos.Cargar(Path.Combine(tmp, "mascota.txt"), out origen);
+            if (origen == "nuevo" || origen.StartsWith("dañado")) { error = "la mascota del respaldo está dañada"; return null; }
+            c.Mascota = d;
+        }
+        catch (Exception ex) { error = "no se pudo leer la mascota (" + ex.Message + ")"; return null; }
+        finally { try { Directory.Delete(tmp, true); } catch { } }
+        foreach (var k in c.Archivos.Keys) if (k.StartsWith("reserva/") && !k.StartsWith("reserva/liberadas/")) c.Reserva++;
+        return c;
+    }
+
+    // Pone la partida del respaldo en 'dir'. Antes copia la de ahora a antes_de_recuperar\<fecha>\ y, si algo falla
+    // a medio camino, la regresa. Devuelve null o el error.
+    public static string Aplicar(Contenido c, string dir)
+    {
+        string raiz = Path.GetFullPath(dir).TrimEnd('\\') + "\\";
+        Func<string, string> ruta = n =>
+        {
+            string r = Path.GetFullPath(Path.Combine(dir, n.Replace('/', '\\')));
+            if (!Valido(n) || !r.StartsWith(raiz, StringComparison.OrdinalIgnoreCase)) throw new IOException("nombre no válido: " + n);
+            return r;
+        };
+        var actuales = Archivos(dir);
+        string aparte = Path.Combine(dir, "antes_de_recuperar", DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+        try
+        {
+            foreach (var a in actuales)
+            {
+                string destino = Path.Combine(aparte, a.Key.Replace('/', '\\'));
+                Directory.CreateDirectory(Path.GetDirectoryName(destino));
+                File.Copy(a.Value, destino, true);
+            }
+        }
+        catch (Exception ex) { return "no pude apartar la partida de ahora (" + ex.Message + ")"; }
+        var escritos = new List<string>();
+        try
+        {
+            foreach (var a in actuales) File.Delete(a.Value);
+            foreach (var kv in c.Archivos)
+            {
+                string destino = ruta(kv.Key);
+                Directory.CreateDirectory(Path.GetDirectoryName(destino));
+                File.WriteAllBytes(destino, kv.Value);
+                escritos.Add(destino);
+            }
+            return null;
+        }
+        catch (Exception ex)
+        {
+            // Algo falló: quita lo que alcanzó a escribir y regresa la partida de antes.
+            foreach (var f in escritos) try { File.Delete(f); } catch { }
+            foreach (var a in actuales) try { File.Copy(Path.Combine(aparte, a.Key.Replace('/', '\\')), a.Value, true); } catch { }
+            return ex.Message;
+        }
+    }
+
+    // Dónde abrir el cuadro de guardar: una USB conectada, si no OneDrive, si no Documentos.
+    public static string CarpetaSugerida()
+    {
+        try { foreach (var u in DriveInfo.GetDrives()) if (u.DriveType == DriveType.Removable && u.IsReady) return u.RootDirectory.FullName; } catch { }
+        string od = Environment.GetEnvironmentVariable("OneDrive");
+        if (!string.IsNullOrEmpty(od) && Directory.Exists(od)) return od;
+        return Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+    }
+
+    public static string NombreSugerido(Datos d)
+    {
+        string n = d.Nombre;
+        foreach (var ch in Path.GetInvalidFileNameChars()) n = n.Replace(ch, '_');
+        return "Pixbeast-respaldo-" + n.Replace(' ', '_') + "-" + DateTime.Now.ToString("yyyy-MM-dd") + ".zip";
+    }
+}
+
 class AjustesVentana : Window
 {
     readonly Mascota m;
@@ -5794,6 +6078,40 @@ class AjustesVentana : Window
         });
         var nota = Arte.Texto("Una vez al día busca en GitHub. Solo instala\nversiones firmadas por el autor.", 10, Ventanas.Claro);
         nota.Margin = new Thickness(36, 0, 0, 4); sp.Children.Add(nota);
+
+        sp.Children.Add(Ventanas.Seccion("TU PARTIDA"));
+        if (porRecuperar == null)
+        {
+            op(Arte.ICorazon, "Respaldar mi mascota...", true, GuardarRespaldo);
+            op(Arte.IReloj, "Recuperar un respaldo...", true, ElegirRespaldo);
+            var nota2 = Arte.Texto("Si vas a formatear o cambiar de PC, guarda\nel respaldo en una USB o en la nube.", 10, Ventanas.Claro);
+            nota2.Margin = new Thickness(36, 0, 0, 4); sp.Children.Add(nota2);
+        }
+        else
+        {
+            // Confirmar: qué trae el respaldo y qué pasa con la partida de ahora.
+            var d = porRecuperar.Mascota;
+            string quien = d.Nombre + (string.IsNullOrEmpty(d.Apodo) ? "" : " (" + d.Esp.Nombre + ")") + (d.Esp.Etapa > 0 ? ", nivel " + d.Nivel : "");
+            string ahora = m != null ? " (" + m.D.Nombre + (m.D.Esp.Etapa > 0 ? ", nivel " + m.D.Nivel : "") + ")" : "";
+            var t = Arte.Texto(string.Format("Respaldo: {0}{1}\nguardado el {2:dd/MM/yyyy HH:mm}.\n\nToma el lugar de tu partida de ahora{3}.\nEsa no se borra: queda en antes_de_recuperar.",
+                quien, porRecuperar.Reserva > 0 ? " + " + porRecuperar.Reserva + " en reserva" : "", d.Guardado, ahora), 11, Colors.White);
+            t.Margin = new Thickness(8, 2, 0, 6); sp.Children.Add(t);
+            sp.Children.Add(MenuMascota.Opcion(Arte.IReloj, "Sí, recuperar", true, () =>
+            {
+                var c = porRecuperar; porRecuperar = null;
+                if (m == null) { Armar(); return; }
+                Close();
+                var r = m.Recuperar(c);   // si sale bien, Pixbeast se cierra y se vuelve a abrir con la partida del respaldo
+                if (r != null) m.Decir(r, 120);
+            }, this));
+            op(-1, "Cancelar", true, () => porRecuperar = null);
+        }
+        if (aviso != null)
+        {
+            var a = Arte.Texto(aviso, 11, avisoBien ? Ventanas.Amarillo : Arte.Hex("FF6A4B"));
+            a.TextWrapping = TextWrapping.Wrap; a.MaxWidth = 300; a.HorizontalAlignment = HorizontalAlignment.Left; a.Margin = new Thickness(8, 2, 0, 4);
+            sp.Children.Add(a);
+        }
         op(Arte.ITrofeo, "Abrir su carpeta", true, () => { try { System.Diagnostics.Process.Start("explorer.exe", Mascota.Dir); } catch { } });
 
         var cerrar = MenuMascota.Opcion(-1, "Cerrar", true, Close, this);
@@ -5801,6 +6119,49 @@ class AjustesVentana : Window
         sp.Children.Add(cerrar);
         Content = Arte.Caja(sp);
     }
+
+    // ---------------------------------------------------------------- respaldo
+    Respaldo.Contenido porRecuperar;   // respaldo elegido, esperando que confirmes
+    string aviso; bool avisoBien;
+
+    void GuardarRespaldo()
+    {
+        aviso = null;
+        if (m == null) return;
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Guarda el respaldo en una USB o en la nube", FileName = Respaldo.NombreSugerido(m.D), DefaultExt = ".zip", AddExtension = true,
+            Filter = "Respaldo de Pixbeast (*.zip)|*.zip", InitialDirectory = Respaldo.CarpetaSugerida(), OverwritePrompt = true
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        string destino = dlg.FileName;
+        if (!destino.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) destino += ".zip";
+        string err = m.Respaldar(destino);
+        if (err != null) { aviso = "No pude respaldar: " + err; avisoBien = false; return; }
+        aviso = "Listo, respaldo guardado en:\n" + destino; avisoBien = true;
+        // En el mismo disco de Windows (y fuera de OneDrive) se borraría al formatear.
+        string od = Environment.GetEnvironmentVariable("OneDrive");
+        bool enNube = !string.IsNullOrEmpty(od) && destino.StartsWith(od.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+        if (!enNube && string.Equals(Path.GetPathRoot(destino), Path.GetPathRoot(Environment.SystemDirectory), StringComparison.OrdinalIgnoreCase))
+            aviso += "\nOjo: está en el disco de Windows. Antes de formatear, cópialo a una USB o a la nube.";
+    }
+
+    void ElegirRespaldo()
+    {
+        aviso = null;
+        if (m == null) return;
+        var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Elige tu respaldo de Pixbeast", Filter = Respaldo.Filtro, InitialDirectory = Respaldo.CarpetaSugerida(), CheckFileExists = true };
+        if (dlg.ShowDialog(this) != true) return;
+        if (string.Equals(Path.GetDirectoryName(Path.GetFullPath(dlg.FileName)).TrimEnd('\\'), Mascota.Dir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+        { aviso = "Esa es la partida de ahora: elige la de tu respaldo."; avisoBien = false; return; }
+        string err;
+        var c = Respaldo.Leer(dlg.FileName, out err);
+        if (c == null) { aviso = "Ese archivo no sirve: " + err; avisoBien = false; return; }
+        porRecuperar = c;
+    }
+
+    // Para la vista previa: la ventana preguntando si recuperar este respaldo.
+    public void MostrarRecuperar(Respaldo.Contenido c) { porRecuperar = c; Armar(); }
 }
 
 class MenuBandeja : Window

@@ -99,7 +99,7 @@ De arriba abajo, las mismas criaturas con los estilos **Pixel**, **Suave** y **H
 
 <img src="docs/capturas/estilos.png" alt="Seis criaturas con los estilos Pixel, Suave y HD" width="864">
 
-<img src="docs/capturas/ajustes.png" alt="Ventana de ajustes con interruptores y los deslizadores de Tamaño y Transparencia" width="317">
+<img src="docs/capturas/ajustes.png" alt="Ventana de ajustes con interruptores, los deslizadores de Tamaño y Transparencia y las opciones para respaldar y recuperar la mascota" width="317">
 
 | Ajuste | Qué hace |
 |---|---|
@@ -111,6 +111,8 @@ De arriba abajo, las mismas criaturas con los estilos **Pixel**, **Suave** y **H
 | Transparencia | Deslizador de 0 a 70 %. Se aplica al momento a la mascota, sus popós y la pelea en curso |
 | Iniciar con Windows | Sí / No (solo renombra el acceso de la carpeta Inicio) |
 | Actualizar solo | **No** de inicio. Con **Sí**, una vez al día le pregunta a GitHub si hay una versión nueva de Pixbeast y, si la hay, la instala sola cuando no estás peleando ni corriendo, y se reinicia. Solo instala versiones **firmadas por el autor** (ver [Actualizaciones seguras](#actualizaciones-seguras)). Tu partida no se toca y la versión anterior queda como `Pixbeast_anterior.exe` |
+| Respaldar mi mascota... | Guarda tu partida (mascota, reserva y récords) en un solo `.zip` donde tú digas: una USB, OneDrive o Google Drive. Ver [Respaldar antes de formatear](#respaldar-antes-de-formatear-o-cambiar-de-pc) |
+| Recuperar un respaldo... | Elige un respaldo `.zip` (o el `mascota.txt` de una carpeta de Pixbeast copiada a mano), te dice qué mascota trae y, si confirmas, la pone en lugar de la de ahora y Pixbeast se vuelve a abrir |
 | Abrir su carpeta | Abre la carpeta de Pixbeast |
 
 Los deslizadores se mueven con clic, arrastrando, con la rueda del mouse o con las flechas ← → (con el mouse encima). Los ajustes se guardan en `ajustes.txt`.
@@ -281,7 +283,18 @@ Todo queda en la carpeta de Pixbeast:
 | `ajustes.txt` | Peleas al azar, frases, carreras solas, tamaño, transparencia y los récords de la carrera, el vuelo y la resortera |
 | `log.txt` | Arranques, intercambios, huevos y errores (nunca pasa de 64 KB) |
 
-Si borras la carpeta, se pierde la partida. Para respaldarla, copia esos archivos a otro lado. Si la carpeta no deja escribir (por ejemplo, dentro de `Archivos de programa`), tu mascota te avisa con "¡No puedo guardar mi partida!": muévela a una carpeta tuya, como `Documentos\Pixbeast`.
+Si borras la carpeta, se pierde la partida: **`Pixbeast.exe` no la trae**, es solo el programa. Si la carpeta no deja escribir (por ejemplo, dentro de `Archivos de programa`), tu mascota te avisa con "¡No puedo guardar mi partida!": muévela a una carpeta tuya, como `Documentos\Pixbeast`.
+
+### Respaldar antes de formatear o cambiar de PC
+
+Con el instalador, la carpeta es `%LOCALAPPDATA%\Pixbeast` y se borra al formatear. Antes:
+
+1. Clic en el ícono de Pixbeast junto al reloj > **Ajustes...** > **Respaldar mi mascota...**
+2. Guarda el archivo `Pixbeast-respaldo-....zip` en una USB o en la nube. Si lo dejas en el disco de Windows, te avisa que lo copies a otro lado.
+
+En la PC nueva (o ya formateada): instala Pixbeast, abre **Ajustes...** > **Recuperar un respaldo...**, elige ese archivo y confirma. Pixbeast se cierra y se vuelve a abrir con tu mascota, tu equipo y tus récords. La partida que tenía (por ejemplo, el huevo nuevo) no se borra: queda en `antes_de_recuperar\`.
+
+Con una versión anterior a la 4.22, o si Pixbeast no abre, se hace a mano: apaga Pixbeast y copia `mascota.txt` (con sus `.bak`), la carpeta `reserva` y `ajustes.txt`. En la 4.22 o más nueva, **Recuperar un respaldo...** también acepta el `mascota.txt` de esa carpeta copiada.
 
 ### Problemas conocidos
 
@@ -325,7 +338,7 @@ Córrelas siempre en una **carpeta aparte y vacía**: copia ahí `Pixbeast_nueva
 | Comando | Qué prueba | Qué deja |
 |---|---|---|
 | `Pixbeast_nueva.exe --prueba-equipo` | Reserva, huevos nuevos, liberar y el ícono de la bandeja | `prueba_equipo.txt` |
-| `Pixbeast_nueva.exe --prueba-datos` | Partidas dañadas o incompletas y sus respaldos, intercambio con fallo al guardar, cerrar una batalla o una carrera a medias, cambiar el tamaño en plena pelea e interrumpir un vuelo | `prueba_datos.txt` |
+| `Pixbeast_nueva.exe --prueba-datos` | Partidas dañadas o incompletas y sus respaldos, respaldar y recuperar con `.zip` (un zip con nombres raros no escribe fuera de la carpeta), intercambio con fallo al guardar, cerrar una batalla o una carrera a medias, cambiar el tamaño en plena pelea e interrumpir un vuelo | `prueba_datos.txt` |
 | `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | Una pelea completa en el escritorio (a media pelea suelta las imágenes guardadas y debe seguir igual) y el ícono de la bandeja | `vista_pelea.png` (fotos de la coreografía), `vista_bandeja.png`, `vista_icono_bandeja.png` y `prueba_pelea.txt` |
 | `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | La carrera con piloto automático (y que sin piloto choque) | `vista_carrera.png` y `prueba_carrera.txt` |
 | `Pixbeast_nueva.exe --prueba-vuelo` | El vuelo con piloto automático (50 columnas, con columnas que se mueven, viento y nubes con rayo), que sin piloto choque, que el rayo tumbe, el aviso de récord a media partida, los efectos, el récord, el premio y los escenarios de 5 especies | `vista_vuelo.png` y `prueba_vuelo.txt` |

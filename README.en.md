@@ -101,7 +101,7 @@ Top to bottom, the same creatures in the **Pixel**, **Suave** (Smooth) and **HD*
 
 <img src="docs/capturas/estilos.png" alt="Six creatures in the Pixel, Smooth and HD styles" width="864">
 
-<img src="docs/capturas/ajustes.png" alt="The settings window with toggles and the Tamaño (Size) and Transparencia (Transparency) sliders" width="317">
+<img src="docs/capturas/ajustes.png" alt="The settings window with toggles, the Tamaño (Size) and Transparencia (Transparency) sliders and the options to back up and restore the pet" width="317">
 
 | Setting | What it does |
 |---|---|
@@ -113,6 +113,8 @@ Top to bottom, the same creatures in the **Pixel**, **Suave** (Smooth) and **HD*
 | Transparencia (Transparency) | Slider from 0 to 70 %. Applies instantly to the pet, its poops and any fight in progress |
 | Iniciar con Windows (Start with Windows) | Sí / No (it only renames the shortcut in the Startup folder) |
 | Actualizar solo (Update automatically) | **No** by default. With **Sí** (Yes), once a day it asks GitHub whether there is a new version of Pixbeast and, if there is, installs it by itself when it is not fighting or running, and restarts. It only installs versions **signed by the author** (see [Safe updates](#safe-updates)). Your save game is not touched and the previous version stays as `Pixbeast_anterior.exe` |
+| Respaldar mi mascota... (Back up my pet) | Saves your game (pet, reserve and high scores) in a single `.zip` wherever you choose: a USB drive, OneDrive or Google Drive. See [Back up before formatting](#back-up-before-formatting-or-changing-pcs) |
+| Recuperar un respaldo... (Restore a backup) | Pick a backup `.zip` (or the `mascota.txt` of a Pixbeast folder copied by hand); it tells you which pet it holds and, if you confirm, puts it in place of the current one and Pixbeast reopens |
 | Abrir su carpeta (Open its folder) | Opens the Pixbeast folder |
 
 The sliders move with a click, by dragging, with the mouse wheel or with the ← → arrow keys (with the mouse over them). Settings are saved in `ajustes.txt`.
@@ -283,7 +285,18 @@ Everything stays in the Pixbeast folder:
 | `ajustes.txt` | Random fights, phrases, solo races, size, transparency and the high scores of the race, the flight and the slingshot |
 | `log.txt` | Startups, swaps, eggs and errors (it never goes over 64 KB) |
 
-If you delete the folder, the save game is lost. To back it up, copy those files somewhere else. If the folder can't be written to (for example, inside `Program Files`), your pet warns you with "¡No puedo guardar mi partida!" (I can't save my game!): move it to a folder of your own, such as `Documents\Pixbeast`.
+If you delete the folder, the save game is lost: **`Pixbeast.exe` doesn't contain it**, it's just the program. If the folder can't be written to (for example, inside `Program Files`), your pet warns you with "¡No puedo guardar mi partida!" (I can't save my game!): move it to a folder of your own, such as `Documents\Pixbeast`.
+
+### Back up before formatting or changing PCs
+
+With the installer, the folder is `%LOCALAPPDATA%\Pixbeast`, and formatting erases it. Before you do:
+
+1. Click the Pixbeast icon next to the clock > **Ajustes...** > **Respaldar mi mascota...** (Back up my pet)
+2. Save the `Pixbeast-respaldo-....zip` file to a USB drive or the cloud. If you leave it on the Windows drive, it reminds you to copy it somewhere else.
+
+On the new (or freshly formatted) PC: install Pixbeast, open **Ajustes...** > **Recuperar un respaldo...** (Restore a backup), pick that file and confirm. Pixbeast closes and reopens with your pet, your team and your high scores. The game it had (for example, the new egg) is not deleted: it stays in `antes_de_recuperar\`.
+
+With a version older than 4.22, or if Pixbeast won't open, do it by hand: shut Pixbeast down and copy `mascota.txt` (with its `.bak` files), the `reserva` folder and `ajustes.txt`. In 4.22 or newer, **Recuperar un respaldo...** also accepts the `mascota.txt` from that copied folder.
 
 ### Known issues
 
@@ -327,7 +340,7 @@ Always run them in a **separate, empty folder**: copy `Pixbeast_nueva.exe`, `spr
 | Command | What it tests | What it leaves |
 |---|---|---|
 | `Pixbeast_nueva.exe --prueba-equipo` | Reserve, new eggs, releasing and the tray icon | `prueba_equipo.txt` |
-| `Pixbeast_nueva.exe --prueba-datos` | Damaged or incomplete save games and their backups, a swap whose save fails, closing a battle or a race halfway, resizing mid-fight and interrupting a flight | `prueba_datos.txt` |
+| `Pixbeast_nueva.exe --prueba-datos` | Damaged or incomplete save games and their backups, backing up and restoring with a `.zip` (a zip with odd names never writes outside the folder), a swap whose save fails, closing a battle or a race halfway, resizing mid-fight and interrupting a flight | `prueba_datos.txt` |
 | `Pixbeast_nueva.exe --prueba-pelea marea_3_coralix` | A full desktop fight (halfway through it drops its stored images and must carry on) and the tray icon | `vista_pelea.png` (snapshots of the choreography), `vista_bandeja.png`, `vista_icono_bandeja.png` and `prueba_pelea.txt` |
 | `Pixbeast_nueva.exe --prueba-carrera marea_2_aletin` | The race on autopilot (and that without autopilot it crashes) | `vista_carrera.png` and `prueba_carrera.txt` |
 | `Pixbeast_nueva.exe --prueba-vuelo` | The flight on autopilot (50 columns, with moving columns, wind and lightning clouds), that without autopilot it crashes, that the lightning knocks it down, the mid-game high score banner, the effects, the high score, the reward and the scenery of 5 species | `vista_vuelo.png` and `prueba_vuelo.txt` |

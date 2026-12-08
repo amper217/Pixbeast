@@ -101,8 +101,21 @@ Todo queda en la carpeta de Pixbeast:
 - ajustes.txt       tamaño, transparencia, récords de los minijuegos y opciones
 - log.txt           un registro de lo que pasa (sirve si algo falla)
 
-Si borras la carpeta, se pierde la partida. Para respaldarla, copia esos
-archivos a otro lado.
+Si borras la carpeta, se pierde la partida: Pixbeast.exe NO la trae, es
+solo el programa.
+
+
+ANTES DE FORMATEAR O CAMBIAR DE PC
+----------------------------------
+
+1. Clic en el ícono de Pixbeast junto al reloj > Ajustes...
+   > Respaldar mi mascota...
+2. Guarda el archivo Pixbeast-respaldo-....zip en una USB o en la nube
+   (OneDrive, Google Drive). No lo dejes solo en el disco que vas a formatear.
+
+En la PC nueva: instala Pixbeast, abre Ajustes... > Recuperar un
+respaldo..., elige ese archivo y confirma. Pixbeast se vuelve a abrir con
+tu mascota, tu equipo y tus récords.
 
 
 CÓMO ACTUALIZAR

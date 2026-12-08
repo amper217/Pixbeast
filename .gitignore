@@ -4,6 +4,8 @@ mascota.txt.bak
 mascota.txt.bak2
 *.dañado
 reserva/
+antes_de_recuperar/
+Pixbeast-respaldo-*.zip
 *.tmp
 log.txt
 prueba_equipo.txt
