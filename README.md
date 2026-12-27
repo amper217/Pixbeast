@@ -178,12 +178,12 @@ Minijuego tipo "el dinosaurio sin internet", con tu mascota. Se abre con **Carre
 - Al salir le sube el ánimo y le gasta energía según cuánto corrió. Necesita estar despierta, sana y con 10 de energía.
 - Desde el adulto, todas tienen hoja `_correr` con su animación de carrera; los bebés y niños usan sus cuadros de caminar, brincar y agacharse.
 
-**Carreras solas.** A ratos (más o menos cada 2-3 minutos que está sin hacer nada) se pone a correr por su cuenta. Hay dos, y sale una al azar:
+**Carreras solas.** A ratos (una o dos veces por hora) se pone a correr por su cuenta. Después de cada carrera o pelea descansa al menos 15 minutos antes de empezar otra sola. Hay dos, y sale una al azar:
 
 - **En el muelle** (la barra de tareas): primero corre a su lugar, a la izquierda (al 30 % de la pantalla), y ahí corre mirando a la derecha. Del lado derecho le aparecen de 5 a 10 obstáculos (pinos, arbustos, rocas, troncos; sin pájaros) que se deslizan hacia ella, y ella sola calcula el brinco: normal, alto o, para el pino grande, **volando** si su especie vuela. De vez en cuando se tropieza con uno.
 - **En las nubes** (todas desde el adulto, cada una a su manera: alas, olas, nubes, hojas o chispas): despega y vuela en diagonal hasta la franja de arriba de la pantalla, a la izquierda. Por el borde derecho entran pájaros, rocas, bolas de fuego, nubes de tormenta y bolas eléctricas, y ella los esquiva cambiando entre 3 carriles. Al final baja al muelle.
 - Nunca se cruza con las peleas: no empieza si hay una pelea, y una salvaje no llega mientras corre. Si pides un **Duelo**, deja de correr primero.
-- Se detiene con **clic derecho sobre tu mascota**, si la cargas, si abres su menú (si iba en el aire, cae) o con un juego a pantalla completa.
+- Se detiene con **clic derecho sobre tu mascota** (y entonces no corre ni pelea sola durante una hora), si la cargas, si abres su menú (si iba en el aire, cae) o con un juego a pantalla completa.
 - Todo crece con el tamaño: en Gigante los obstáculos, los brincos y la velocidad son proporcionales.
 - Se apagan en **Ajustes** ("Carreras solas"); si una va en curso, también se detiene.
 

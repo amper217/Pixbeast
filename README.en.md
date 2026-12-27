@@ -180,12 +180,12 @@ A minigame like Chrome's offline dinosaur game, starring your pet. Open it with 
 - When you quit, its mood goes up and it uses energy depending on how far it ran. It needs to be awake, healthy and have 10 energy.
 - From the adult stage on, every one has a `_correr` sheet with its own running animation; babies and children use their walking, jumping and ducking frames.
 
-**Carreras solas (Solo races).** From time to time (roughly every 2-3 minutes it's idle) it starts running on its own. There are two kinds, and one is picked at random:
+**Carreras solas (Solo races).** From time to time (once or twice an hour) it starts running on its own. After each race or fight it rests for at least 15 minutes before starting another one by itself. There are two kinds, and one is picked at random:
 
 - **On the dock** (the taskbar): first it runs to its spot on the left (at 30 % of the screen), and runs there facing right. From the right side, 5 to 10 obstacles (pine trees, bushes, rocks, logs; no birds) slide toward it, and it works out the jump by itself: normal, high or, for the big pine tree, **flying** if its species can fly. Every now and then it trips over one.
 - **In the clouds** (every one from the adult stage on, each in its own way: wings, waves, clouds, leaves or sparks): it takes off and flies diagonally up to the top strip of the screen, on the left. Birds, rocks, fireballs, storm clouds and electric balls come in from the right edge, and it dodges them by switching between 3 lanes. At the end it lands back on the dock.
 - It never overlaps with fights: it won't start if there's a fight, and a wild creature won't show up while it's running. If you ask for a **Duelo**, it stops running first.
-- It stops when you **right-click your pet**, if you pick it up, if you open its menu (if it was in the air, it falls) or when a game is in full screen.
+- It stops when you **right-click your pet** (and then it won't race or fight on its own for an hour), if you pick it up, if you open its menu (if it was in the air, it falls) or when a game is in full screen.
 - Everything scales with its size: at Gigante, the obstacles, the jumps and the speed are all proportional.
 - You can turn them off in **Ajustes** (Settings), "Carreras solas"; if one is running, it stops too.
 

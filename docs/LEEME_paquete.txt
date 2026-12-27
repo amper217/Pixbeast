@@ -85,7 +85,7 @@ CÓMO SE JUEGA
   firmadas por el autor.
 - Para terminar una pelea en el escritorio: clic derecho sobre cualquiera
   de los luchadores. Para que deje de correr o volar sola: clic derecho
-  sobre tu mascota.
+  sobre tu mascota. Así no corre ni pelea sola durante una hora.
 - Si la ocultas o la apagas, búscala como "Pixbeast" en el menú Inicio.
 
 

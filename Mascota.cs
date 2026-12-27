@@ -27,8 +27,8 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("Pixbeast")]
 [assembly: AssemblyProduct("Pixbeast")]
 [assembly: AssemblyDescription("Pixbeast: mascota pixel de 16 bits que vive sobre el muelle")]
-[assembly: AssemblyVersion("4.22.0.0")]
-[assembly: AssemblyFileVersion("4.22.0.0")]
+[assembly: AssemblyVersion("4.22.1.0")]
+[assembly: AssemblyFileVersion("4.22.1.0")]
 
 // ======================================================================= ARTE
 static class Arte
@@ -826,6 +826,18 @@ class Mascota : Window
     Point apretadoEn;
     double cursorAntes;
     int duracion, truco, trucoHasta, ultimoMimo = -999;
+
+    // Descanso entre espectáculos (carreras solas y peleas que llegan solas). Como salen al azar, sin esto podían caer
+    // varios seguidos: uno acababa, o lo detenías, y el siguiente empezaba a los pocos segundos.
+    public const int MinDescanso = 15, MinPausa = 60;   // al terminar uno; si lo quitas con clic derecho ("ahora no")
+    DateTime descansaHasta = DateTime.Now.AddMinutes(10);   // recién abierta tampoco empieza de inmediato
+    public void Descansar(int minutos)
+    {
+        var hasta = DateTime.Now.AddMinutes(minutos);
+        if (!Descansando || hasta > descansaHasta) descansaHasta = hasta;
+    }
+    // El tope es por si alguien atrasa el reloj de Windows: nunca descansa más que la pausa más larga.
+    bool Descansando { get { double falta = (descansaHasta - DateTime.Now).TotalMinutes; return falta > 0 && falta <= MinPausa; } }
     string poseHoja; int poseCuadro; bool poseTiembla;
     readonly Image accesorio = new Image { Stretch = Stretch.Fill, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     class Particula { public Image I; public double X, Y, Vx, Vy; public int Vida, Max, A, B; }
@@ -1107,7 +1119,8 @@ class Mascota : Window
         if (puedeHablar && minutosSeguidos >= 90) { minutosSeguidos = 0; Animarte(false, "Llevas un buen rato: estírate y toma agua"); }
         else if (puedeHablar && rnd.NextDouble() < min / 20.0) Animarte(false, null);
         // Más o menos una vez por hora (si estás en la PC y es de día) llega una Pixbeast salvaje y se arma la pelea.
-        if (Ajustes.Peleas && !ausente && !EsDeNoche() && rnd.NextDouble() < min / 60.0) EmpezarPelea(false);
+        // El dado es de 1 en 30 y no de 1 en 60 porque los minutos de descanso no cuentan.
+        if (Ajustes.Peleas && !ausente && !EsDeNoche() && !Descansando && rnd.NextDouble() < min / 30.0) EmpezarPelea(false);
         RevisarEvolucion();
         Guardar();
         Actualizador.Revisar(this, false);
@@ -1433,8 +1446,8 @@ class Mascota : Window
         if (hayReposo && r < 36 && D.Animo >= 60 && !D.Enfermo) { estado = Estado.Bailando; duracion = 50 + rnd.Next(40); return; }
         if (r < 42 && D.Animo >= 40 && !D.Enfermo && !EsDeNoche() && Arte.Tiene("objetos"))
         { estado = Estado.Persiguiendo; duracion = 70 + rnd.Next(80); dir = rnd.Next(2) == 0 ? -1 : 1; return; }
-        // A ratos (más o menos cada 2-3 minutos que está sin hacer nada) se pone a correr en el muelle o a volar en las nubes.
-        if ((r == 42 || r == 43) && CorrerEnMuelle(false, -1) == null) return;
+        // A ratos se pone a correr en el muelle o a volar en las nubes: una o dos veces por hora, contando el descanso.
+        if (r == 42 && CorrerEnMuelle(false, -1) == null) return;
         estado = Estado.Caminando; pasos = 25 + rnd.Next(90); dir = rnd.Next(2) == 0 ? -1 : 1;
     }
 
@@ -1981,6 +1994,24 @@ class Mascota : Window
             bool corria = m.estado == Estado.Corriendo;
             m.DetenerCarrera("prueba");
             ok(tierra == null && corria && m.estado != Estado.Corriendo && m.obsMuelle.Count == 0, "detener la carrera (clic derecho) la para y limpia los obstáculos (" + (tierra ?? "ok") + ", corría " + corria + ", estado " + m.estado + ")");
+
+            // El descanso: después de una carrera o una pelea no empieza otra sola; si la pides tú, sí.
+            Func<double> falta = () => (m.descansaHasta - DateTime.Now).TotalMinutes;
+            Action libre = () => { m.estado = Estado.Quieto; m.altura = 0; m.descansaHasta = DateTime.MinValue; m.D.Energia = 100; };
+            bool corrian = Ajustes.Correr; Ajustes.Correr = true;
+            libre(); string sola = m.CorrerEnMuelle(false, 0); m.TerminarMuelle(true);
+            double trasUna = falta(); string otraSola = m.CorrerEnMuelle(false, 0);
+            ok(sola == null && trasUna > MinDescanso - 1 && trasUna <= MinDescanso && otraSola == "descansando", "al terminar una carrera sola descansa " + MinDescanso + " min antes de otra (" + (sola ?? "corrió") + ", luego " + (otraSola ?? "corrió") + ")");
+            string aPedido = m.CorrerEnMuelle(true, 0); m.TerminarMuelle(false);
+            ok(aPedido == null, "si la pides tú, corre aunque esté descansando");
+            libre(); m.CorrerEnMuelle(false, 0); m.DetenerCarrera("clic derecho");
+            double trasClic = falta(); m.Descansar(MinDescanso);
+            ok(trasClic > MinPausa - 1 && falta() > MinPausa - 1, "si la detienes con clic derecho descansa " + MinPausa + " min, y un descanso corto no lo acorta");
+            libre(); m.TrasPelea(false, false, false, 0);
+            ok(m.CorrerEnMuelle(false, 0) == "descansando", "después de una pelea también descansa");
+            m.descansaHasta = DateTime.Now.AddDays(3);
+            ok(!m.Descansando, "atrasar el reloj de Windows no la deja descansando por días");
+            Ajustes.Correr = corrian;
         }
         catch (Exception ex) { Fallas++; r.Add("FALLA la prueba tronó: " + ex.GetType().Name + ": " + ex.Message); }
         File.WriteAllLines(Path.Combine(Dir, "prueba_datos.txt"), r.ToArray());
@@ -2320,6 +2351,7 @@ class Mascota : Window
 
     public void TrasPelea(bool conMascota, bool gano, bool abortada, double xLuchador)
     {
+        Descansar(MinDescanso);
         var wa = SystemParameters.WorkArea;
         if (conMascota)
         {
@@ -2344,6 +2376,7 @@ class Mascota : Window
         Log("carrera sola: detenida por " + por);
         if (altura > 0) { estado = Estado.Cayendo; vy = 0; }
         TerminarMuelle(false);
+        if (por == "clic derecho") Descansar(MinPausa);
     }
 
     public bool PuedeVolar { get { return D.Esp.Etapa > 0 && Arte.Tiene(D.Id + "_vuelo"); } }
@@ -2352,6 +2385,7 @@ class Mascota : Window
     public string CorrerEnMuelle(bool pedida, int modo)
     {
         if (!pedida && !Ajustes.Correr) return "apagado";
+        if (!pedida && Descansando) return "descansando";
         if (D.Esp.Etapa == 0) return "Todavía es un huevo.";
         if (D.Durmiendo) return "Está dormido...";
         if (D.Enfermo) return "Está enfermo: cúralo primero.";
@@ -2644,6 +2678,7 @@ class Mascota : Window
 
     void TerminarMuelle(bool completa)
     {
+        Descansar(MinDescanso);
         foreach (var o in obsMuelle) if (!sinVentanas) o.W.Close();
         foreach (var n in nubesMuelle) if (!sinVentanas) n.Close();
         obsMuelle.Clear(); nubesMuelle.Clear();
@@ -4625,6 +4660,7 @@ class PeleaEscritorio
         if (Terminada) return;
         Mascota.Log("pelea en el escritorio: cortada por " + por);
         Terminar(true);
+        if (m != null && por == "clic derecho") m.Descansar(Mascota.MinPausa);
     }
 
     public void Terminar(bool abortada)
